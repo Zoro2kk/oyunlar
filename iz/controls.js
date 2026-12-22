@@ -1,42 +1,52 @@
 'use strict'
 
+const keyNames={
+ ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',
+ ShiftLeft:'Sol Shift',ShiftRight:'Sağ Shift',Comma:',',Period:'.'
+}
+function bindingName(code){
+ return keyNames[code]||code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
+}
+function inventoryKeys(i){
+ return keys[i].slice(5,7).map(bindingName)
+}
+
 function setupControls(){
- const storage='iz.keys.v1', defaults=keys, defaultLabels=labels
+ const storage='iz.keys.v2', defaults=keys, defaultLabels=labels
  // Order in the editor differs from the direction codes used by steer().
- const actions=['Sağ','Aşağı','Sol','Yukarı','Atla'], order=[3,2,1,0,4]
- const names={ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',ShiftLeft:'Sol Shift',ShiftRight:'Sağ Shift'}
+ const actions=['Sağ','Aşağı','Sol','Yukarı','Atla','Güç 1','Güç 2'], order=[3,2,1,0,4,5,6]
  const allowed=code=>typeof code==='string'&&
-  (Object.hasOwn(names,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(code))
- const pretty=code=>names[code]||code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
+  (Object.hasOwn(keyNames,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(code))
  const copy=rows=>rows.map(row=>row.slice())
+ const valid=(rows,width)=>Array.isArray(rows)&&
+  rows.every(row=>Array.isArray(row)&&row.length===width&&row.every(allowed))&&
+  new Set(rows.flat()).size===rows.length*width
 
  function use(rows){
   keys=rows
   labels=rows.map((row,i)=>{
-   if(row.every((code,d)=>code===defaults[i][d]))return defaultLabels[i]
-   const directions=order.slice(0,4).map(d=>pretty(row[d])).join(' ')
-   return directions+' · '+pretty(row[4])
+   if(row.slice(0,5).every((code,d)=>code===defaults[i][d]))return defaultLabels[i]
+   const directions=order.slice(0,4).map(d=>bindingName(row[d])).join(' ')
+   return directions+' · '+bindingName(row[4])
   })
  }
  const saved=read(storage,null)
- if(Array.isArray(saved)&&[3,4].includes(saved.length)&&
-    saved.every(row=>Array.isArray(row)&&row.length===actions.length&&row.every(allowed))&&
-    new Set(saved.flat()).size===saved.length*actions.length){
-  if(saved.length===3){
-   // v2.0 players may already have claimed one or more numpad keys.
-   const taken=new Set(saved.flat())
-   const spare=Array.from({length:20},(_,i)=>(i<10?'Numpad':'Digit')+(i%10))
-    .filter(code=>!taken.has(code)&&!defaults[3].includes(code))
-   saved.push(defaults[3].map(code=>taken.has(code)?spare.shift():code))
+ if(saved?.length===defaults.length&&valid(saved,actions.length))use(saved)
+ else{
+  const previous=read('iz.keys.v1',null)
+  if([3,4].includes(previous?.length)&&valid(previous,5)){
+   // Every new key taken by a legacy binding frees an old default for reuse.
+   const taken=new Set(previous.flat())
+   const spare=defaults.slice(0,previous.length).flatMap(row=>row.slice(0,5)).filter(code=>!taken.has(code))
+   use(defaults.map((row,i)=>row.map((code,d)=>previous[i]?.[d]??(taken.has(code)?spare.shift():code))))
   }
-  use(saved)
  }
 
  click('controls',()=>{
   let draft=copy(keys)
   show('Tuş ayarları',
-   '<p>Bir tuş seç, ardından harf, rakam, yön veya Shift tuşuna bas. Boşluk oyunu başlatır ve duraklatır. Çevrim içi konuklar 1. oyuncunun tuşlarını kullanır.</p>'+
-   '<div id="bindings" style="display:grid;grid-template-columns:auto repeat(5,1fr);align-items:center;text-align:center;gap:7px"></div>'+
+   '<p>Bir kutu seç ve yeni tuşa bas. Güç 1 ve Güç 2, envanterdeki güçleri kullanır. Boşluk oyunu başlatır ve duraklatır. Konuklar 1. oyuncunun tuşlarını kullanır.</p>'+
+   '<div id="bindings" style="display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));align-items:center;text-align:center;gap:6px"></div>'+
    '<p id="keyHint" role="status"></p><nav><button id="defaultKeys">Varsayılana dön</button>'+
    '<button class="hot" id="saveKeys">Kaydet</button></nav>')
   const grid=by('bindings'),hint=msg=>text('keyHint',msg)
@@ -54,11 +64,12 @@ function setupControls(){
     grid.append(player)
     for(const d of order){
      const button=document.createElement('button')
+     button.style.paddingInline='4px'
      button.setAttribute('aria-label',player.textContent+' '+actions[d])
      function listen(active){
       button.classList.toggle('hot',active)
       button.setAttribute('aria-pressed',String(active))
-      button.textContent=active?'…':pretty(row[d])
+      button.textContent=active?'…':bindingName(row[d])
       hint(active?'Yeni bir tuşa bas. Esc ile vazgeçebilirsin.':idle)
      }
      listen(false)
@@ -71,12 +82,12 @@ function setupControls(){
       if(e.repeat)return
       if(e.code==='Escape'){listen(false);return}
       if(e.ctrlKey||e.metaKey||e.altKey||!allowed(e.code)){
-       hint(e.code==='Space'?'Boşluk oyun için ayrıldı.':'Bir harf, rakam, yön veya Shift tuşu seç.')
+       hint(e.code==='Space'?'Boşluk oyun için ayrıldı.':'Harf, rakam, yön, Shift, virgül veya nokta tuşu seç.')
        return
       }
       const other=draft.findIndex(r=>r.includes(e.code))
       if(other!==-1&&row[d]!==e.code){
-       hint(pretty(e.code)+' zaten '+(other+1)+'. oyuncunun '+actions[draft[other].indexOf(e.code)]+' tuşu.')
+       hint(bindingName(e.code)+' zaten '+(other+1)+'. oyuncunun '+actions[draft[other].indexOf(e.code)]+' tuşu.')
        return
       }
       row[d]=e.code

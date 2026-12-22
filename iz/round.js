@@ -15,6 +15,7 @@ function setupPresets() {
     button.onclick = () => {
       for (const key of ['jump','power','chaos','shuffle','blocks','dark','endless','shrink','fast'])
         by('o'+key).checked = enabled.includes(key)
+      if (!enabled.includes('power')) by('oinventory').checked=false
       by('interval').value = interval
       for (const item of group.children) item.setAttribute('aria-pressed', String(item === button))
     }
@@ -27,16 +28,38 @@ function setupPresets() {
 
 // Resolve every collision against the same board before removing anyone's trail.
 function resolveDeaths(moves) {
-  const events = []
+  const events = [], triggered = new Set()
   for (const m of moves) {
     const {p,x,y} = m
     const clash = moves.some(a => a !== m && a.x === x && a.y === y)
-    if (!m.dead && !clash) continue
+    const mine = G.mines.find(a => a.x===x && a.y===y && p.i!==a.owner &&
+      (O.game!=='teams' || p.i%2!==a.owner%2))
+    if (mine) triggered.add(mine)
+    if (!m.dead && !clash) {
+      if (!mine) continue
+      if (p.shield) {
+        p.shield=false
+        note(p.name+' · Kalkan mayını durdurdu')
+        continue
+      }
+    }
     let reason, killer
     if (!inside(x,y)) reason = inside(x,y,0) ? 'Daralan alan' : 'Arena sınırı'
-    else if (solid(x,y)) reason = 'Duvar'
+    else if (solid(x,y)) {
+      const wall=G.blocks.find(b=>b.until&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)
+      reason=wall?'Geçici duvar':'Duvar'
+      if (wall && wall.owner!==p.i && (O.game!=='teams'||wall.owner%2!==p.i%2)) {
+        killer=wall.owner
+        G.p[killer].kills++
+      }
+    }
     else if (clash || moves.some(a => a.p.x === x && a.p.y === y && a.x === p.x && a.y === p.y))
       reason = 'Kafa kafaya çarpışma'
+    else if (mine) {
+      reason='Mayın'
+      killer=mine.owner
+      G.p[killer].kills++
+    }
     else {
       const rival = G.p.find(a => a.live && a !== p && a.x === x && a.y === y)
       const owner = rival?.i ?? G.trail[key(x,y)]?.[0]
@@ -50,9 +73,11 @@ function resolveDeaths(moves) {
     }
     events.push({t:G.t, victim:p.i, killer, reason, x, y})
   }
-  if (!events.length) return
-  G.deaths.push(...events)
-  replay.capture(G, events, moves)
+  if (events.length) {
+    G.deaths.push(...events)
+    replay.capture(G, events, moves)
+  }
+  if (triggered.size) G.mines=G.mines.filter(m=>!triggered.has(m))
   for (const event of events) die(G.p[event.victim])
 }
 
@@ -112,9 +137,10 @@ const replay = {
     // Trail entries, items and gates are immutable. Only the collections change.
     const frame = {
       obj:state.obj?.kind==='territory' ? territory.snapshot(state) : structuredClone(state.obj),
+      mines:state.mines?.slice(), clones:state.clones?.slice(),
       t:state.t, r:state.r, gates:state.gates, items:state.items.slice(),
       blocks:O.map === 2 ? state.blocks.map(b=>({...b})) : state.blocks,
-      trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice()}))
+      trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice(), inventory:p.inventory?.slice()}))
     }
     // At impact the live positions still belong to the previous step.
     for (const {p,x,y} of moves) {

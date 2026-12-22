@@ -1,5 +1,56 @@
 'use strict'
 
+function botOpponent(p, owner) {
+  return owner !== p.i && (O.game !== 'teams' || owner % 2 !== p.i % 2)
+}
+
+// Both slots compete for one action per move. Reserve escapes for real danger,
+// and use the same input handler as a player so cooldowns and failures apply.
+function useBotInventory(p) {
+  if (!O.power || !O.inventory || !p.live || !p.bot || p.emp > G.t || !p.inventory?.some(id => id != null)) return
+  const rivals = G.p.filter(a => a.live && botOpponent(p, a.i))
+  const distance = a => Math.hypot(a.x - p.x, a.y - p.y)
+  const close = rivals.some(a => distance(a) <= 15)
+  const chasing = rivals.some(a => distance(a) <= 12 &&
+    (a.x - p.x) * dx[p.d] + (a.y - p.y) * dy[p.d] < 0)
+  const mined = (x, y) => G.mines?.some(m => m.until > G.t && m.x === x && m.y === y && botOpponent(p, m.owner))
+  let clear = 0, trails = 0, own = 0
+  for (const d of [p.d, (p.d + 1) % 4, (p.d + 3) % 4]) {
+    const x = p.x + dx[d], y = p.y + dy[d]
+    if (solid(x, y) || mined(x, y) || G.p.some(a => a.live && a.x === x && a.y === y)) continue
+    const trail = G.trail[key(x, y)]
+    if (!trail || p.ghost > G.t || (O.game === 'territory' && trail[0] === p.i)) clear++
+    else {
+      trails++
+      if (trail[0] === p.i) own++
+      const u = x + dx[d], v = y + dy[d]
+      if (O.jump && p.cd <= G.t && freePath(u, v) && !mined(u, v)) clear++
+    }
+  }
+  const trapped = !clear && !p.shield
+  const threatened = clear <= 1 && trails > 0 && !p.shield
+  function priority(id) {
+    switch (id) {
+      case 0: return clear >= 2 && !(p.turbo > G.t) ? 2 : 0
+      case 1: return threatened ? 9 : 0 // Ghost
+      case 2: return !p.shield ? 7 : 0
+      case 3: return close && rivals.some(a => !(a.ice > G.t)) ? 4 : 0
+      case 4: return threatened ? 10 : 0 // Blast
+      case 5: return trapped ? 8 : 0 // Portal
+      case 6: return threatened && own ? 11 : 0 // Scissors
+      case 7: return !(p.magnet > G.t) && G.items.some(a => distance(a) <= 6) ? 6 : 0
+      case 8: return close && rivals.some(a => !(a.reverse > G.t)) ? 4 : 0
+      case 9: return trapped && canRewind(p) ? 9 : 0
+      case 10: case 11: return chasing ? 5 : 0
+      case 12: return close && !G.clones.some(a => a.owner === p.i) ? 3 : 0
+      case 13: return close && rivals.some(a => !(a.emp > G.t)) ? 5 : 0
+      default: return 0
+    }
+  }
+  const first = priority(p.inventory[0]), second = priority(p.inventory[1])
+  if (first || second) steer(p, second > first ? 6 : 5)
+}
+
 // Keep pathfinding scratch space out of G: it belongs to the host, not the replay or network.
 const brain = (() => {
   const levels = [
@@ -10,7 +61,7 @@ const brain = (() => {
   ]
   let walls, seen, queue, distance, route
 
-  function prepare() {
+  function prepare(bot) {
     const n = cols * rows
     if (!walls || walls.length !== n) {
       walls = new Uint8Array(n)
@@ -19,32 +70,45 @@ const brain = (() => {
       distance = new Uint16Array(n)
       route = new Int16Array(n)
     }
+    // 1 is impassable. 2 is a mine that can be crossed once with a shield.
     walls.fill(0)
     for (const b of G.blocks) {
+      if (b.until != null && b.until <= G.t) continue
       for (let y = b.y; y < b.y + b.h; ++y)
         walls.fill(1, key(b.x, y), key(b.x + b.w, y))
     }
     for (const p of G.p) if (p.live) walls[key(p.x, p.y)] = 1
+    for (const m of G.mines || []) {
+      const k = key(m.x, m.y)
+      if (m.until > G.t && botOpponent(bot, m.owner) && !walls[k]) walls[k] = 2
+    }
   }
 
   return function brain(p) {
-    const skill = levels[p.level] || levels[1]
-    prepare()
+    // Reversed controls reduce foresight and delay turning even for an expert.
+    const confused = p.reverse > G.t
+    const skill = confused ? levels[0] : levels[p.level] || levels[1]
+    prepare(p)
     const gates = G.gates.every(([x, y]) => inside(x, y))
       ? G.gates.map(([x, y]) => key(x, y)) : []
     const exit = k => k === gates[0] ? gates[1] : k === gates[1] ? gates[0] : k
     const land = G.obj?.kind === 'territory'
-    const target = land ? territory.target(p)
+    const target = confused ? null : land ? territory.target(p)
       : ['king', 'race', 'bomb'].includes(G.obj?.kind) ? objectives.target(p)
       : typeof modeTarget === 'function' ? modeTarget(p) : null
     const crossed = k => G.trail[k] && !(land && territory.canCross(p, k % cols, Math.floor(k / cols)))
     const free = k => !walls[k] && !crossed(k)
     const rivals = G.p.filter(a => a !== p && a.live)
-    const canJump = O.jump && p.cd <= G.t
+    // Decoys look like rivals for interception, but never obstruct a free cell.
+    for (const clone of G.clones || []) {
+      if (clone.until > G.t && botOpponent(p, clone.owner)) rivals.push(clone)
+    }
+    const canJump = O.jump && p.cd <= G.t && !(p.emp > G.t)
     const ghost = p.ghost > G.t
     const period = p.period || 95
     const shrink = O.shrink && G.r < rows / 2 - 10 && 15000 - G.t % 15000 <= period * 4
-    const items = target ? [] : O.dark ? G.items.filter(a =>
+    const full = O.inventory && p.inventory?.every(id => id != null)
+    const items = target || full || confused || (!O.inventory && p.emp > G.t) ? [] : O.dark ? G.items.filter(a =>
       G.p.some(b => b.live && Math.hypot(a.x - b.x, a.y - b.y) <= 12)) : G.items
 
     // Work backwards from the scoring zone. Each legal first move can now
@@ -141,11 +205,14 @@ const brain = (() => {
     let best = -Infinity, direction = p.d, jump = false
     function consider(d, k, leap) {
       const end = exit(k)
-      if (walls[end] || (crossed(end) && !ghost && !p.shield)) return
+      const mine = walls[end] === 2
+      if (walls[end] === 1 || (mine && !p.shield)) return
+      if (crossed(end) && !ghost && (!p.shield || mine)) return
       const x = end % cols, y = Math.floor(end / cols)
       let score = space(end) + (target ? guidance(x, y) : tactics(x, y)) + Math.random() * skill.noise
       if (threats.has(end)) score -= 160
       if (shrink && !inside(x, y, G.r + 2)) score -= 80
+      if (mine) score -= 45
       if (leap) score -= 5
       if (crossed(end) && !ghost) score -= 8
       if (skill === levels[3]) {
@@ -153,7 +220,7 @@ const brain = (() => {
         const margin = Math.min(x, y, cols - 1 - x, rows - 1 - y) - G.r
         score += Math.min(margin, 5) * 0.7
       }
-      if (d === p.d) score += 0.65
+      if (d === p.d) score += confused ? 7 : 0.65
       if (score > best) {
         best = score
         direction = d
@@ -166,7 +233,7 @@ const brain = (() => {
       if (!inside(x, y)) continue
       consider(d, k, false)
       // A turn and a jump can be made on the same tick, including at a portal.
-      if (canJump && crossed(k) && !walls[k] && inside(x + dx[d], y + dy[d])) {
+      if (canJump && crossed(k) && walls[k] !== 1 && inside(x + dx[d], y + dy[d])) {
         const landing = key(x + dx[d], y + dy[d])
         if (free(landing)) consider(d, landing, true)
       }

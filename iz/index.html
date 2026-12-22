@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.1</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171831'/%3E%3Cpath stroke='%2343faff' stroke-width='4' d='M0 21H15V11H22' fill='none'/%3E%3Cpath d='M20 5V17L30 11Z' fill='%23ccff5b'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#20204b,#090918 68%);min-height:100vh;color:#f4f5ff;font:14px system-ui;display:grid;place-items:center;color-scheme:dark}
@@ -7,9 +7,9 @@ nav,header,footer,#scores,.row{display:flex;align-items:center;gap:7px;flex-wrap
 button,select,input,textarea{font:600 13px system-ui;border:1px solid #424269;border-radius:9px;color:white;background:#20203e;padding:9px;min-width:0}button,select,label,input[type=color]{cursor:pointer}button:hover{border-color:#ada1ff}button:disabled{opacity:.5;cursor:default}.hot{background:#ccff5b;color:#111421;border:0;padding:11px 22px}#scores{margin:10px 0;flex-wrap:nowrap}article{background:#171833;flex:1;min-width:0;padding:8px 13px;border-bottom:2px solid;border-radius:10px;font-weight:bold;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}b{float:right;font:800 21px monospace}article small{display:block;margin-top:4px}section{position:relative;isolation:isolate}canvas{display:block;width:100%;border-radius:12px;outline:2px solid #52517a;background:#0c0d20}aside{position:absolute;inset:0;display:grid;place-content:center;text-align:center;justify-items:center;background:#09091838}h2{margin:0;font:italic 1000 clamp(26px,5vw,66px) Arial;letter-spacing:-.055em;text-shadow:0 4px #583bbc;overflow-wrap:anywhere}p,footer{color:#c7c8e4;line-height:1.55}aside p{background:#101128ea;padding:6px 12px;border-radius:9px}footer{margin-top:10px;font-size:12px}dialog{background:#171831;border:1px solid #535682;border-radius:18px;color:white;width:min(94vw,660px);padding:22px}dialog::backdrop{background:#060617c9}h3{font-size:22px;margin:0 0 14px}label{display:flex;align-items:center;gap:6px;background:#222343;border-radius:9px;padding:9px}input{accent-color:#ccff5b}input[type=color]{padding:2px;height:38px;width:40px}.row{margin:10px 0}.group{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:6px;margin:12px 0}textarea{width:100%;height:66px}#cup{font-size:54px;animation:win .65s infinite alternate} @keyframes win{to{transform:translateY(-10px) rotate(7deg)}}[hidden]{display:none!important}#msg{color:#ccff5b}#board{touch-action:none;margin:14px 0}#clock{font:700 13px monospace;color:#cbff56}#panel{max-width:95%}
 article small{white-space:normal;overflow-wrap:anywhere}article span{display:block;overflow:hidden;text-overflow:ellipsis}#board{max-height:52vh;object-fit:fill}</style>
 <link rel="stylesheet" href="arena.css">
-<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.1</span></h1><nav>
+<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.2</span></h1><nav>
 <select id="count"><option value="2">2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select>
-<button id="games">Oyun modu</button><button id="profile">Profiller</button><button id="modes">Ayarlar</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="full" title="Tam ekran">⛶</button></nav></header>
+<button id="games">Oyun modu</button><button id="profile">Profiller</button><button id="modes">Ayarlar</button><button id="loadout">Güçler</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="full" title="Tam ekran">⛶</button></nav></header>
 <div id="scores"></div>
 <section>
  <canvas id="game"></canvas>
@@ -27,6 +27,8 @@ article small{white-space:normal;overflow-wrap:anywhere}article span{display:blo
 </section>
 <footer><span id="clock"></span><span id="msg"></span><span id="fps"></span><nav><button id="controls">Tuşlar</button><button id="help">Nasıl oynanır?</button><button id="reset">↻ Yeni maç</button></nav></footer></main>
 <dialog><header><h3></h3><button id="close">Kapat</button></header><div id="body"></div></dialog>
+<script src="deployables.js"></script>
+<script src="powers.js"></script>
 <script src="modes.js"></script>
 <script src="tournament.js"></script>
 <script src="objectives.js"></script>
@@ -46,10 +48,10 @@ let profiles=['Mavi','Pembe','Sarı','Yeşil'].map((name,i)=>({
  name,color:['#43faff','#ff589e','#ffca47','#74ff92'][i],...old[i],
  avatar:avatars[i],pattern:0,glow:5,bot:i===3,...savedProfiles[i]
 }))
-const stats=read('iz.stats2',{}),modes={shuffle:'Rastgele başlangıç',blocks:'Rastgele engeller',power:'Özel güçler',jump:'İz atlama',shrink:'Daralan alan',chaos:'Kaos',dark:'Karanlık',endless:'Sonsuz iz',fast:'Hızlanan oyun',countdown:'Geri sayım',fx:'Parçacıklar',music:'Müzik',sound:'Ses efektleri',lite:'Düşük grafik',fps:'FPS göster'}
-let O={game:'classic',interval:15,goal:5,fx:true,sound:true,jump:true,countdown:true,map:0,...read('iz.opts',{})}
-const maps=['Klasik','Labirent','Hareketli','Çevre','Portallar','Kendi haritam'],powers=['Turbo','Hayalet','Kalkan','Buz','Patlama','Portal','Makas'],icons=['⚡','◌','⬡','❄','✹','◎','✂']
-let keys=[['KeyD','KeyS','KeyA','KeyW','KeyE'],['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','ShiftRight'],['KeyL','KeyK','KeyJ','KeyI','KeyO'],['Numpad6','Numpad5','Numpad4','Numpad8','Numpad0']]
+const stats=read('iz.stats2',{}),modes={shuffle:'Rastgele başlangıç',blocks:'Rastgele engeller',power:'Özel güçler',inventory:'Envanter',jump:'İz atlama',shrink:'Daralan alan',chaos:'Kaos',dark:'Karanlık',endless:'Sonsuz iz',fast:'Hızlanan oyun',countdown:'Geri sayım',fx:'Parçacıklar',music:'Müzik',sound:'Ses efektleri',lite:'Düşük grafik',fps:'FPS göster'}
+let O={inventory:false,game:'classic',interval:15,goal:5,fx:true,sound:true,jump:true,countdown:true,map:0,...read('iz.opts',{})}
+const maps=['Klasik','Labirent','Hareketli','Çevre','Portallar','Kendi haritam']
+let keys=[['KeyD','KeyS','KeyA','KeyW','KeyE','KeyF','KeyG'],['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','ShiftRight','Comma','Period'],['KeyL','KeyK','KeyJ','KeyI','KeyO','KeyU','KeyP'],['Numpad6','Numpad5','Numpad4','Numpad8','Numpad0','Numpad1','Numpad2']]
 let labels=['WASD · E','Oklar · Sağ Shift','IJKL · O','Num 8456 · 0']
 const levels=['Kolay','Normal','Zor','Usta']
 const dialog=$('dialog'),body=by('body'),canvas=by('game'),c=canvas.getContext('2d'),grid=document.createElement('canvas')
@@ -64,9 +66,12 @@ click('full',()=>document.fullscreenElement?document.exitFullscreen():document.d
 function apply(first){save('iz.opts',O);dialog.close();reset(first)}
 click('games',chooseGame)
 click('switchGame',chooseGame)
+click('loadout',showPowers)
 click('modes',()=>{
- show('Maç ayarları','<p>Kaydettiğinde yeni maç başlar. Botları Profiller’den seçebilirsin.</p>Hedef puan <select id="goal">'+[1,3,5,10,15].map(n=>'<option '+(O.goal===n?'selected':'')+'>'+n+'</option>').join('')+'</select> &nbsp; Güç aralığı <select id="interval">'+[10,15,20,30].map(n=>'<option value="'+n+'" '+(O.interval===n?'selected':'')+'>'+n+' sn</option>').join('')+'</select><div class="group">'+Object.keys(modes).map(k=>'<label><input type="checkbox" id="o'+k+'" '+(O[k]?'checked':'')+'>'+modes[k]+'</label>').join('')+'</div><button class="hot" id="ok">Kaydet</button>')
+ show('Maç ayarları','<p>Kaydettiğinde yeni maç başlar. Botları Profiller’den seçebilirsin.</p>Hedef puan <select id="goal">'+[1,3,5,10,15].map(n=>'<option '+(O.goal===n?'selected':'')+'>'+n+'</option>').join('')+'</select> &nbsp; Güç aralığı <select id="interval">'+intervals.map(n=>'<option value="'+n+'" '+(O.interval===n?'selected':'')+'>'+n+' sn</option>').join('')+'</select><div class="group">'+Object.keys(modes).map(k=>'<label><input type="checkbox" id="o'+k+'" '+(O[k]?'checked':'')+'>'+modes[k]+'</label>').join('')+'</div><button class="hot" id="ok">Kaydet</button>')
  setupPresets()
+ by('oinventory').onchange=()=>{if(by('oinventory').checked)by('opower').checked=true}
+ by('opower').onchange=()=>{if(!by('opower').checked)by('oinventory').checked=false}
  if(O.game==='tournament'){
    by('goal').disabled=true
    body.querySelector('p').textContent='Turnuvada puan hedefi yok. Her eşleşmede tek galibiyet yeterli.'
@@ -96,7 +101,7 @@ click('rank',()=>{
  if(!list.length)body.append('İlk turunuzu tamamlayın.')
  list.forEach((s,i)=>{let row=document.createElement('label');row.style.marginBottom='6px';row.textContent=(i+1)+'. '+s.name+' · '+s.w+' maç galibiyeti · Seri '+s.st+' · '+Math.floor(s.t/1000)+' sn · Sv '+(1+Math.floor(s.x/100))+' · '+s.x+' XP';body.append(row)})
 })
-click('help',()=>show('Arena rehberi','<h4>'+games[O.game][0]+'</h4><p>'+games[O.game][2]+'</p><p>Güçleri almak için simgenin üzerinden, yanından veya çaprazından geç. Boşluk ile başlat veya duraklat. İzler 30 saniyede, elenenin izleri anında silinir. Sonsuz modda elenene kadar kalır.</p><p>'+labels.join(' / ')+'<br>Son tuş, 15 saniyede bir önündeki izin üzerinden iki kare atlatır. Mor duvarları aşamazsın.</p><p>'+powers.map((v,i)=>icons[i]+' '+v+' — '+['3 sn hız','2 sn izlerden geç','tek çarpışma koruması','rakipleri 3 sn yavaşlat','yakındaki izleri sil','ışınlan','kendi izini sil'][i]).join('<br>')+'</p><p>Kaos her 10 saniyede herkese bir etki verir. Daralma 15 saniyede bir olur. Turuncu sınır yaklaşan daralmayı gösterir. Halkalar birbirine bağlıdır.</p>'))
+click('help',()=>show('Arena rehberi','<h4>'+games[O.game][0]+'</h4><p>'+games[O.game][2]+'</p><p>Güçleri almak için simgenin üzerinden, yanından veya çaprazından geç. Boşluk ile başlat veya duraklat. İzler 30 saniyede, elenenin izleri anında silinir. Sonsuz modda elenene kadar kalır.</p><p>'+labels.join(' / ')+'<br>Son tuş, 15 saniyede bir önündeki izin üzerinden iki kare atlatır. Mor duvarları aşamazsın.</p><h4>Güçler ve envanter</h4><p>Güçler menüsünden anında kullanım veya iki yuvalı envanteri seç. Dolu envanter yeni güç almaz. Elendiğinde yuvaların boşalır.</p><p>'+labels.map((_,i)=>(i+1)+'. oyuncu · '+inventoryKeys(i).join(' / ')).join('<br>')+'</p><p>'+powers.map((v,i)=>icons[i]+' '+v+' — '+powerInfo[i]).join('<br>')+'</p><p>Kaos her 10 saniyede herkese bir etki verir. Daralma 15 saniyede bir olur. Turuncu sınır yaklaşan daralmayı gösterir. Halkalar birbirine bağlıdır.</p>'))
 function makeLayout(){
  const starts=[]
  const safe=[]
@@ -205,11 +210,11 @@ function setup(preview=false,first=null){
  const previousResults=!preview&&mode==='run'&&G?.bracket ? G.bracket.results.slice() : []
  const totals=!preview&&mode==='run'&&G?.totals || Array.from({length:count},()=>({time:0,kills:0,pickups:0,jumps:0}))
  const {starts,blocks}=first?{starts:first.p.map(p=>[p.x,p.y,p.d]),blocks:first.blocks.slice(0,first.randomCount).map(b=>[b.x,b.y,b.x+b.w-1,b.y+b.h-1])}:makeLayout()
- G={t:0,r:0,totals,deaths:[],serial:preview?0:++serial,blocks:[],gates:[],items:[],p:[],notice:'',until:0,trail:{},ready:O.countdown?3000:0}
+ G={t:0,r:0,totals,deaths:[],serial:preview?0:++serial,blocks:[],gates:[],items:[],mines:[],clones:[],p:[],notice:'',until:0,trail:{},ready:O.countdown?3000:0}
  if(!preview){particles=[];acc=0;cache='';hud=''}
  const reserved=new Set()
  starts.forEach(([x,y,d],i)=>{
- const p={...profiles[i],level:levels[profiles[i].level]?profiles[i].level:1,bot:!!profiles[i].bot&&!peers[i],i,x,y,d,q:[],kills:0,pickups:0,jumps:0,live:true,next:95,cd:0,ghost:0,ice:0,turbo:0,shield:false}
+ const p={...profiles[i],level:levels[profiles[i].level]?profiles[i].level:1,bot:!!profiles[i].bot&&!peers[i],i,x,y,d,q:[],kills:0,pickups:0,jumps:0,live:true,next:95,cd:0,ghost:0,ice:0,turbo:0,shield:false,inventory:[null,null],emp:0,reverse:0,magnet:0}
  G.p.push(p);mark(p)
  for(let a=-3;a<=20;a++)for(let b=-2;b<=2;b++)reserved.add(key(x+a*dx[d]+b*dy[d],y+a*dy[d]+b*dx[d]))
  })
@@ -242,19 +247,24 @@ function setup(preview=false,first=null){
  if(first&&O.map!==5){G.blocks=first.blocks;G.gates=first.gates}
  if(preview)return G
  setupMode(previousResults)
- if(O.power)spawn(reserved)
+ if(O.power)for(let i=0;i<(O.inventory?count:1);i++)spawn(reserved)
  replay.start(G)
  render()
 }
 function solid(x,y){return !inside(x,y)||G.blocks.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)}
-function free(x,y){return !solid(x,y)&&!G.trail[key(x,y)]&&!G.p.some(p=>p.live&&p.x===x&&p.y===y)&&!G.items.some(a=>a.x===x&&a.y===y)}
+function free(x,y){return !solid(x,y)&&!G.trail[key(x,y)]&&!G.mines.some(m=>m.x===x&&m.y===y)&&!G.p.some(p=>p.live&&p.x===x&&p.y===y)&&!G.items.some(a=>a.x===x&&a.y===y)}
 function place(reserved){
  for(let j=0;j<150;j++){
  let x=G.r+2+rand(cols-2*G.r-4),y=G.r+2+rand(rows-2*G.r-4)
  if(!reserved?.has(key(x,y))&&free(x,y)&&!G.items.some(item=>Math.hypot(x-item.x,y-item.y)<4)&&!G.gates.some(([a,b])=>a===x&&b===y))return {x,y}
  }
 }
-function spawn(reserved){const a=place(reserved);if(a)G.items.push({...a,type:rand(7)})}
+function spawn(reserved){
+ const a=place(reserved)
+ if(!a)return
+ const pool=selectedPowers()
+ G.items.push({...a,type:pool[rand(pool.length)]})
+}
 function mark(p,prev=-1){const k=key(p.x,p.y);if(!G.trail[k])G.trail[k]=[p.i,G.t,prev]}
 function remove(test){for(const k in G.trail)if(test(G.trail[k][0],k%cols,Math.floor(k/cols)))delete G.trail[k]}
 function note(s){G.notice=s;G.until=G.t+1800}
@@ -264,18 +274,9 @@ function tone(freq,len=.1,music=false){
  v.gain.setValueAtTime(music?.025:.06,ac.currentTime);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+len)
  a.connect(v);v.connect(ac.destination);a.start();a.stop(ac.currentTime+len)
 }
-function power(p,n){
- note(p.name+' · '+powers[n]);tone(820)
- if(n===0)p.turbo=G.t+3000
- if(n===1)p.ghost=G.t+2000
- if(n===2)p.shield=true
- if(n===3)G.p.forEach(a=>{if(a.live&&a!==p&&(O.game!=='teams'||a.i%2!==p.i%2))a.ice=G.t+3000})
- if(n===4)remove((i,x,y)=>(x-p.x)**2+(y-p.y)**2<=100)
- if(n===5){const pos=place();if(pos){Object.assign(p,pos);mark(p)}}
- if(n===6)remove(i=>i===p.i)
-}
 function die(p){
  if(!p.live)return
+ clearLoadout(p)
  afterCrash(p)
  p.live=false;p.out=G.t;remove(i=>i===p.i);tone(100,.38)
  if(O.fx&&!O.lite)for(let j=0;j<22;j++)particles.push({x:p.x,y:p.y,v:Math.random()*6.28,t:performance.now(),color:p.color})
@@ -305,13 +306,17 @@ function finish(winners){
 }
 function steer(p,d){
  if(!p||!p.live||mode!=='run'||G.ready>0)return
- if(d===4){if(O.jump&&G.t>=p.cd)p.jump=true;return}
+ if(!Number.isInteger(d)||d<0||d>6)return
+ if(d>=5)return useSlot(p,d-5)
+ if(d===4){if(O.jump&&G.t>=p.cd&&p.emp<=G.t)p.jump=true;return}
+ if(p.reverse>G.t)d=(d+2)%4
  if(p.q.length<2&&d%2!==(p.q.length?p.q[p.q.length-1]:p.d)%2)p.q.push(d)
 }
 function freePath(x,y){return !solid(x,y)&&!G.trail[key(x,y)]&&!G.p.some(p=>p.live&&p.x===x&&p.y===y)}
 function update(){
  if(G.ready>0){if(G.ready%1000===0)tone(390);G.ready-=5;return}
  if(G.t%50===0)replay.capture(G)
+ if(O.power)for(const p of G.p)if(p.live)recordPosition(p)
  const t=G.t+=5
  if(!O.endless&&t%50===0)for(const k in G.trail)if(t-G.trail[k][1]>=30000)delete G.trail[k]
  if(O.shrink&&t%15000===0&&G.r<rows/2-10){G.r+=2;G.items=G.items.filter(a=>inside(a.x,a.y))}
@@ -321,14 +326,16 @@ function update(){
  if(canMove(b.v))b.y+=b.v
  cache='' 
  }
- let live=G.p.filter(p=>p.live)
+ deployables.tick()
+ const live=G.p.filter(p=>p.live)
  if(O.music&&t%(live.length===2?240:360)===0)tone((live.length===2?[165,220,330,247]:[110,147,165,196])[Math.floor(t/(live.length===2?240:360))%4],.22,true)
- if(O.power&&t%(O.interval*1000)===0&&G.items.length<2)spawn()
+ if(O.power&&t%(O.interval*1000)===0&&G.items.length<(O.inventory?count:2))spawn()
  if(O.chaos&&t%10000===0){let n=[0,1,2,4,6][rand(5)];for(const p of live)power(p,n);note('Kaos · '+powers[n])}
  if(t%320&&t%15000&&!live.some(p=>p.next<=t)){
    if(G.obj||O.game==='infection'||O.game==='lives')modeTick()
    return
  }
+ if(O.inventory&&O.power)for(const p of live)if(p.bot&&p.next<=t)useBotInventory(p)
  const moves=[]
  for(const p of live){
  if(solid(p.x,p.y)){moves.push({p,x:p.x,y:p.y,dead:true});continue}
@@ -336,7 +343,7 @@ function update(){
  if(p.bot)brain(p)
  else if(p.q.length)p.d=p.q.shift()
  let x=p.x+dx[p.d],y=p.y+dy[p.d]
- if(p.jump&&!live.some(a=>a.x===x&&a.y===y)&&G.trail[key(x,y)]&&!solid(x,y)&&freePath(x+dx[p.d],y+dy[p.d])){
+ if(p.jump&&p.emp<=t&&!live.some(a=>a.x===x&&a.y===y)&&G.trail[key(x,y)]&&!solid(x,y)&&freePath(x+dx[p.d],y+dy[p.d])){
  x+=dx[p.d];y+=dy[p.d];p.cd=t+15000;p.jumps++;tone(670)
  }
  p.jump=false
@@ -352,28 +359,16 @@ function update(){
  if(freePath(u,v)){x=u;y=v;p.d=d;p.q.length=0;hit=false;break}
  }
  }
- moves.push({p,x,y,dead:hit||live.some(a=>a!==p&&a.x===x&&a.y===y)})
+ const dead=hit||live.some(a=>a!==p&&a.x===x&&a.y===y)
+ moves.push({p,x,y,dead})
  p.period=5*Math.round(19*(p.ice>t?1.6:1)/(p.turbo>t?1.5:1)/(O.fast?Math.min(2,1+Math.floor(t/10000)*.1):1));p.next=t+p.period
  }
  resolveDeaths(moves)
- const pickups=[]
  for(const {p,x,y} of moves)if(p.live){
  const prev=Math.abs(p.x-x)+Math.abs(p.y-y)===1?key(p.x,p.y):-1
  p.x=x;p.y=y;mark(p,prev)
  }
- for(let j=G.items.length-1;j>=0;j--){
- const item=G.items[j]
- let best=3,tied=[]
- for(const p of live){
- if(!p.live)continue
- const dist=(p.x-item.x)**2+(p.y-item.y)**2
- if(dist>2||dist>best)continue
- if(dist<best){best=dist;tied=[]}
- tied.push(p)
- }
- if(tied.length){pickups.push([tied[rand(tied.length)],item.type]);G.items.splice(j,1)}
- }
- for(const [player,type] of pickups){player.pickups++;power(player,type)}
+ collectPowers()
  modeTick()
 }
 const mask=document.createElement('canvas'),base=document.createElement('canvas'),g=base.getContext('2d')
@@ -412,6 +407,7 @@ function paint(G,c,mode){
  g.lineTo(p.x*10+5,p.y*10+5);g.stroke()
  }}
  for(const b of G.blocks){
+ if(b.until)continue
  g.fillStyle=b.v?'#ff9677':'#b392ff';g.fillRect(b.x*10,b.y*10,b.w*10,b.h*10)
  g.fillStyle='#463664';g.fillRect(b.x*10+2,b.y*10+2,b.w*10-4,b.h*10-4)
  }
@@ -421,12 +417,13 @@ function paint(G,c,mode){
  g.textAlign='center';g.font='bold 17px Arial'
  for(const a of G.items){
  const x=a.x*10+5,y=a.y*10+5
- g.fillStyle='#d1ff6426';g.fillRect(x-15,y-15,30,30);g.fillStyle='#d1ff64';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#15152b';g.fillText(icons[a.type],x,y+6)
+ g.fillStyle=powerColors[a.type]+'26';g.fillRect(x-15,y-15,30,30);g.fillStyle=powerColors[a.type];g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#15152b';g.fillText(icons[a.type],x,y+6)
  }
  if(r){g.fillStyle='#381f39';g.fillRect(0,0,W,r);g.fillRect(0,H-r,W,r);g.fillRect(0,r,r,H-2*r);g.fillRect(W-r,r,r,H-2*r)}
  if(O.shrink&&t%15000>=12000&&G.r<rows/2-10){g.strokeStyle='#ff935f';g.lineWidth=2;g.strokeRect(r+20,r+20,W-r*2-40,H-r*2-40)}
  }
  c.clearRect(0,0,W,H);c.drawImage(base,0,0)
+ deployables.paint(G,c)
  if(G.obj&&G.obj.kind!=='territory')objectives.paint(G,c)
  if(O.dark&&(mode==='run'||mode==='pause')){
  const m=mask.getContext('2d');mask.width=W;mask.height=H
@@ -445,6 +442,7 @@ function paint(G,c,mode){
  c.save();c.beginPath();c.moveTo(p.x*10+5,p.y*10+5);c.lineTo(x,y);c.strokeStyle=p.color;c.lineWidth=6;c.lineCap='round';c.stroke();c.restore()
  }
  c.save();c.translate(x,y);c.fillStyle=p.color
+ paintEffects(p,c,t)
  if(p.infected || O.game==='teams'){
    c.strokeStyle=p.infected?'#aeff5a':p.i%2?'#ff85bb':'#6accff'
    c.lineWidth=2
@@ -472,18 +470,20 @@ function render(){
    const detail=modeStatus(p)
    if(p.waiting)return detail
    const user=p.bot?'Bot · '+levels[p.level]:guest?(guest===p.i?'Sen · '+labels[0]:'Online'):peers[p.i]?'Online':labels[p.i]
-   const jump=O.jump?' · ↗ '+(p.cd>t?Math.ceil((p.cd-t)/1000)+'s':'Hazır'):''
-   const effects=(p.shield?' ⬡':'')+(p.ice>t?' ❄':'')+(p.ghost>t?' ◌':'')+(p.turbo>t?' ⚡':'')
+   const jump=O.jump&&p.emp<=t?' · ↗ '+(p.cd>t?Math.ceil((p.cd-t)/1000)+'s':'Hazır'):''
+   const effects=(p.shield?' ⬡':'')+(p.ice>t?' ❄':'')+(p.ghost>t?' ◌':'')+(p.turbo>t?' ⚡':'')+effectTimers(p,t)
    const returning=mode==='run'||mode==='pause'
    const out=!p.returnAt?'Elendi':returning?'Dönüş '+Math.ceil((p.returnAt-t)/1000)+' sn':''
    return [detail,p.live?user+jump+effects:out].filter(Boolean).join(' · ')
  })
- const h=mode+O.game+G.serial+G.deaths.length+status.join()+score.join()+G.p.map(p=>p.name+p.color+p.avatar).join()+Math.ceil(G.ready/1000)+O.map+O.goal
+ const h=mode+O.game+O.power+O.inventory+G.p.map(p=>p.inventory?.join(',')).join('|')+G.serial+G.deaths.length+status.join()+score.join()+G.p.map(p=>p.name+p.color+p.avatar).join()+Math.ceil(G.ready/1000)+O.map+O.goal
  if(h!==hud){
  hud=h;by('scores').textContent=''
  for(const p of G.p){
  const a=document.createElement('article');a.style.color=p.color
- a.innerHTML='<b></b><span></span><small></small>';a.children[0].textContent=score[p.i];a.children[1].textContent=p.avatar+' '+p.name;a.children[2].textContent=status[p.i];by('scores').append(a)
+ a.innerHTML='<b></b><span></span><small></small>';a.children[0].textContent=score[p.i];a.children[1].textContent=p.avatar+' '+p.name;a.children[2].textContent=status[p.i]
+ if(O.power&&O.inventory&&p.inventory)renderSlots(a,p)
+ by('scores').append(a)
  }
  $('aside').hidden=mode==='run'&&!G.ready
  by('cup').hidden=mode!=='end'
@@ -498,6 +498,9 @@ function render(){
  by('play').hidden=!!guest||mode==='run'
  by('switchGame').hidden=!!guest||mode!=='menu'
  by('games').disabled=!!guest
+ by('loadout').disabled=!!guest
+ by('loadout').classList.toggle('active',!!O.power)
+ $('main').classList.toggle('inventory',!!(O.power&&O.inventory))
  tournament.draw()
  roundPanel()
  text('play',mode==='pause'?'Devam et':mode==='round'?(G.bracket?tournament.next():'Sonraki tur'):mode==='end'?'Rövanş ▸':'Oyna ▸')
@@ -522,6 +525,13 @@ function play(){
  mode='run';frameTime=performance.now();tone(480);render()
 }
 click('play',play);click('reset',reset);by('count').onchange=reset
+// Keyboard and future touch controls share one host/guest dispatch path.
+function sendAction(slot,code){
+ if(!Number.isInteger(code)||code<0||code>6||dialog.open||mode!=='run'||G.ready>0)return
+ if(guest){
+   if(slot===0&&channel?.readyState==='open')channel.send(String(code))
+ }else if(!peers[slot]&&!G.p[slot]?.bot)steer(G.p[slot],code)
+}
 onkeydown=e=>{
  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT'&&document.activeElement===by('count')&&e.code!=='Space'&&mode!=='run')return
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)play();return}
@@ -529,8 +539,7 @@ onkeydown=e=>{
  const d=list.indexOf(e.code)
  if(d<0||e.repeat)return
  e.preventDefault()
- if(guest){if(i===0&&channel.readyState==='open')channel.send(String(d))}
- else if(!peers[i]&&!G.p[i]?.bot)steer(G.p[i],d)
+ sendAction(i,d)
  })
 }
 onblur=()=>{if(mode==='run'&&!guest&&!Object.keys(peers).length)pause()}
@@ -564,7 +573,7 @@ function connect(pc,ch,index,host){
  if(host){if(!G.p[index]||peers[index]){ch.close();return}peers[index]=ch;G.p[index].bot=false;by('count').disabled=true}
  else{
  guest=index;channel=ch;replay.start(null);particles=[]
- for(let id of ['count','profile','maps','modes','reset'])by(id).disabled=true
+ for(let id of ['count','profile','maps','modes','loadout','reset'])by(id).disabled=true
  }
  pending=null;dialog.close();hud='';render()
  }
@@ -573,7 +582,7 @@ function connect(pc,ch,index,host){
  else if(channel===ch)location.reload()
  }
  ch.onmessage=e=>{
- if(host){if(/^[0-4]$/.test(e.data))steer(G.p[index],+e.data);return}
+ if(host){if(/^[0-6]$/.test(e.data))steer(G.p[index],+e.data);return}
  buffer+=e.data.slice(1)
  if(buffer.length>500000){ch.close();return}
  if(e.data[0]!=='!')return

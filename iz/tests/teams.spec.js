@@ -25,7 +25,7 @@ test('Dördüncü oyuncu bot başlar, yerel profili açınca sayısal tuşlarla 
 test('2.0 profilleri ve sayı tuşu atamaları dördüncü oyuncuyla çakışmadan korunur', async ({ page }) => {
   await page.goto('/iz/')
   const legacy = await page.evaluate(() => {
-    const rows = keys.slice(0, 3)
+    const rows = keys.slice(0, 3).map(row=>row.slice(0,5))
     rows[1] = ['Numpad6', 'Numpad5', 'Numpad4', 'Numpad8', 'Numpad0']
     localStorage.setItem('iz.keys.v1', JSON.stringify(rows))
     const players = profiles.slice(0, 3)
@@ -38,8 +38,8 @@ test('2.0 profilleri ve sayı tuşu atamaları dördüncü oyuncuyla çakışmad
   const migrated = await page.evaluate(() => ({
     keys, third: [G.p[2].name, G.p[2].bot, G.p[2].level], fourth: G.p[3].bot
   }))
-  expect(migrated.keys.slice(0, 3)).toEqual(legacy)
-  expect(new Set(migrated.keys.flat()).size).toBe(20)
+  expect(migrated.keys.slice(0, 3).map(row=>row.slice(0,5))).toEqual(legacy)
+  expect(new Set(migrated.keys.flat()).size).toBe(28)
   expect(migrated.third).toEqual(['Yıldız', true, 3])
   expect(migrated.fourth).toBe(true)
   await page.click('#controls')

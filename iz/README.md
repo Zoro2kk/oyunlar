@@ -4,13 +4,37 @@
 
 İZ, 2–4 oyuncunun sürekli ilerleyerek neon izler bıraktığı bir tarayıcı oyunudur. İstersen tek klavyede oyna, istersen rakipleri bot yap veya arkadaşlarını çevrim içi davet et.
 
-## V2.1 nasıl denenir?
+**[Yol haritası ve Claude’un mobil görevleri](ROADMAP.md)** · [V2.2 güçleri](#v22-güçler-ve-envanter) · [Testler](#her-sürümde-denetim)
+
+## V2.2 nasıl denenir?
 
 1. GitHub’da [İZ sürüm denetimi](https://github.com/Zoro2kk/oyunlar/actions/workflows/iz.yml?query=branch%3Adevelopment) sayfasını aç. `development` dalındaki yeşil onay işaretli çalışmayı seç.
 2. GitHub hesabınla giriş yaptıktan sonra sayfanın altındaki **Artifacts** bölümünden **iz-neon-arena** arşivini indir. ZIP’i çıkar ve içindeki HTML dosyasını güncel bir tarayıcıda aç.
 3. **Oyun modu** menüsünden bir mod seçip **Seç ve yeni maç** düğmesine bas. Tek başına deneyeceksen Profiller’den diğer oyuncular için Bot’u seç. Dördüncü oyuncu başlangıçta bottur.
 
 Bu sürümü denemek için ana dalı değiştirmene gerek yok. Yayına almak istediğinde [main ve development arasındaki farkları](https://github.com/Zoro2kk/oyunlar/compare/main...development) incele. Mobil sürümdeki değişikliklerle çakışmaları çöz ve testlerin geçtiğini doğrula.
+
+## V2.2 güçler ve envanter
+
+**Hızlı deneme** için ana menüden **Güçler → Envanter · 2 yuva → Sadece yeniler** seç. Güç aralığını 5 saniyeye indir ve **Kaydet ve yeni maç** düğmesine bas. İlk oyuncu F ve G tuşlarıyla iki yuvayı bağımsız kullanabilir. **Tuşlar** menüsünden atamaları değiştirebilirsin.
+
+| Yeni güç | Ne yapar? |
+|---|---|
+| Mıknatıs | 5 saniye boyunca en fazla 6 kare uzaktaki güçleri toplar. |
+| Ters kontrol | 3 saniye rakiplerin yönlerini ters çevirir. Botlar bu sürede daha kısa mesafe planlar. |
+| Zaman bükme | 2 saniye önceki konumuna ve yönüne dönüp bu sürede bıraktığın izleri siler. Skor, canlar, diğer oyuncular ve güçler geri alınmaz. |
+| Mayın | Arkandaki boş kareye 8 saniyelik tuzak bırakır. Sahibi ve takım arkadaşı bağışıktır. Kalkan tek mayını durdurur. |
+| Duvar | Arkana 5 saniyeliğine 3 veya 5 karelik engel kurar. Duvar herkesi etkiler. |
+| Klon | En fazla 5 saniye süren, kendi rotasını izleyen bir kopya çıkarır. Kopya çarpışmaya girmez, alan veya puan kazanmaz. |
+| EMP | Rakiplerin 3 saniye atlamasını ve güç kullanmasını engeller. Envanter açıksa bu sırada güç depolanabilir. |
+
+**Güçler** menüsündeki üç seçenek
+
+- **Kapalı** ile sahada güç çıkmaz. Ayarlar’daki Kaos etkileri ayrıca yönetilir.
+- **Anında kullan** seçildiğinde toplanan güç hemen uygulanır. Aynı anda en fazla iki güç sahada kalır.
+- **Envanter** açıkken ilk boş yuva dolar. İki yuva da doluysa güç yerde kalır. Geçerli hedef yoksa Zaman bükme, Portal, Mayın, Duvar ve Klon harcanmaz. Elendiğinde ve yeni turda yuvalar sıfırlanır. Haritada en fazla oyuncu sayısı kadar güç bulunur.
+
+İstediğin güçleri tek tek seçebilir veya **Tümü** ile 14 gücü açabilirsin. **Sadece yeniler** V2.2’deki yedi gücü seçer. Yeni bir gücün çıkma aralığı 5, 10, 15, 20 veya 30 saniyedir. Ev sahibinin güç seçimi tüm oyunculara uygulanır. Önceki sürümden gelen özel tuş ayarları korunur. Eski bir atama yeni güç tuşuyla çakışırsa yeni tuş boş bir tuşa atanır.
 
 ## Oyun modları
 
@@ -51,7 +75,7 @@ Tüm seviyelerde botlar oyuncularla aynı hareket hızı, güç ve atlama kurall
 
 - **Arena** — İki kişide 96 × 56, üç ve dört kişide 128 × 72 kare. Altı harita seçeneği ve çizim editörü var.
 - **Modlar** — Rastgele başlangıç ve engeller, daralan alan, kaos, karanlık, sonsuz iz ve hızlanan oyun birlikte kullanılabilir.
-- **Güçler** — Turbo, hayalet, kalkan, buz, patlama, portal ve makas. Simgenin merkezindeki 3 × 3 karelik alana girmek yeterli. Aynı anda en fazla iki güç bulunur.
+- **Güçler** — Turbo, Hayalet, Kalkan, Buz, Patlama, Portal, Makas ve yukarıdaki yedi yeni güç. Simgenin merkezindeki 3 × 3 karelik alana girmek yeterli.
 - **Profiller** — İsim, avatar, renk, desen ve parlaklık seçilebilir. Yerel liderlik tablosu galibiyetleri, serileri, hayatta kalma süresini, seviyeyi ve XP’yi gösterir.
 - **Performans** — Ayarlar menüsünde düşük grafik seçeneği, FPS göstergesi, müzik ve ses ayarları bulunur.
 
@@ -59,18 +83,18 @@ Tüm seviyelerde botlar oyuncularla aynı hareket hızı, güç ve atlama kurall
 
 Yerel oyun için bu klasörü bir arada tut ve index.html dosyasını güncel bir tarayıcıda aç. Tek dosyalı sürümü üretmek için Node.js ile bu klasörde `npm run build` çalıştır. Oyun `dist/` dizinine yazılır. Profiller'den diğer oyuncuları bot yapabilirsin. Ayarlar’dan maç hedefini ve kuralları seç. Haritalar'da sürükleyerek çiz, tekrar üzerinden geçerek sil. Profiller, ayarlar, liderlik ve her oyuncu sayısı için ayrı çizimler tarayıcıda saklanır.
 
-| Oyuncu | Yön | İz üzerinden atlama |
-|---|---|---|
-| 1 | WASD | E |
-| 2 | Oklar | Sağ Shift |
-| 3 | IJKL | O |
-| 4 | Sayısal tuş takımı 8, 4, 5, 6 | Num 0 |
+| Oyuncu | Yön | İz üzerinden atlama | 1. yuva | 2. yuva |
+|---|---|---|---|---|
+| 1 | WASD | E | F | G |
+| 2 | Oklar | Sağ Shift | Virgül | Nokta |
+| 3 | IJKL | O | U | P |
+| 4 | Sayısal tuş takımı 8, 4, 5, 6 | Num 0 | Num 1 | Num 2 |
 
 Boşluk başlatır ve duraklatır. İz üzerinden atlamak için çarpmadan hemen önce yetenek tuşuna bas. Yetenek başarılı olursa 15 saniye bekle. İzler 30 saniyede kaybolur. Sonsuz modda elenene kadar kalır. Karanlık modda ortak görüş alanı kullanılır.
 
 ## Online
 
-Herkes aynı sürümü açmalı. Ev sahibi oyuncu sayısını, profilleri ve modları seçer. Her konuk için ayrı davet oluşturur. Konuk Online kısmına kodu yapıştırıp yanıt oluşturur. Ev sahibi bu yanıtı yapıştırıp bağlantıyı tamamlar. Konuklar kendi cihazlarındaki 1. oyuncu tuşlarıyla oynar. Varsayılan tuşlar WASD ve E’dir. Maçı ev sahibi yönetir ve sonuçlar onun tarayıcısına kaydedilir.
+Herkes aynı sürümü açmalı. Ev sahibi oyuncu sayısını, profilleri ve modları seçer. Her konuk için ayrı davet oluşturur. Konuk Online kısmına kodu yapıştırıp yanıt oluşturur. Ev sahibi bu yanıtı yapıştırıp bağlantıyı tamamlar. Konuklar kendi cihazlarındaki 1. oyuncu tuşlarıyla oynar. Varsayılan yön ve atlama tuşları WASD ve E, envanter tuşları F ve G’dir. Maçı ev sahibi yönetir ve sonuçlar onun tarayıcısına kaydedilir.
 
 Davetleri yalnız güvenilir arkadaşlarla paylaş. WebRTC, Google STUN kullanır. Ağ adresleri karşı tarafa görünebilir. TURN hizmeti dahil değildir. Bazı ağlarda doğrudan bağlantı kurulamayabilir.
 
@@ -83,7 +107,7 @@ python -m pip install "aiohttp>=3.10,<4"
 python server.py
 ```
 
-Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js`, `/modes.js`, `/tournament.js`, `/objectives.js`, `/territory.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
+Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js`, `/modes.js`, `/tournament.js`, `/objectives.js`, `/territory.js`, `/powers.js`, `/deployables.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
 
 ## Geliştirme geçmişi
 
@@ -94,6 +118,7 @@ Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağ
 - [index.html](index.html) oyun arayüzünü, CSS stillerini ve JavaScript kodunu içerir. Harita üretimi için `makeLayout()` ve `setup()`, oyun kuralları için `update()`, Canvas çizimi için `paint()` işlevlerine bak. Profil ve ayarlar `localStorage` içinde tutulur.
 - [bots.js](bots.js) içindeki `brain()` yön ve atlama kararlarını verir. [controls.js](controls.js) tuş seçimlerini yönetir. [round.js](round.js) hazır kuralları, eleme kayıtlarını, istatistikleri ve tekrarları yönetir.
 - [modes.js](modes.js) mod seçimini, takım kurallarını, enfeksiyonu, canları ve yeniden doğmayı yönetir. [objectives.js](objectives.js) Kral, Bomba ve Yarış’ı, [territory.js](territory.js) alan hesaplarını, [tournament.js](tournament.js) turnuva tablosunu içerir.
+- [powers.js](powers.js) güç listesini, toplama ve envanter kurallarını, efektleri ve Zaman bükme geçmişini yönetir. [deployables.js](deployables.js) mayın, duvar ve klonların yerleşimini, süresini ve çizimini yönetir.
 - [server.py](server.py) isteğe bağlı Python ve aiohttp tabanlı WebSocket oda sunucusudur. Dört yerel tarayıcı oturumunda test edildi. Farklı ağlardan bağlantı henüz doğrulanmadı.
 
 ## Her sürümde denetim
@@ -117,11 +142,10 @@ Yayın öncesi kontrol listesi
 
 - [ ] Sürüm numarasını ve sürüm notlarını güncelle. Temiz kurulumla `npm run check` çalıştır.
 - [ ] İki, üç ve dört oyunculu birer maç oyna. Profil, mod, harita ve tuş ayarlarının yeniden yüklemede korunduğunu denetle.
+- [ ] Envanter ve anında kullanım seçeneklerini dene. Oda sunucusunda konuk tuşlarını ve EMP kilidini doğrula.
 - [ ] Tur bitişi, eleme tekrarı, maç toplamı ve rövanşı kontrol et.
 - [ ] Çevrim içi özellikleri farklı ağlardaki iki cihazda doğrula. Test edilemeyen koşulları belirt.
 
-## Gelecek sürümler için fikirler
+## Sıradaki işler
 
-- Çevrimiçi bağlantıyı farklı ağlarda test etmek, kalıcı sunucu ve kısa oda kodlu lobi eklemek.
-- 5–8 kişilik maçları denemek.
-- Mobil kontroller ve oyun kumandası desteği eklemek.
+[Mobil görevler ve sonraki sürümler](ROADMAP.md) belgesinde Claude için dokunmatik komutlar, envanter arayüzü, gerçek cihaz testleri ve ortak dosyalara ilişkin notlar bulunur.

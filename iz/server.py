@@ -37,7 +37,7 @@ async def room(request):
                 if msg.type != WSMsgType.TEXT:
                     break
                 other = pair[1 if host else 0]
-                if other and (host or msg.data in ('0','1','2','3','4')):
+                if other and (host or msg.data in ('0','1','2','3','4','5','6')):
                     await other.send_str(msg.data)
     except (TimeoutError, ConnectionError):
         pass
@@ -51,7 +51,7 @@ async def room(request):
 app = web.Application()
 app.add_routes([web.get('/room', room)])
 for asset_name in ('index.html', 'arena.css', 'controls.js', 'bots.js', 'round.js',
-                   'objectives.js', 'territory.js', 'modes.js', 'tournament.js'):
+                   'powers.js', 'deployables.js', 'objectives.js', 'territory.js', 'modes.js', 'tournament.js'):
     url = '/' if asset_name == 'index.html' else '/' + asset_name
     app.router.add_get(url, asset(asset_name))
 if __name__ == '__main__':

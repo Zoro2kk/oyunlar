@@ -68,3 +68,44 @@ dialog:has(#gameGrid){width:min(94vw,730px);background:linear-gradient(145deg,#1
 #scores:has(article:nth-child(4)) small{letter-spacing:0}
 #feed{max-width:65%}
 #msg{overflow-wrap:anywhere}
+
+/* Power selection and the two inventory slots. */
+#loadout.active{color:#68e6fc;border-color:#4387a5}
+dialog:has(#pool){width:min(94vw,820px);background:linear-gradient(155deg,#1c1e3e,#111229)}
+#usage{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0}
+#usageHint{margin:6px 0 14px;font-size:13px}
+#poolBar strong{margin-right:auto;color:#d5daef}
+#poolBar button{font-size:12px;padding:6px 10px}
+#pool{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 16px}
+#pool button{display:flex;position:relative;align-items:center;gap:10px;text-align:left;line-height:1.25;padding:8px 26px 8px 10px;background:#111228;border-color:#383958;color:#cbcbe2}
+#pool button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 7%,#13142c);color:white;border-color:color-mix(in srgb,var(--tone) 34%,#212342)}
+#pool button:hover{border-color:var(--tone)}
+#pool i{flex:none;font:700 19px system-ui;display:grid;place-items:center;width:30px;height:30px;background:#313254;color:#a0a4c7;border-radius:50%}
+#pool [aria-pressed=true] i{background:var(--tone);color:#111329}
+#pool button::after{content:"";position:absolute;right:9px;border:1px solid #515375;width:12px;height:12px;border-radius:4px;text-align:center;line-height:1}
+#pool [aria-pressed=true]::after{content:"✓";color:#15162c;background:var(--tone);border-color:var(--tone)}
+#pool small{display:block;font:400 12px system-ui;color:#b9bdd8;letter-spacing:0;margin-top:2px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.slots.locked{opacity:.5}
+.powerSlot{display:flex;align-items:center;gap:6px;border-radius:5px;background:#0b0d21;padding:4px;color:#9094b6;min-width:0;font:600 12px system-ui}
+.powerSlot kbd{padding:2px 5px;border:1px solid #4c5170;border-radius:4px;background:#1d203c;color:#dedff4;min-width:21px;text-align:center;font:700 11px monospace}
+.powerSlot span{min-width:0}
+main.inventory{width:min(96vw,calc(166vh - 380px),1160px)}
+main.wide.inventory{width:min(96vw,calc(175vh - 415px),1360px)}
+.inventory #scores:has(article:nth-child(4)) article{padding:7px}
+.inventory #scores:has(article:nth-child(4)) .powerSlot{font-size:11px;gap:3px}
+@media(max-height:820px){
+ dialog:has(#pool){padding:15px 20px}
+ #pool button{padding-block:6px}
+ #pool{margin:8px 0}
+ #usageHint{margin:6px 0}
+ #usage{margin:8px 0}
+}
+
+@media(max-height:755px){
+ main>header nav{gap:4px}
+ main>header nav :is(button,select){padding:7px;font-size:12px}
+ main>header h1{font-size:30px}
+ main>header h1 small{letter-spacing:0}
+ main #scores{margin:6px 0}
+}
