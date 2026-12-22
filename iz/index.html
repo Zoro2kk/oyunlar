@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>İZ // Neon Arena</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202044,#090916 70%);color:white;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
@@ -12,75 +12,110 @@ aside{position:absolute;inset:0;display:grid;place-content:center;text-align:cen
 h2{font:italic 1000 clamp(26px,6vw,70px) Arial;letter-spacing:-.05em;margin:0;text-shadow:0 5px #583bbc}
 p,footer{color:#ccc9e8;font-size:14px}#play{justify-self:center;padding:13px 38px;font-size:17px}footer{margin-top:14px}
 @media(max-width:600px){article,footer,p{font-size:11px}article{padding:6px}b{font-size:14px}button{padding:8px}}
-</style>
+main.wide{width:min(96vw,calc((100vh - 215px)*1.77),1280px);min-width:min(94vw,640px)}
+#heads{position:absolute;inset:0;background:transparent;border-color:transparent;pointer-events:none}
+nav button span{display:block;font:12px monospace;margin-top:3px;opacity:.85}
+</style></head><body>
 <main>
-<header><h1>İZ <small>// NEON ARENA</small></h1><nav><button id="two">2 Kişi</button><button id="three">3 Kişi</button></nav></header>
+<header><h1>İZ <small>// NEON ARENA</small></h1><nav><button id="two">2 Kişi<span>96 × 56</span></button><button id="three">3 Kişi<span>128 × 72</span></button></nav></header>
 <div id="scores"></div>
-<section><canvas width="960" height="560"></canvas>
-<aside><h2></h2><p></p><button id="play"></button></aside></section>
+<section><canvas width="960" height="560"></canvas><canvas id="heads" aria-hidden="true"></canvas>
+<aside><h2>Oyun başlamadı</h2><p>JavaScript çalışmadı. Dosyayı güncel bir tarayıcıda aç.</p><button hidden id="play"></button></aside></section>
 <footer><span>5 tur kazanan maçı alır · Boşluk ile duraklat</span><button id="reset">↻ Baştan başla</button></footer>
 </main>
 <script>
+window.addEventListener('error', function(e){
+ document.querySelector('aside p').textContent='Satır '+e.lineno+' — '+e.message
+})
+</script>
+<script>
+(function(){
 const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d')
 const colors=['#43faff','#ff589e','#ffca47'],names=['Mavi','Pembe','Sarı'],labels=['W A S D','↑ ← ↓ →','I J K L']
 const keys=[['KeyD','KeyS','KeyA','KeyW'],['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'],['KeyL','KeyK','KeyJ','KeyI']]
 let count,points,players,wall,state,timer,round
 function panel(mode,title,msg,btn){
- state=mode;clearInterval(timer)
- $('aside').hidden=false;$('h2').textContent=title;$('p').textContent=msg;$('#play').textContent=btn
+ state=mode;cancelAnimationFrame(timer)
+ $('aside').hidden=false;$('h2').textContent=title;$('p').textContent=msg;$('#play').hidden=false;$('#play').textContent=btn
 }
 function scores(){
  $('#scores').innerHTML=points.map((n,i)=>'<article style="color:'+colors[i]+'"><b>'+n+'</b>'+names[i]+' <small>'+labels[i]+'</small></article>').join('')
 }
+const arena=$('canvas'), heads=$('#heads'), ink=heads.getContext('2d')
+const dx=[1,0,-1,0],dy=[0,1,0,-1],step=95
+let cols,rows,last,elapsed
 function setup(){
- wall=new Set()
- players=[[9,28,0],[86,28,2],[48,48,3]].slice(0,count).map(([x,y,d],i)=>{
- if(count===3&&i<2)y=14
- wall.add(y*96+x)
- return {x,y,d,q:[],alive:true,path:[[x,y]]}
+ elapsed=0
+ wall=new Uint8Array(cols*rows)
+ for(const layer of [arena,heads]){
+  layer.width=cols*10
+  layer.height=rows*10
+ }
+ ctx.fillStyle='#282945'
+ for(let y=5;y<arena.height;y+=20)
+  for(let x=5;x<arena.width;x+=20)ctx.fillRect(x,y,2,2)
+ const starts=count===2?[[9,28,0],[86,28,2]]:[[13,17,0],[114,17,2],[64,62,3]]
+ players=starts.map(([x,y,d],i)=>{
+  wall[y*cols+x]=1
+  const p={x,y,d,q:[],alive:true,color:colors[i]}
+  if(state==='menu')line(ctx,p,i===2?x:i===0?-1:cols,i===2?rows:y,x,y)
+  return p
  })
- draw()
+ draw(0)
 }
 function menu(n){
  state='menu';count=n;points=Array(n).fill(0);round=0
+ cols=n===2?96:128;rows=n===2?56:72
+ $('main').className=n===3?'wide':''
  $('#two').className=n===2?'on':'';$('#three').className=n===3?'on':''
  scores();setup();panel('menu','İZİNİ BIRAK','Duvarlardan ve kendi izin dahil tüm izlerden kaç.','Oyna  ▶')
 }
-function draw(){
- const c=ctx
- c.clearRect(0,0,960,560)
- c.fillStyle='#2a2a49'
- for(let x=5;x<960;x+=20)for(let y=5;y<560;y+=20)c.fillRect(x,y,2,2)
- players.forEach(({x,y,d,path,alive},i)=>{
- c.save();c.shadowColor=c.strokeStyle=c.fillStyle=colors[i];c.shadowBlur=12
- c.lineWidth=7;c.lineJoin='round';c.lineCap='round'
- c.beginPath()
- if(state==='menu')c.moveTo(i===0?0:i===1?960:x*10+5,i===2?560:y*10+5)
- path.forEach(([a,b])=>c.lineTo(a*10+5,b*10+5));c.stroke()
- c.translate(x*10+5,y*10+5);c.rotate(d*Math.PI/2)
- if(alive){
- c.beginPath();c.moveTo(9,0);c.lineTo(-7,-7);c.lineTo(-4,0);c.lineTo(-7,7);c.fill()
- c.fillStyle='white';c.fillRect(-2,-2,4,4)
- }else{c.lineWidth=3;c.beginPath();c.moveTo(-6,-6);c.lineTo(6,6);c.moveTo(6,-6);c.lineTo(-6,6);c.stroke()}
- c.restore()
- })
+// Kalıcı izler yalnızca yeni bir kareye girildiğinde çizilir.
+function line(c,p,x,y,u,v){
+ c.strokeStyle=p.color;c.lineCap='round'
+ c.beginPath();c.moveTo(x*10+5,y*10+5);c.lineTo(u*10+5,v*10+5)
+ c.globalAlpha=.15;c.lineWidth=11;c.stroke()
+ c.globalAlpha=1;c.lineWidth=6;c.stroke()
+}
+function draw(t){
+ for(const p of players){
+  if(p.box)ink.clearRect(p.box[0],p.box[1],46,46)
+ }
+ for(const p of players){
+  if(!p.alive)continue
+  const x=p.x+t*dx[p.d],y=p.y+t*dy[p.d]
+  p.box=[p.x*10-18,p.y*10-18]
+  line(ink,p,p.x,p.y,x,y)
+  ink.save();ink.translate(x*10+5,y*10+5);ink.rotate(p.d*Math.PI/2)
+  ink.fillStyle=p.color;ink.beginPath();ink.moveTo(9,0);ink.lineTo(-7,-7)
+  ink.lineTo(-4,0);ink.lineTo(-7,7);ink.fill()
+  ink.fillStyle='white';ink.fillRect(-2,-2,4,4);ink.restore()
+ }
+}
+function frame(now){
+ elapsed+=Math.min(150,Math.max(0,now-last));last=now
+ while(elapsed>=step&&state==='run'){elapsed-=step;tick()}
+ if(state==='run'){draw(elapsed/step);timer=requestAnimationFrame(frame)}
 }
 function tick(){
  const moving=players.filter(p=>p.alive)
  for(const p of moving){
- p.d=p.q.shift()??p.d
- p.x+=[1,0,-1,0][p.d];p.y+=[0,1,0,-1][p.d]
+  p.u=p.x+dx[p.d];p.v=p.y+dy[p.d]
  }
- const targets=moving.map(p=>[p.x,p.y])
  for(const p of moving){
- const {x,y}=p
- if(x<0||x>=96||y<0||y>=56||wall.has(y*96+x)||targets.filter(([a,b])=>a===x&&b===y).length>1){
- p.alive=false;[p.x,p.y]=p.path.at(-1)
- }else{wall.add(y*96+x);p.path.push([x,y])}
+  const {u,v}=p
+  if(u<0||u>=cols||v<0||v>=rows||wall[v*cols+u]||moving.some(a=>a!==p&&a.u===u&&a.v===v)){
+   p.alive=false
+   ctx.fillStyle=p.color;ctx.font='bold 22px Arial';ctx.fillText('×',p.x*10-1,p.y*10+12)
+  }else{
+   line(ctx,p,p.x,p.y,u,v)
+   p.x=u;p.y=v;wall[v*cols+u]=1
+   if(p.q.length)p.d=p.q.shift()
+  }
  }
- draw()
  const left=players.filter(p=>p.alive)
  if(left.length<=1){
+ draw(0)
  const i=players.indexOf(left[0])
  if(i>=0)points[i]++
  scores()
@@ -94,7 +129,7 @@ function toggle(){
  const resume=state==='pause'
  state='run';$('aside').hidden=true
  if(!resume){round++;setup()}
- timer=setInterval(tick,95)
+ last=performance.now();timer=requestAnimationFrame(frame)
 }
 onkeydown=e=>{
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();return}
@@ -103,11 +138,12 @@ onkeydown=e=>{
  const d=keys[i].indexOf(e.code)
  if(d<0)return
  e.preventDefault()
- if(!e.repeat&&p.q.length<2&&d%2!==(p.q.at(-1)??p.d)%2)p.q.push(d)
+ if(!e.repeat&&p.q.length<2&&d%2!==(p.q.length?p.q[p.q.length-1]:p.d)%2)p.q.push(d)
  })
 }
 onblur=()=>{if(state==='run')toggle()}
 $('#play').onclick=toggle
 $('#two').onclick=()=>menu(2);$('#three').onclick=()=>menu(3);$('#reset').onclick=()=>menu(count)
 menu(2)
-</script></html>
+})();
+</script></body></html>
