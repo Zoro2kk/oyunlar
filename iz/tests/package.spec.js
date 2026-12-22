@@ -1,0 +1,21 @@
+const {test,expect} = require('@playwright/test')
+const {version} = require('../package.json')
+
+test('Tek dosyalı sürüm dış kaynak yüklemeden bot maçı başlatır', async ({page}) => {
+  const requests = [], errors = []
+  page.on('request', r => requests.push(r.url()))
+  page.on('pageerror', e => errors.push(e.message))
+  const response = await page.goto('/iz/dist/iz-'+version+'.html')
+  expect(response.ok()).toBeTruthy()
+  await page.click('#profile')
+  await page.locator('.player').nth(1).getByLabel('Bot',{exact:true}).check()
+  await page.locator('.level:visible').selectOption('Zor')
+  await page.click('#ok')
+  await page.evaluate(()=>{G.ready=0})
+  await page.click('#play')
+  await page.waitForFunction(()=>G.t>=200)
+  expect(await page.evaluate(()=>[mode,G.p[1].level,G.p[1].bot,G.p[1].next>95]))
+    .toEqual(['run',2,true,true])
+  expect(requests).toHaveLength(1)
+  expect(errors).toEqual([])
+})

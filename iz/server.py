@@ -6,8 +6,13 @@ from aiohttp import web, WSMsgType
 
 rooms = {}
 
-async def index(request):
-    return web.FileResponse(Path(__file__).with_name("index.html"))
+def asset(name):
+    path = Path(__file__).with_name(name)
+
+    async def serve(request):
+        return web.FileResponse(path)
+
+    return serve
 
 async def room(request):
     ws = web.WebSocketResponse(heartbeat=20, max_msg_size=65536)
@@ -44,6 +49,9 @@ async def room(request):
     return ws
 
 app = web.Application()
-app.add_routes([web.get('/', index), web.get('/room', room)])
+app.add_routes([web.get('/room', room)])
+for asset_name in ('index.html', 'arena.css', 'controls.js', 'bots.js', 'round.js'):
+    url = '/' if asset_name == 'index.html' else '/' + asset_name
+    app.router.add_get(url, asset(asset_name))
 if __name__ == '__main__':
     web.run_app(app, host='127.0.0.1', port=8765)
