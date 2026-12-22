@@ -20,7 +20,7 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 const old=read('iz.profiles.v1',[]),avatars=['◆','★','▲','⚡','👾','🚀','🐺','🐉']
 let profiles=read('iz.players2',['Mavi','Pembe','Sarı'].map((name,i)=>({name,color:['#43faff','#ff589e','#ffca47'][i],...old[i],avatar:avatars[i],pattern:0,glow:5,bot:false})))
 const stats=read('iz.stats2',{}),modes={shuffle:'Rastgele başlangıç',blocks:'Rastgele engeller',power:'Özel güçler',jump:'İz atlama',shrink:'Daralan alan',chaos:'Kaos',dark:'Karanlık',endless:'Sonsuz iz',fast:'Hızlanan oyun',countdown:'Geri sayım',fx:'Parçacıklar',music:'Müzik',sound:'Ses efektleri',lite:'Düşük grafik',fps:'FPS göster'}
-let O={goal:5,fx:true,sound:true,jump:true,countdown:true,map:0,...read('iz.opts',{})}
+let O={interval:15,goal:5,fx:true,sound:true,jump:true,countdown:true,map:0,...read('iz.opts',{})}
 const maps=['Klasik','Labirent','Hareketli','Çevre','Portallar','Kendi haritam'],powers=['Turbo','Hayalet','Kalkan','Buz','Patlama','Portal','Makas'],icons=['⚡','◌','⬡','❄','✹','◎','✂']
 const keys=[['KeyD','KeyS','KeyA','KeyW','KeyE'],['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','ShiftRight'],['KeyL','KeyK','KeyJ','KeyI','KeyO']],labels=['WASD · E','Oklar · Sağ Shift','IJKL · O']
 const dialog=$('dialog'),body=by('body'),canvas=by('game'),c=canvas.getContext('2d'),grid=document.createElement('canvas')
@@ -33,8 +33,8 @@ click('close',()=>dialog.close())
 click('full',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
 function apply(){save('iz.opts',O);dialog.close();reset()}
 click('modes',()=>{
- show('Maç ayarları','<p>Kaydettiğinde yeni maç başlar. Botları Profiller’den seçebilirsin.</p>Hedef puan <select id="goal">'+[5,10,15].map(n=>'<option '+(O.goal===n?'selected':'')+'>'+n+'</option>').join('')+'</select><div class="group">'+Object.keys(modes).map(k=>'<label><input type="checkbox" id="o'+k+'" '+(O[k]?'checked':'')+'>'+modes[k]+'</label>').join('')+'</div><button class="hot" id="ok">Kaydet</button>')
- click('ok',()=>{for(let k in modes)O[k]=by('o'+k).checked;O.goal=+by('goal').value;apply()})
+ show('Maç ayarları','<p>Kaydettiğinde yeni maç başlar. Botları Profiller’den seçebilirsin.</p>Hedef puan <select id="goal">'+[5,10,15].map(n=>'<option '+(O.goal===n?'selected':'')+'>'+n+'</option>').join('')+'</select> &nbsp; Güç aralığı <select id="interval">'+[10,15,20,30].map(n=>'<option value="'+n+'" '+(O.interval===n?'selected':'')+'>'+n+' sn</option>').join('')+'</select><div class="group">'+Object.keys(modes).map(k=>'<label><input type="checkbox" id="o'+k+'" '+(O[k]?'checked':'')+'>'+modes[k]+'</label>').join('')+'</div><button class="hot" id="ok">Kaydet</button>')
+ click('ok',()=>{for(let k in modes)O[k]=by('o'+k).checked;O.interval=+by('interval').value;O.goal=+by('goal').value;apply()})
 })
 click('profile',()=>{
  show('Oyuncu profilleri','<p>Simge, ad, iz rengi, desen ve parlaklık seç. Tek başına oynamak için rakipleri bot yap.</p>')
@@ -99,10 +99,32 @@ click('maps',()=>{
  show('Haritalar','<select id="map">'+maps.map(m=>'<option>'+m+'</option>').join('')+'</select><p>Çizmek veya silmek için sürükle. Çizim kendi haritana kaydedilir. Başlangıç yolları her tur otomatik açılır.</p><canvas id="board"></canvas><nav><button id="clear">Temizle</button><button id="ok" class="hot">Kaydet ve seç</button></nav>')
  const b=by('board'),g=b.getContext('2d'),set=new Set(custom),m=by('map')
  m.selectedIndex=O.map;b.width=cols*5;b.height=rows*5
- function paint(){g.clearRect(0,0,b.width,b.height);g.fillStyle='#ad91ff';for(let k of set)g.fillRect(k%cols*5,Math.floor(k/cols)*5,10,10)}
+ function paint(){
+ const edit=m.selectedIndex===5
+ by('clear').hidden=!edit
+ b.style.cursor=edit?'crosshair':'default'
+ body.querySelector('p').textContent=edit?'Çizmek veya silmek için sürükle. Başlangıç yolları otomatik açılır.':'Önizleme · '+['Açık arena','Mor duvarların arasından geç','Turuncu duvarlar hareket eder','Merkez açık, kenarlar engelli','Turkuaz halkalar birbirine bağlı'][m.selectedIndex]+' · Çizim için Kendi haritam’ı seç.'
+ const saved=G,map=O.map
+ let preview
+ try{O.map=m.selectedIndex;preview=setup(true)}finally{G=saved;O.map=map}
+ g.fillStyle='#11132d';g.fillRect(0,0,b.width,b.height)
+ g.fillStyle='#373d63'
+ for(let x=2;x<b.width;x+=10)for(let y=2;y<b.height;y+=10)g.fillRect(x,y,1.5,1.5)
+ if(edit){
+ g.fillStyle='#ad91ff';for(let k of set)g.fillRect(k%cols*5,Math.floor(k/cols)*5,10,10)
+ }else{
+ for(const a of preview.blocks){g.fillStyle=a.v?'#ff9677':'#aa90ff';g.fillRect(a.x*5,a.y*5,a.w*5,a.h*5)}
+ for(const [x,y] of preview.gates){g.strokeStyle='#55ffe4';g.lineWidth=3;g.beginPath();g.arc(x*5+2,y*5+2,9,0,7);g.stroke()}
+ }
+ for(const p of preview.p){
+ g.save();g.translate(p.x*5+2,p.y*5+2);g.rotate(p.d*Math.PI/2)
+ g.fillStyle=p.color;g.beginPath();g.moveTo(8,0);g.lineTo(-6,-6);g.lineTo(-6,6);g.fill();g.restore()
+ }
+ }
+ m.onchange=paint
  let erase
  b.onpointerdown=b.onpointermove=e=>{
- if(!e.buttons)return
+ if(!e.buttons||m.selectedIndex!==5)return
  b.setPointerCapture(e.pointerId)
  const x=Math.floor(e.offsetX*cols/b.clientWidth/2)*2,y=Math.floor(e.offsetY*rows/b.clientHeight/2)*2,k=y*cols+x
  if(x<0||x>=cols||y<0||y>=rows)return
@@ -125,10 +147,10 @@ function reset(){
  score=Array(count).fill(0);mode='menu';setup()
 }
 const key=(x,y)=>y*cols+x,inside=(x,y,r=G.r)=>x>=r&&y>=r&&x<cols-r&&y<rows-r
-function setup(){
+function setup(preview=false){
  const {starts,blocks}=makeLayout()
  G={t:0,r:0,blocks:[],gates:[],items:[],p:[],notice:'',until:0,trail:{},ready:O.countdown?3000:0}
- particles=[];acc=0;cache='';hud=''
+ if(!preview){particles=[];acc=0;cache='';hud=''}
  const reserved=new Set()
  starts.forEach(([x,y,d],i)=>{
  const p={...profiles[i],bot:!!profiles[i].bot&&!peers[i],i,x,y,d,q:[],live:true,next:95,cd:0,ghost:0,ice:0,turbo:0,shield:false}
@@ -160,7 +182,8 @@ function setup(){
  for(let j=0;j<w;j+=2)rect(k%cols+j,Math.floor(k/cols),2,2)
  }
  }
- if(O.power)for(let j=0;j<4;j++)spawn()
+ if(preview)return G
+ if(O.power)spawn()
  render()
 }
 function solid(x,y){return !inside(x,y)||G.blocks.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)}
@@ -172,7 +195,7 @@ function place(){
  }
 }
 function spawn(){const a=place();if(a)G.items.push({...a,type:rand(7)})}
-function mark(p){const k=key(p.x,p.y);if(!G.trail[k])G.trail[k]=[p.i,G.t]}
+function mark(p,prev=-1){const k=key(p.x,p.y);if(!G.trail[k])G.trail[k]=[p.i,G.t,prev]}
 function remove(test){for(const k in G.trail)if(test(G.trail[k][0],k%cols,Math.floor(k/cols)))delete G.trail[k]}
 function note(s){G.notice=s;G.until=G.t+1800}
 function tone(freq,len=.1,music=false){
@@ -238,7 +261,7 @@ function update(){
  }
  let live=G.p.filter(p=>p.live)
  if(O.music&&t%(live.length===2?240:360)===0)tone((live.length===2?[165,220,330,247]:[110,147,165,196])[Math.floor(t/(live.length===2?240:360))%4],.22,true)
- if(O.power&&t%4000===0&&G.items.length<7)spawn()
+ if(O.power&&t%(O.interval*1000)===0&&G.items.length<2)spawn()
  if(O.chaos&&t%10000===0){let n=[0,1,2,4,5,6][rand(6)];for(const p of live)power(p,n);note('Kaos · '+powers[n])}
  if(t%320&&t%15000&&!live.some(p=>p.next<=t))return
  const moves=[]
@@ -268,7 +291,8 @@ function update(){
  }
  for(const m of moves)if(m.dead||moves.some(a=>a!==m&&a.x===m.x&&a.y===m.y))die(m.p)
  for(const {p,x,y} of moves)if(p.live){
- p.x=x;p.y=y;mark(p)
+ const prev=Math.abs(p.x-x)+Math.abs(p.y-y)===1?key(p.x,p.y):-1
+ p.x=x;p.y=y;mark(p,prev)
  const j=G.items.findIndex(a=>a.x===x&&a.y===y)
  if(j>=0)power(p,G.items.splice(j,1)[0].type)
  }
@@ -288,9 +312,17 @@ function paint(){
  const [i,birth]=G.trail[k],p=G.p[i],x=k%cols*10,y=Math.floor(k/cols)*10
  g.globalAlpha=O.endless?1:Math.min(1,.22+(30000-t+birth)/3800)
  g.fillStyle=p.color
- if(!O.lite&&p.glow){g.globalAlpha*=p.glow*.028;g.fillRect(x-1,y-1,12,12);g.globalAlpha/=p.glow*.028}
+ if(!p.pattern){
+ const prev=G.trail[k][2],linked=G.trail[prev]?.[0]===i
+ g.beginPath();g.moveTo(x+5,y+5)
+ g.lineTo(linked?prev%cols*10+5:x+5,linked?Math.floor(prev/cols)*10+5:y+5)
+ g.lineCap='round';g.strokeStyle=p.color
+ if(!O.lite&&p.glow){const opacity=g.globalAlpha;g.globalAlpha*=p.glow*.03;g.lineWidth=10;g.stroke();g.globalAlpha=opacity}
+ g.lineWidth=6;g.stroke()
+ }else{
  const pad=p.pattern===1?2:1
  g.fillRect(x+pad,y+pad,10-pad*2,10-pad*2)
+ }
  if(p.pattern===2){g.fillStyle='#111529';g.fillRect(x+3,y+3,4,4)}
  }
  g.globalAlpha=1
@@ -326,8 +358,11 @@ function paint(){
  for(const p of G.p){
  if(!p.live)continue
  let f=mode==='run'&&!G.ready?Math.max(0,1-(p.next-t)/(p.period||95)):0
- if(p.q.length)f=0
+
  const x=(p.x+dx[p.d]*f)*10+5,y=(p.y+dy[p.d]*f)*10+5
+ if(!p.pattern&&f>0){
+ c.save();c.beginPath();c.moveTo(p.x*10+5,p.y*10+5);c.lineTo(x,y);c.strokeStyle=p.color;c.lineWidth=6;c.lineCap='round';c.stroke();c.restore()
+ }
  c.save();c.translate(x,y);c.fillStyle=p.color
  c.font='600 13px Arial';c.textAlign='center';c.globalAlpha=.55;c.fillText(p.name,Math.min(W-55,Math.max(55,x))-x,y<26?23:-15,102)
  c.globalAlpha=p.ghost>t?.5:1;c.rotate(p.d*Math.PI/2)
