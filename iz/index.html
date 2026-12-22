@@ -22,14 +22,31 @@ nav button span{display:block;font:12px monospace;margin-top:3px;opacity:.85}
 #mods button:disabled{cursor:default;opacity:.75}
 aside{ text-shadow:0 2px 6px #090916 }
 aside p{background:#090916db;padding:6px;border-radius:6px}
+dialog{width:min(420px,94vw);background:#161630;color:white;border:1px solid #5a567e;border-radius:18px;padding:24px}
+dialog::backdrop{background:#07071bc9}
+h3{margin:0;font-size:24px}
+#fields div{display:grid;grid-template-columns:88px 1fr 46px;align-items:center;gap:10px;margin:12px 0}
+#fields label{font:bold 14px monospace;color:#cac5ee}
+input{height:42px;border:1px solid #575481;border-radius:8px;background:#0c0d20;color:white;font:16px system-ui;min-width:0;width:100%;padding:8px}
+input[type=color]{cursor:pointer;padding:3px}
+dialog nav{margin-top:24px}
+#edit:disabled{opacity:.55;cursor:default}
+article{min-width:0;overflow-wrap:anywhere}
+article small{white-space:nowrap;display:inline-block}
+h2{overflow-wrap:anywhere}
 </style></head><body>
 <main>
-<header><h1>İZ <small>// NEON ARENA</small></h1><nav id="mods"><button id="shuffle" aria-pressed="false">Rastgele başlangıç</button><button id="barriers" aria-pressed="false">Rastgele engeller</button></nav><nav><button id="two">2 Kişi<span>96 × 56</span></button><button id="three">3 Kişi<span>128 × 72</span></button></nav></header>
+<header><h1>İZ <small>// NEON ARENA</small></h1><button id="edit">Profiller</button><nav id="mods"><button id="shuffle" aria-pressed="false">Rastgele başlangıç</button><button id="barriers" aria-pressed="false">Rastgele engeller</button></nav><nav><button id="two">2 Kişi<span>96 × 56</span></button><button id="three">3 Kişi<span>128 × 72</span></button></nav></header>
 <div id="scores"></div>
 <section><canvas width="960" height="560"></canvas><canvas id="heads" aria-hidden="true"></canvas>
 <aside><h2>Oyun başlamadı</h2><p>JavaScript çalışmadı. Dosyayı güncel bir tarayıcıda aç.</p><button hidden id="play"></button></aside></section>
-<footer><span>5 tur kazanan maçı alır · Boşluk ile duraklat</span><button id="reset">↻ Baştan başla</button></footer>
-</main>
+<footer><span>İzler 15 sn sonra silinir · İlk 5 puan kazanır · Boşluk ile duraklat</span><button id="reset">↻ Baştan başla</button></footer>
+<dialog id="profiles"><form>
+<h3>Oyuncu profilleri</h3>
+<p>Her oyuncu için bir ad ve iz rengi seç.</p>
+<div id="fields"></div>
+<nav><button type="button" id="cancel">Vazgeç</button><button class="on" type="submit">Kaydet</button></nav>
+</form></dialog></main>
 <script>
 window.addEventListener('error', function(e){
  document.querySelector('aside p').textContent='Satır '+e.lineno+' — '+e.message
@@ -45,8 +62,68 @@ function panel(mode,title,msg,btn){
  lockModes(mode==="pause");state=mode;cancelAnimationFrame(timer)
  $('aside').hidden=false;$('h2').textContent=title;$('p').textContent=msg;$('#play').hidden=false;$('#play').textContent=btn
 }
+const editor=$('#profiles'),defaults=names.slice()
+try{
+ const saved=JSON.parse(localStorage.getItem('iz.profiles.v1'))
+ if(Array.isArray(saved))saved.slice(0,3).forEach((p,i)=>{
+  if(p&&typeof p.name==='string'&&p.name.trim()&&/^#[a-f0-9]{6}$/i.test(p.color)){
+   names[i]=p.name.slice(0,14);colors[i]=p.color
+  }
+ })
+}catch{}
 function scores(){
- $('#scores').innerHTML=points.map((n,i)=>'<article style="color:'+colors[i]+'"><b>'+n+'</b>'+names[i]+' <small>'+labels[i]+'</small></article>').join('')
+ const bar=$('#scores')
+ bar.textContent=''
+ points.forEach((n,i)=>{
+  const card=document.createElement('article')
+  card.style.color=colors[i]
+  card.innerHTML='<b></b><span></span> <small></small>'
+  card.children[0].textContent=n
+  card.children[1].textContent=names[i]
+  card.children[2].textContent=labels[i]
+  bar.appendChild(card)
+ })
+}
+$('#edit').onclick=()=>{
+ const list=$('#fields')
+ list.textContent=''
+ for(let i=0;i<count;i++){
+  const row=document.createElement('div')
+  row.innerHTML='<label></label><input type="text" maxlength="14" autocomplete="off"><input type="color">'
+  const [label,name,color]=row.children
+  label.textContent=labels[i];label.htmlFor=name.id='nick'+i
+  name.value=names[i];name.placeholder=defaults[i]
+  name.setAttribute('aria-label',(i+1)+'. oyuncu adı')
+  color.value=colors[i];color.setAttribute('aria-label',(i+1)+'. iz rengi')
+  list.appendChild(row)
+ }
+ editor.showModal()
+}
+$('#cancel').onclick=()=>editor.close()
+$('#profiles form').onsubmit=e=>{
+ e.preventDefault()
+ Array.from($('#fields').children).forEach((row,i)=>{
+  names[i]=row.children[1].value.trim()||defaults[i]
+  colors[i]=row.children[2].value
+ })
+ try{localStorage.setItem('iz.profiles.v1',JSON.stringify(names.map((name,i)=>({name,color:colors[i]}))))}catch{}
+ editor.close();scores()
+ if(state==='menu')setup(true)
+}
+let time=0,trail=[]
+function mark(x,y){
+ wall[y*cols+x]=1
+ trail.push({x,y,until:time+15000})
+}
+function expire(now){
+ while(trail.length&&trail[0].until<=now){
+  const {x,y}=trail.shift()
+  wall[y*cols+x]=0
+  ctx.clearRect(x*10,y*10,10,10)
+  if(x%2===0&&y%2===0){
+   ctx.fillStyle='#282945';ctx.fillRect(x*10+5,y*10+5,2,2)
+  }
+ }
 }
 const arena=$('canvas'), heads=$('#heads'), ink=heads.getContext('2d')
 const dx=[1,0,-1,0],dy=[0,1,0,-1],step=95
@@ -63,6 +140,7 @@ for(const b of [shuffle,barriers]){
 }
 function lockModes(locked){
  shuffle.disabled=barriers.disabled=locked
+ $('#edit').disabled=locked
 }
 function makeLayout(){
  const starts=[]
@@ -114,7 +192,7 @@ function paintBlocks(){
  }
 }
 function setup(reuse=false){
- elapsed=0
+ time=0;trail=[];elapsed=0
  wall=new Uint8Array(cols*rows)
  for(const layer of [arena,heads]){
   layer.width=cols*10
@@ -127,8 +205,8 @@ function setup(reuse=false){
  paintBlocks()
  const {starts}=layout
  players=starts.map(([x,y,d],i)=>{
-  wall[y*cols+x]=1
-  const p={x,y,d,q:[],alive:true,color:colors[i]}
+  mark(x,y)
+  const p={x,y,d,q:[],alive:true,name:names[i],color:colors[i]}
   if(state==='menu'&&!enabled(shuffle)&&!enabled(barriers))line(ctx,p,i===2?x:i===0?-1:cols,i===2?rows:y,x,y)
   return p
  })
@@ -150,25 +228,32 @@ function line(c,p,x,y,u,v){
 }
 function draw(t){
  for(const p of players){
-  if(p.box)ink.clearRect(p.box[0],p.box[1],46,46)
+  if(p.box)ink.clearRect(p.box[0],p.box[1],260,90)
  }
  for(const p of players){
   if(!p.alive)continue
   const x=p.x+t*dx[p.d],y=p.y+t*dy[p.d]
-  p.box=[p.x*10-18,p.y*10-18]
+  p.box=[p.x*10-125,p.y*10-40]
   line(ink,p,p.x,p.y,x,y)
   ink.save();ink.translate(x*10+5,y*10+5);ink.rotate(p.d*Math.PI/2)
   ink.fillStyle=p.color;ink.beginPath();ink.moveTo(9,0);ink.lineTo(-7,-7)
   ink.lineTo(-4,0);ink.lineTo(-7,7);ink.fill()
   ink.fillStyle='white';ink.fillRect(-2,-2,4,4);ink.restore()
+  ink.save();ink.globalAlpha=.55;ink.fillStyle=p.color
+  ink.font='600 13px Arial';ink.textAlign='center'
+  const half=Math.min(55,ink.measureText(p.name).width/2)+3
+  const cx=Math.max(half,Math.min(heads.width-half,x*10+5))
+  ink.fillText(p.name,cx,y*10+5+(y<2.5?23:-13),110)
+  ink.restore()
  }
 }
 function frame(now){
  elapsed+=Math.min(150,Math.max(0,now-last));last=now
  while(elapsed>=step&&state==='run'){elapsed-=step;tick()}
- if(state==='run'){draw(elapsed/step);timer=requestAnimationFrame(frame)}
+ if(state==='run'){expire(time+elapsed);draw(elapsed/step);timer=requestAnimationFrame(frame)}
 }
 function tick(){
+ time+=step;expire(time)
  const moving=players.filter(p=>p.alive)
  for(const p of moving){
   p.u=p.x+dx[p.d];p.v=p.y+dy[p.d]
@@ -177,10 +262,10 @@ function tick(){
   const {u,v}=p
   if(u<0||u>=cols||v<0||v>=rows||wall[v*cols+u]||moving.some(a=>a!==p&&a.u===u&&a.v===v)){
    p.alive=false
-   ctx.fillStyle=p.color;ctx.font='bold 22px Arial';ctx.fillText('×',p.x*10-1,p.y*10+12)
+   ctx.fillStyle=p.color;ctx.font='bold 11px Arial';ctx.fillText('×',p.x*10+1,p.y*10+9)
   }else{
    line(ctx,p,p.x,p.y,u,v)
-   p.x=u;p.y=v;wall[v*cols+u]=1
+   p.x=u;p.y=v;mark(u,v)
    if(p.q.length)p.d=p.q.shift()
   }
  }
@@ -204,6 +289,7 @@ function toggle(){
  last=performance.now();timer=requestAnimationFrame(frame)
 }
 onkeydown=e=>{
+ if(editor.open)return
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();return}
  if(state!=='run')return
  players.forEach((p,i)=>{
