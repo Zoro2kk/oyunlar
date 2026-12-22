@@ -16,15 +16,19 @@ function useBotInventory(p) {
   const mined = (x, y) => G.mines?.some(m => m.until > G.t && m.x === x && m.y === y && botOpponent(p, m.owner))
   let clear = 0, trails = 0, own = 0
   for (const d of [p.d, (p.d + 1) % 4, (p.d + 3) % 4]) {
-    const x = p.x + dx[d], y = p.y + dy[d]
+    const entryX = p.x + dx[d], entryY = p.y + dy[d]
+    const [x, y] = portals.exit(entryX, entryY)
     if (solid(x, y) || mined(x, y) || G.p.some(a => a.live && a.x === x && a.y === y)) continue
     const trail = G.trail[key(x, y)]
     if (!trail || p.ghost > G.t || (O.game === 'territory' && trail[0] === p.i)) clear++
     else {
       trails++
       if (trail[0] === p.i) own++
-      const u = x + dx[d], v = y + dy[d]
-      if (O.jump && p.cd <= G.t && freePath(u, v) && !mined(u, v)) clear++
+      const u = entryX + dx[d], v = entryY + dy[d]
+      if (O.jump && p.cd <= G.t && G.trail[key(entryX, entryY)] && freePath(u, v)) {
+        const [a, b] = portals.exit(u, v)
+        if (freePath(a, b) && !mined(a, b)) clear++
+      }
     }
   }
   const trapped = !clear && !p.shield
@@ -89,9 +93,8 @@ const brain = (() => {
     const confused = p.reverse > G.t
     const skill = confused ? levels[0] : levels[p.level] || levels[1]
     prepare(p)
-    const gates = G.gates.every(([x, y]) => inside(x, y))
-      ? G.gates.map(([x, y]) => key(x, y)) : []
-    const exit = k => k === gates[0] ? gates[1] : k === gates[1] ? gates[0] : k
+    const gates = portals.routes(G)
+    const exit = k => gates?.get(k) ?? k
     const land = G.obj?.kind === 'territory'
     const target = confused ? null : land ? territory.target(p)
       : ['king', 'race', 'bomb'].includes(G.obj?.kind) ? objectives.target(p)

@@ -138,7 +138,7 @@ const replay = {
     const frame = {
       obj:state.obj?.kind==='territory' ? territory.snapshot(state) : structuredClone(state.obj),
       mines:state.mines?.slice(), clones:state.clones?.slice(),
-      t:state.t, r:state.r, gates:state.gates, items:state.items.slice(),
+      t:state.t, r:state.r, gates:state.gates, gateIds:state.gateIds, items:state.items.slice(),
       blocks:O.map === 2 ? state.blocks.map(b=>({...b})) : state.blocks,
       trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice(), inventory:p.inventory?.slice()}))
     }

@@ -109,3 +109,62 @@ main.wide.inventory{width:min(96vw,calc(175vh - 415px),1360px)}
  main>header h1 small{letter-spacing:0}
  main #scores{margin:6px 0}
 }
+
+/* Map editor. The canvas always has the same aspect ratio as the game. */
+dialog:has(#studio){width:min(96vw,1160px,max(949px,calc(168vh - 115px)));max-height:96vh;padding:20px 22px;background:linear-gradient(140deg,#1b1e3e,#14152d 70%)}
+dialog:has(#studio)>header{margin-bottom:15px}
+dialog:has(#studio) h3{margin:0}
+#studio{display:grid;grid-template-columns:minmax(0,1fr) 238px;gap:14px 20px}
+#studio svg{flex:none;width:17px;height:17px}
+#studio button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#studio button:not(.hot),#studio input,#studio select{height:38px}
+#studio :is(input,select,textarea){background:#0f112a;width:100%;border-color:#43466e}
+#studio textarea{height:74px;resize:vertical;word-break:break-all;font:13px monospace;padding:9px}
+#studio input:focus,#studio textarea:focus{outline:2px solid #55ffe4}
+#workbench{min-width:0;align-self:start}
+#workbench[inert]{opacity:.58}
+#mapPreview,#mapTools{min-height:38px;margin-bottom:12px;gap:5px}
+#mapPreview{display:flex;align-items:center;gap:15px}
+#mapPreview strong{font-size:18px;color:#ccff5b}
+#mapPreview span{font-size:13px;color:#c5c9e8}
+#mapTools button{padding:7px 10px;font-size:13px}
+#mapTools #undo{margin-left:auto}
+#mapTools [aria-pressed=false]{background:#191b37;color:#d5dafa}
+#mapTools [data-tool=gate][aria-pressed=true]{background:#55ffe4;border-color:#55ffe4}
+#mapTools [data-tool=erase][aria-pressed=true]{background:#ff9aab;border-color:#ff9aab}
+#deleteMap:hover,#clear:hover:enabled{border-color:#ff859b;color:#ffacbd}
+#board{display:block;width:100%;height:auto;border-radius:9px;outline:1px solid #51567e}
+#board.drawing{touch-action:none;cursor:crosshair}
+.boardBar{display:flex;justify-content:space-between;color:#b2b9dd;font:600 12px monospace;white-space:pre;margin-top:12px}
+#mapSide{border-left:1px solid #383b5d;padding-left:20px;min-width:0}
+#mapSide label{display:block;color:#d1d6f2;background:none;font-size:13px;font-weight:650;padding:0;margin:12px 0 6px;cursor:default}
+#mapSide .mapLabel{display:flex;justify-content:space-between;align-items:baseline}
+#mapSide .mapLabel label{margin-top:0}
+#mapSize{letter-spacing:0;font-size:11px;color:#aeb7dc}
+#mapSide button{width:100%;margin-top:9px}
+#mapSide .mapRow{flex-wrap:nowrap;gap:6px}
+#mapSide .mapRow button{width:auto}
+#newMap{flex:1}
+#newMap,#openCustom,#importMap{color:#ccff5b;border-color:#778959}
+#mapSide p{font-size:13px;line-height:1.5;color:#b8bfe1;margin:13px 0 0}
+#mapSide #sampleMap{margin-top:14px}
+#mapSide #shareMap{color:#7ee8ff;border-color:#457284}
+#mapSide #backMap{margin:0}
+#mapSharing label{margin-top:18px}
+#mapFooter{grid-column:1/-1;display:flex;justify-content:space-between;border-top:1px solid #393d62;padding-top:14px}
+#mapMessage{color:#b2b9dd;font-size:13px;line-height:1.4;flex:1;min-width:180px}
+#mapMessage.notice{color:#ffda86}
+@media(max-height:780px) and (min-width:951px){
+ dialog:has(#studio){padding-block:14px}
+ #mapSide label{margin-top:9px}
+ #mapSide button:not(.hot),#mapSide :is(input,select){height:34px}
+ #mapSide p{margin-top:9px}
+}
+@media(max-width:950px){
+ #studio{grid-template-columns:1fr}
+ #mapSide{border-left:0;border-top:1px solid #383b5d;padding:10px 0 0}
+ #mapSide #mapSettings,#mapSide #mapSharing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #mapSide #mapSettings>*:not(button),#mapSide #mapSharing>*{grid-column:1/-1}
+ #mapSide #mapSettings button{margin-top:0}
+ #mapTools button{padding:6px 8px}
+}

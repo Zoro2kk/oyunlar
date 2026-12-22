@@ -1,6 +1,8 @@
 # İZ · Yol haritası ve mobil geliştirme planı
 
-**Başlangıç noktası** [development](https://github.com/Zoro2kk/oyunlar/tree/development/iz) dalındaki V2.2. Masaüstü ve mobil aynı oyun kurallarını kullanır. Bu belge mobil ekip için görev önerisidir. Depoda görünmeyen Claude çalışmalarının durumu henüz doğrulanmadı.
+**Başlangıç noktası** [development](https://github.com/Zoro2kk/oyunlar/tree/development/iz) dalındaki V2.3. Masaüstü ve mobil aynı oyun kurallarını kullanır. Bu belge mobil ekip için görev önerisidir. Mevcut mobil çalışmalarla karşılaştırıp tamamlanan adımları işaretleyin.
+
+**[Claude için iki ileri seviye görev](CLAUDE-TASKS.md)** · [Katkı rehberi](../CONTRIBUTING.md) · [Yeni oyun modu ekleme](ADDING-MODES.md)
 
 ## Sürüm sırası
 
@@ -8,13 +10,18 @@
 |---|---|---|---|
 | V2.0 | development içinde | Codex | Dört bot seviyesi, tuş ayarları, tekrar ve maç istatistikleri. Eski profil verileri korunur. |
 | V2.1 | development içinde | Codex | Sekiz yeni mod, 2–4 oyuncu ve turnuva. Dört yerel tarayıcıda oda bağlantısı sınanır. |
-| V2.2 | Bu dalda | Codex | 14 güç, iki yuva, anında kullanım, bot seçimleri ve çevrim içi komutlar. Güçler her iki kullanım biçiminde denenir. |
-| V2.2 mobil | İlk öncelik | Claude | Dokunmatik giriş, iki güç düğmesi, yatay ve dikey ekran, mobil konuk akışı. Aşağıdaki M1–M5 tamamlanır. |
-| V2.3 | Plan | Codex ve Claude | Çoklu harita kaydı, geri al ve yinele, simetri, portal ve harita paylaşımı. Codex veri biçimini ve kontrolleri, Claude dokunmatik editörü üstlenir. Eski çizimler içe aktarılır. |
+| V2.2 | development içinde | Codex | 14 güç, iki yuva, anında kullanım, bot seçimleri ve çevrim içi komutlar. Güçler her iki kullanım biçiminde denenir. |
+| V2.2 mobil | Mobil dalda doğrulanacak | Claude | Dokunmatik giriş, iki güç düğmesi, yatay ve dikey ekran, mobil konuk akışı. Aşağıdaki M1–M5 tamamlanır. |
+| V2.3 | development içinde | Codex | Çoklu harita kaydı, eski çizimlerin aktarımı, geri al ve yinele, simetri, dört portal çifti, bağlantı uyarısı ve harita paylaşımı. |
+| V2.3 mobil | Öneri | Claude | [İki parmakla düzenleme ve konuk görüntüsünü yumuşatma](CLAUDE-TASKS.md). Her görev için ayrı kabul testleri var. |
 | V3.0 | Plan | Codex ve Claude | Kısa oda kodu, davet bağlantısı, hazır durumu, gecikme göstergesi ve yeniden bağlanma. İki ayrı ağda bilgisayar ve telefon arasında kesinti testi yapılır. |
 | V3.1 | Plan | Ortak | Kozmetikler, başarımlar ve görevler. Düşük grafik seçeneğinde de rakip izleri ve güçler ayırt edilir. |
 
 V3.0 öncesinde sunucu barındırma, maliyet ve oyuncu verilerinin saklanması konusunda repo sahibi karar verir. GitHub Pages yalnızca statik dosyaları sunar. Dört kişiden büyük arenalar, bağlantı yükü ve ekran okunabilirliği ölçüldükten sonra ele alınır.
+
+## Mobil sürümle birleştirme
+
+`main` dalındaki [tek yuvalı güç değişikliğini](https://github.com/Zoro2kk/oyunlar/commit/d2dcd1c) incelerken atlama ve envanter komutlarına dikkat edin. V2.3 için temel dal `development`. İki yuvalı envanteri ve mobildeki son çalışmaları koruyun. Ayrıntılar [katkı rehberinde](../CONTRIBUTING.md).
 
 ## Claude için ilk işler
 

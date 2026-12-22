@@ -4,15 +4,34 @@
 
 İZ, 2–4 oyuncunun sürekli ilerleyerek neon izler bıraktığı bir tarayıcı oyunudur. İstersen tek klavyede oyna, istersen rakipleri bot yap veya arkadaşlarını çevrim içi davet et.
 
-**[Yol haritası ve Claude’un mobil görevleri](ROADMAP.md)** · [V2.2 güçleri](#v22-güçler-ve-envanter) · [Testler](#her-sürümde-denetim)
+**[Katkı rehberi](../CONTRIBUTING.md)** · **[Yeni oyun modu ekle](ADDING-MODES.md)** · [Yol haritası](ROADMAP.md) · [Claude’un iki mobil görevi](CLAUDE-TASKS.md) · [Testler](#her-sürümde-denetim)
 
-## V2.2 nasıl denenir?
+## V2.3 nasıl denenir?
 
 1. GitHub’da [İZ sürüm denetimi](https://github.com/Zoro2kk/oyunlar/actions/workflows/iz.yml?query=branch%3Adevelopment) sayfasını aç. `development` dalındaki yeşil onay işaretli çalışmayı seç.
 2. GitHub hesabınla giriş yaptıktan sonra sayfanın altındaki **Artifacts** bölümünden **iz-neon-arena** arşivini indir. ZIP’i çıkar ve içindeki HTML dosyasını güncel bir tarayıcıda aç.
-3. **Oyun modu** menüsünden bir mod seçip **Seç ve yeni maç** düğmesine bas. Tek başına deneyeceksen Profiller’den diğer oyuncular için Bot’u seç. Dördüncü oyuncu başlangıçta bottur.
+3. **Haritalar → Yörünge örneğini ekle → Kaydet ve seç** yoluyla iki portal çiftli örnek haritayı aç. **Oyna** düğmesine bas. Tek başına deneyeceksen Profiller’den diğer oyuncular için Bot’u seç. Dördüncü oyuncu başlangıçta bottur.
 
 Bu sürümü denemek için ana dalı değiştirmene gerek yok. Yayına almak istediğinde [main ve development arasındaki farkları](https://github.com/Zoro2kk/oyunlar/compare/main...development) incele. Mobil sürümdeki değişikliklerle çakışmaları çöz ve testlerin geçtiğini doğrula.
+
+## V2.3 harita editörü
+
+**Haritalar** menüsünde beş hazır arenadan birini seçebilir veya **Yeni harita** ile kendi alanını çizebilirsin. **Haritalarım** son seçtiğin çizimi açar. Açılır listede aynı oyuncu sayısına ait tüm haritaları bulabilirsin.
+
+| Araç | Nasıl kullanılır? |
+|---|---|
+| Duvar ve silgi | Duvar için sürükle. Duvarın üstünden başlarsan sürüklediğin alan silinir. Silgi bir portalın iki ucunu birlikte kaldırır. |
+| Çizgi ve kutu | Başlangıçtan bitişe sürükle. Kutu yalnız kenarları çizer. Her duvar taşı 2 × 2 karedir. |
+| Duvar simetrisi | Sağ ve solu, üst ve altı ya da dört yönü birlikte düzenle. Kesikli çizgiler ayna eksenlerini gösterir. |
+| Portal | Duvarsız iki noktaya sırayla tıkla. Her halkanın merkezini diğerlerinden en az 4 kare uzağa yerleştir. Aynı numaralı halkalar iki yönlü çalışır. En fazla dört çift kurabilirsin. |
+| Geri al ve yinele | Her harita için düzenleme sırasında son 60 adım tutulur. Ctrl+Z geri alır. Ctrl+Y veya Ctrl+Shift+Z yineler. Mac’te Ctrl yerine ⌘ kullan. Esc yarım çizgiyi veya portalı iptal eder. |
+| Temizle | Seçili taslaktaki duvarları ve portal çiftlerini kaldırır. Geri alınabilir. |
+
+Her oyuncu sayısı için **24 harita** saklanır. Adı değiştirebilir, kopya oluşturabilir veya birden fazla haritan varsa seçili olanı silebilirsin. **Kaydet ve seç** o oturumdaki tüm taslakları bu tarayıcıya kaydeder ve seçili haritayla yeni maç hazırlar. Kayıt öncesinde menüyü kapatırsan değişikliklerden vazgeçmek için onay istenir. V2.2 çizimleri aynı tarayıcı ve site adresinde **Kendi haritam** adıyla açılır. Eski kayıt korunur.
+
+**Paylaşım** için kendi haritanda **Harita paylaş / içe aktar → Kodu kopyala** düğmesini kullan. Arkadaşın aynı oyuncu sayısını seçip kodu **Arkadaşının harita kodu** alanına yapıştırmalı, **Yeni harita olarak ekle** ve **Kaydet ve seç** düğmelerine basmalı. Kod yalnızca harita adını, oyuncu sayısını, duvarları ve portal çiftlerini taşır. Çevrim içi maçta konuğun kod girmesi gerekmez. Etkin oyun alanını ev sahibi gönderir.
+
+Kesikli başlangıç bölgeleri ilk 20 adımı korur. Yola denk gelen soluk duvarlar ve portal çiftleri o turda devre dışı kalır. Rastgele başlangıç açıksa etkileri sonraki turda değişebilir. Başlangıçlar arasındaki yol kapalıysa editör uyarır. Bu kontrol sabit duvarları ve portalları dikkate alır. Hareketli engeller, daralma ve sonradan bırakılan izler sonucu değiştirebilir. Daralmada bir uç kapanınca yalnız o portal çifti devreden çıkar.
 
 ## V2.2 güçler ve envanter
 
@@ -73,7 +92,7 @@ Tüm seviyelerde botlar oyuncularla aynı hareket hızı, güç ve atlama kurall
 
 ## Özellikler
 
-- **Arena** — İki kişide 96 × 56, üç ve dört kişide 128 × 72 kare. Altı harita seçeneği ve çizim editörü var.
+- **Arena** — İki kişide 96 × 56, üç ve dört kişide 128 × 72 kare. Beş hazır arena ve her oyuncu sayısı için ayrı harita kitaplığı var.
 - **Modlar** — Rastgele başlangıç ve engeller, daralan alan, kaos, karanlık, sonsuz iz ve hızlanan oyun birlikte kullanılabilir.
 - **Güçler** — Turbo, Hayalet, Kalkan, Buz, Patlama, Portal, Makas ve yukarıdaki yedi yeni güç. Simgenin merkezindeki 3 × 3 karelik alana girmek yeterli.
 - **Profiller** — İsim, avatar, renk, desen ve parlaklık seçilebilir. Yerel liderlik tablosu galibiyetleri, serileri, hayatta kalma süresini, seviyeyi ve XP’yi gösterir.
@@ -107,7 +126,7 @@ python -m pip install "aiohttp>=3.10,<4"
 python server.py
 ```
 
-Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js`, `/modes.js`, `/tournament.js`, `/objectives.js`, `/territory.js`, `/powers.js`, `/deployables.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
+Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js`, `/modes.js`, `/tournament.js`, `/objectives.js`, `/territory.js`, `/powers.js`, `/deployables.js`, `/map-store.js`, `/editor-board.js`, `/map-editor.js`, `/portals.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
 
 ## Geliştirme geçmişi
 
@@ -115,6 +134,9 @@ Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağ
 
 ## Koda nereden başlamalı?
 
+[Yeni mod ekleme rehberinde](ADDING-MODES.md) oynanış kurallarını ve testleri adım adım inceleyebilirsin.
+
+- [map-editor.js](map-editor.js) harita kitaplığını ve oyun alanına yerleştirmeyi, [editor-board.js](editor-board.js) çizim ve geri alma araçlarını, [map-store.js](map-store.js) eski kayıtları ve paylaşım kodlarını, [portals.js](portals.js) portal geçişlerini yönetir.
 - [index.html](index.html) oyun arayüzünü, CSS stillerini ve JavaScript kodunu içerir. Harita üretimi için `makeLayout()` ve `setup()`, oyun kuralları için `update()`, Canvas çizimi için `paint()` işlevlerine bak. Profil ve ayarlar `localStorage` içinde tutulur.
 - [bots.js](bots.js) içindeki `brain()` yön ve atlama kararlarını verir. [controls.js](controls.js) tuş seçimlerini yönetir. [round.js](round.js) hazır kuralları, eleme kayıtlarını, istatistikleri ve tekrarları yönetir.
 - [modes.js](modes.js) mod seçimini, takım kurallarını, enfeksiyonu, canları ve yeniden doğmayı yönetir. [objectives.js](objectives.js) Kral, Bomba ve Yarış’ı, [territory.js](territory.js) alan hesaplarını, [tournament.js](tournament.js) turnuva tablosunu içerir.

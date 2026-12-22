@@ -51,6 +51,7 @@ async def room(request):
 app = web.Application()
 app.add_routes([web.get('/room', room)])
 for asset_name in ('index.html', 'arena.css', 'controls.js', 'bots.js', 'round.js',
+                   'map-store.js', 'editor-board.js', 'map-editor.js', 'portals.js',
                    'powers.js', 'deployables.js', 'objectives.js', 'territory.js', 'modes.js', 'tournament.js'):
     url = '/' if asset_name == 'index.html' else '/' + asset_name
     app.router.add_get(url, asset(asset_name))

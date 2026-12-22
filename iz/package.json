@@ -1,6 +1,6 @@
 {
   "name": "iz-neon-arena",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "test": "playwright test",

@@ -7,22 +7,25 @@ const objectives = (() => {
 
   // Custom walls can leave empty cells inside a sealed room. Place initial
   // objectives only in regions reachable from an actual starting position.
-  function reachable() {
-    if (!G.blocks.length) return null
+  function reachable(state=G, starts=state.p) {
+    if (!state.blocks.length) return null
     const grid = new Uint8Array(cols * rows)
-    for (const b of G.blocks) {
+    for (const b of state.blocks) {
       if (b.v) continue
       for (let y = b.y; y < b.y + b.h; ++y) grid.fill(1, key(b.x, y), key(b.x + b.w, y))
     }
-    const queue = G.p.map(p => key(p.x, p.y))
+    const links = portals.routes(state)
+    const queue = starts.map(p => key(p.x, p.y))
     for (const k of queue) grid[k] = 2
     for (let head = 0; head < queue.length; ++head) {
       const k = queue[head], x = k % cols, y = Math.floor(k / cols)
       for (let d = 0; d < 4; ++d) {
         const a = x + dx[d], b = y + dy[d], cell = key(a, b)
-        if (!inside(a, b) || grid[cell]) continue
-        grid[cell] = 2
-        queue.push(cell)
+        if (!inside(a, b, state.r) || grid[cell]===1) continue
+        const exit = links?.get(cell) ?? cell
+        if (grid[exit]) continue
+        grid[exit] = 2
+        queue.push(exit)
       }
     }
     return grid
@@ -231,5 +234,5 @@ const objectives = (() => {
     ctx.restore()
   }
 
-  return { start, tick, target, status, hint, paint }
+  return { start, tick, target, status, hint, paint, reachable }
 })()
