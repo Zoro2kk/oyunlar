@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İZ // Neon Arena</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202044,#090916 70%);color:white;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(94vw,116vh,960px);padding:20px 0}header,footer,nav,#scores{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font:italic 1000 36px Arial;margin:0;letter-spacing:-2px}small{font:bold 12px monospace;letter-spacing:3px;color:#b2afd1}
+button{background:#242441;border:1px solid #45456a;color:white;border-radius:9px;font:bold 14px system-ui;padding:10px 16px;cursor:pointer}button:hover{filter:brightness(1.25)}.on,#play{background:#cbff56;color:#111220;border-color:transparent}
+#scores{margin:18px 0}article{flex:1;background:#16162e;border-bottom:3px solid;border-radius:10px;padding:12px;font-weight:bold}b{float:right;font: bold 20px monospace}
+section{position:relative}canvas{display:block;width:100%;border:2px solid #575481;border-radius:12px;background:#0c0d20}
+aside{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#090a1838}aside[hidden]{display:none}
+h2{font:italic 1000 clamp(26px,6vw,70px) Arial;letter-spacing:-.05em;margin:0;text-shadow:0 5px #583bbc}
+p,footer{color:#ccc9e8;font-size:14px}#play{justify-self:center;padding:13px 38px;font-size:17px}footer{margin-top:14px}
+@media(max-width:600px){article,footer,p{font-size:11px}article{padding:6px}b{font-size:14px}button{padding:8px}}
+</style>
+<main>
+<header><h1>İZ <small>// NEON ARENA</small></h1><nav><button id="two">2 Kişi</button><button id="three">3 Kişi</button></nav></header>
+<div id="scores"></div>
+<section><canvas width="960" height="560"></canvas>
+<aside><h2></h2><p></p><button id="play"></button></aside></section>
+<footer><span>5 tur kazanan maçı alır · Boşluk ile duraklat</span><button id="reset">↻ Baştan başla</button></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d')
+const colors=['#43faff','#ff589e','#ffca47'],names=['Mavi','Pembe','Sarı'],labels=['W A S D','↑ ← ↓ →','I J K L']
+const keys=[['KeyD','KeyS','KeyA','KeyW'],['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'],['KeyL','KeyK','KeyJ','KeyI']]
+let count,points,players,wall,state,timer,round
+function panel(mode,title,msg,btn){
+ state=mode;clearInterval(timer)
+ $('aside').hidden=false;$('h2').textContent=title;$('p').textContent=msg;$('#play').textContent=btn
+}
+function scores(){
+ $('#scores').innerHTML=points.map((n,i)=>'<article style="color:'+colors[i]+'"><b>'+n+'</b>'+names[i]+' <small>'+labels[i]+'</small></article>').join('')
+}
+function setup(){
+ wall=new Set()
+ players=[[9,28,0],[86,28,2],[48,48,3]].slice(0,count).map(([x,y,d],i)=>{
+ if(count===3&&i<2)y=14
+ wall.add(y*96+x)
+ return {x,y,d,q:[],alive:true,path:[[x,y]]}
+ })
+ draw()
+}
+function menu(n){
+ state='menu';count=n;points=Array(n).fill(0);round=0
+ $('#two').className=n===2?'on':'';$('#three').className=n===3?'on':''
+ scores();setup();panel('menu','İZİNİ BIRAK','Duvarlardan ve kendi izin dahil tüm izlerden kaç.','Oyna  ▶')
+}
+function draw(){
+ const c=ctx
+ c.clearRect(0,0,960,560)
+ c.fillStyle='#2a2a49'
+ for(let x=5;x<960;x+=20)for(let y=5;y<560;y+=20)c.fillRect(x,y,2,2)
+ players.forEach(({x,y,d,path,alive},i)=>{
+ c.save();c.shadowColor=c.strokeStyle=c.fillStyle=colors[i];c.shadowBlur=12
+ c.lineWidth=7;c.lineJoin='round';c.lineCap='round'
+ c.beginPath()
+ if(state==='menu')c.moveTo(i===0?0:i===1?960:x*10+5,i===2?560:y*10+5)
+ path.forEach(([a,b])=>c.lineTo(a*10+5,b*10+5));c.stroke()
+ c.translate(x*10+5,y*10+5);c.rotate(d*Math.PI/2)
+ if(alive){
+ c.beginPath();c.moveTo(9,0);c.lineTo(-7,-7);c.lineTo(-4,0);c.lineTo(-7,7);c.fill()
+ c.fillStyle='white';c.fillRect(-2,-2,4,4)
+ }else{c.lineWidth=3;c.beginPath();c.moveTo(-6,-6);c.lineTo(6,6);c.moveTo(6,-6);c.lineTo(-6,6);c.stroke()}
+ c.restore()
+ })
+}
+function tick(){
+ const moving=players.filter(p=>p.alive)
+ for(const p of moving){
+ p.d=p.q.shift()??p.d
+ p.x+=[1,0,-1,0][p.d];p.y+=[0,1,0,-1][p.d]
+ }
+ const targets=moving.map(p=>[p.x,p.y])
+ for(const p of moving){
+ const {x,y}=p
+ if(x<0||x>=96||y<0||y>=56||wall.has(y*96+x)||targets.filter(([a,b])=>a===x&&b===y).length>1){
+ p.alive=false;[p.x,p.y]=p.path.at(-1)
+ }else{wall.add(y*96+x);p.path.push([x,y])}
+ }
+ draw()
+ const left=players.filter(p=>p.alive)
+ if(left.length<=1){
+ const i=players.indexOf(left[0])
+ if(i>=0)points[i]++
+ scores()
+ if(points[i]===5)panel('end',names[i]+' şampiyon!',points.join('  /  '),'Yeni maç')
+ else panel('round',i<0?'Berabere!':names[i]+' kazandı!',round+'. tur bitti','Sonraki tur')
+ }
+}
+function toggle(){
+ if(state==='run')return panel('pause','Mola','Oyun duraklatıldı.','Devam et')
+ if(state==='end')menu(count)
+ const resume=state==='pause'
+ state='run';$('aside').hidden=true
+ if(!resume){round++;setup()}
+ timer=setInterval(tick,95)
+}
+onkeydown=e=>{
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();return}
+ if(state!=='run')return
+ players.forEach((p,i)=>{
+ const d=keys[i].indexOf(e.code)
+ if(d<0)return
+ e.preventDefault()
+ if(!e.repeat&&p.q.length<2&&d%2!==(p.q.at(-1)??p.d)%2)p.q.push(d)
+ })
+}
+onblur=()=>{if(state==='run')toggle()}
+$('#play').onclick=toggle
+$('#two').onclick=()=>menu(2);$('#three').onclick=()=>menu(3);$('#reset').onclick=()=>menu(count)
+menu(2)
+</script></html>
