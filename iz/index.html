@@ -1,10 +1,10 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#20204b,#090918 68%);min-height:100vh;color:#f4f5ff;font:14px system-ui;display:grid;place-items:center;color-scheme:dark}
-main{width:min(96vw,calc(166vh - 284px),1160px);min-width:min(96vw,650px);padding:10px 0}main.wide{width:min(96vw,calc(175vh - 300px),1360px)}
+main{width:min(96vw,calc(166vh - 313px),1160px);min-width:min(96vw,650px);padding:10px 0}main.wide{width:min(96vw,calc(175vh - 332px),1360px)}
 nav,header,footer,#scores,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,footer{justify-content:space-between}h1{margin:0;font:italic 1000 36px Arial;letter-spacing:-2px}small{font:600 11px monospace;letter-spacing:1px;color:#b3b3d3}
 button,select,input,textarea{font:600 13px system-ui;border:1px solid #424269;border-radius:9px;color:white;background:#20203e;padding:9px;min-width:0}button,select,label,input[type=color]{cursor:pointer}button:hover{border-color:#ada1ff}button:disabled{opacity:.5;cursor:default}.hot{background:#ccff5b;color:#111421;border:0;padding:11px 22px}#scores{margin:10px 0;flex-wrap:nowrap}article{background:#171833;flex:1;min-width:0;padding:8px 13px;border-bottom:2px solid;border-radius:10px;font-weight:bold;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}b{float:right;font:800 21px monospace}article small{display:block;margin-top:4px}section{position:relative;isolation:isolate}canvas{display:block;width:100%;border-radius:12px;outline:2px solid #52517a;background:#0c0d20}aside{position:absolute;inset:0;display:grid;place-content:center;text-align:center;justify-items:center;background:#09091838}h2{margin:0;font:italic 1000 clamp(26px,5vw,66px) Arial;letter-spacing:-.055em;text-shadow:0 4px #583bbc;overflow-wrap:anywhere}p,footer{color:#c7c8e4;line-height:1.55}aside p{background:#101128ea;padding:6px 12px;border-radius:9px}footer{margin-top:10px;font-size:12px}dialog{background:#171831;border:1px solid #535682;border-radius:18px;color:white;width:min(94vw,660px);padding:22px}dialog::backdrop{background:#060617c9}h3{font-size:22px;margin:0 0 14px}label{display:flex;align-items:center;gap:6px;background:#222343;border-radius:9px;padding:9px}input{accent-color:#ccff5b}input[type=color]{padding:2px;height:38px;width:40px}.row{margin:10px 0}.group{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:6px;margin:12px 0}textarea{width:100%;height:66px}#cup{font-size:54px;animation:win .65s infinite alternate} @keyframes win{to{transform:translateY(-10px) rotate(7deg)}}[hidden]{display:none!important}#msg{color:#ccff5b}#board{touch-action:none;margin:14px 0}#clock{font:700 13px monospace;color:#cbff56}#panel{max-width:95%}
-</style>
+article small{white-space:normal;overflow-wrap:anywhere}article span{display:block;overflow:hidden;text-overflow:ellipsis}#board{max-height:52vh;object-fit:fill}</style>
 <main><header><h1>İZ <small>// NEON ARENA</small></h1><nav>
 <select id="count"><option value="2">2 kişi</option><option value="3">3 kişi</option></select>
 <button id="profile">Profiller</button><button id="modes">Modlar</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="full" title="Tam ekran">⛶</button></nav></header>
@@ -31,7 +31,7 @@ function show(title,html){
 }
 click('close',()=>dialog.close())
 click('full',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
-function apply(){save('iz.opts',O);dialog.close();reset()}
+function apply(first){save('iz.opts',O);dialog.close();reset(first)}
 click('modes',()=>{
  show('Maç ayarları','<p>Kaydettiğinde yeni maç başlar. Botları Profiller’den seçebilirsin.</p>Hedef puan <select id="goal">'+[5,10,15].map(n=>'<option '+(O.goal===n?'selected':'')+'>'+n+'</option>').join('')+'</select> &nbsp; Güç aralığı <select id="interval">'+[10,15,20,30].map(n=>'<option value="'+n+'" '+(O.interval===n?'selected':'')+'>'+n+' sn</option>').join('')+'</select><div class="group">'+Object.keys(modes).map(k=>'<label><input type="checkbox" id="o'+k+'" '+(O[k]?'checked':'')+'>'+modes[k]+'</label>').join('')+'</div><button class="hot" id="ok">Kaydet</button>')
  click('ok',()=>{for(let k in modes)O[k]=by('o'+k).checked;O.interval=+by('interval').value;O.goal=+by('goal').value;apply()})
@@ -55,7 +55,7 @@ click('rank',()=>{
  if(!list.length)body.append('İlk turunuzu tamamlayın.')
  list.forEach((s,i)=>{let row=document.createElement('label');row.style.marginBottom='6px';row.textContent=(i+1)+'. '+s.name+' · '+s.w+' maç galibiyeti · Seri '+s.st+' · '+Math.floor(s.t/1000)+' sn · Sv '+(1+Math.floor(s.x/100))+' · '+s.x+' XP';body.append(row)})
 })
-click('help',()=>show('Arena rehberi','<p>Son kalan turu kazanır. Boşluk ile başlat veya duraklat. İzler 30 saniyede, elenenin izleri anında silinir. Sonsuz modda elenene kadar kalır.</p><p>'+labels.join(' / ')+'<br>Son tuş, 15 saniyede bir önündeki izin üzerinden iki kare atlatır. Mor duvarları aşamazsın.</p><p>'+powers.map((v,i)=>icons[i]+' '+v+' — '+['3 sn hız','2 sn izlerden geç','tek çarpışma koruması','rakipleri 3 sn yavaşlat','yakındaki izleri sil','ışınlan','kendi izini sil'][i]).join('<br>')+'</p><p>Kaos her 10 saniyede herkese bir etki verir. Daralma 15 saniyede bir olur. Turuncu sınır yaklaşan daralmayı gösterir. Halkalar birbirine bağlıdır.</p>'))
+click('help',()=>show('Arena rehberi','<p>Güçleri almak için simgenin üzerinden, yanından veya çaprazından geç. Son kalan turu kazanır. Boşluk ile başlat veya duraklat. İzler 30 saniyede, elenenin izleri anında silinir. Sonsuz modda elenene kadar kalır.</p><p>'+labels.join(' / ')+'<br>Son tuş, 15 saniyede bir önündeki izin üzerinden iki kare atlatır. Mor duvarları aşamazsın.</p><p>'+powers.map((v,i)=>icons[i]+' '+v+' — '+['3 sn hız','2 sn izlerden geç','tek çarpışma koruması','rakipleri 3 sn yavaşlat','yakındaki izleri sil','ışınlan','kendi izini sil'][i]).join('<br>')+'</p><p>Kaos her 10 saniyede herkese bir etki verir. Daralma 15 saniyede bir olur. Turuncu sınır yaklaşan daralmayı gösterir. Halkalar birbirine bağlıdır.</p>'))
 function makeLayout(){
  const starts=[]
  const safe=[]
@@ -99,6 +99,7 @@ click('maps',()=>{
  show('Haritalar','<select id="map">'+maps.map(m=>'<option>'+m+'</option>').join('')+'</select><p>Çizmek veya silmek için sürükle. Çizim kendi haritana kaydedilir. Başlangıç yolları her tur otomatik açılır.</p><canvas id="board"></canvas><nav><button id="clear">Temizle</button><button id="ok" class="hot">Kaydet ve seç</button></nav>')
  const b=by('board'),g=b.getContext('2d'),set=new Set(custom),m=by('map')
  m.selectedIndex=O.map;b.width=cols*5;b.height=rows*5
+ const previews=[]
  function paint(){
  const edit=m.selectedIndex===5
  by('clear').hidden=!edit
@@ -106,7 +107,7 @@ click('maps',()=>{
  body.querySelector('p').textContent=edit?'Çizmek veya silmek için sürükle. Başlangıç yolları otomatik açılır.':'Önizleme · '+['Açık arena','Mor duvarların arasından geç','Turuncu duvarlar hareket eder','Merkez açık, kenarlar engelli','Turkuaz halkalar birbirine bağlı'][m.selectedIndex]+' · Çizim için Kendi haritam’ı seç.'
  const saved=G,map=O.map
  let preview
- try{O.map=m.selectedIndex;preview=setup(true)}finally{G=saved;O.map=map}
+ try{O.map=m.selectedIndex;preview=previews[O.map]||(previews[O.map]=setup(true))}finally{G=saved;O.map=map}
  g.fillStyle='#11132d';g.fillRect(0,0,b.width,b.height)
  g.fillStyle='#373d63'
  for(let x=2;x<b.width;x+=10)for(let y=2;y<b.height;y+=10)g.fillRect(x,y,1.5,1.5)
@@ -122,18 +123,25 @@ click('maps',()=>{
  }
  }
  m.onchange=paint
- let erase
+ let erase,prevX,prevY
+ b.onpointerup=b.onpointercancel=()=>{prevX=undefined}
  b.onpointerdown=b.onpointermove=e=>{
- if(!e.buttons||m.selectedIndex!==5)return
+ if(!e.buttons||m.selectedIndex!==5||e.type!=='pointerdown'&&prevX===undefined)return
  b.setPointerCapture(e.pointerId)
  const x=Math.floor(e.offsetX*cols/b.clientWidth/2)*2,y=Math.floor(e.offsetY*rows/b.clientHeight/2)*2,k=y*cols+x
  if(x<0||x>=cols||y<0||y>=rows)return
- if(e.type==='pointerdown')erase=set.has(k)
- if(erase)set.delete(k);else set.add(k)
+ if(e.type==='pointerdown'){erase=set.has(k);prevX=x;prevY=y}
+ if(prevX===undefined)return
+ const steps=Math.max(1,Math.abs(x-prevX)/2,Math.abs(y-prevY)/2)
+ for(let i=1;i<=steps;i++){
+ const j=key(prevX+2*Math.round((x-prevX)*i/(2*steps)),prevY+2*Math.round((y-prevY)*i/(2*steps)))
+ if(erase)set.delete(j);else set.add(j)
+ }
+ prevX=x;prevY=y
  m.selectedIndex=5;paint()
  }
  click('clear',()=>{set.clear();paint()});paint()
- click('ok',()=>{O.map=m.selectedIndex;save('iz.map'+count,[...set]);apply()})
+ click('ok',()=>{O.map=m.selectedIndex;save('iz.map'+count,[...set]);apply(previews[O.map])})
 })
 function size(n){
  count=n;cols=n===2?96:128;rows=n===2?56:72
@@ -142,13 +150,13 @@ function size(n){
  let g=grid.getContext('2d');g.fillStyle='#282947'
  for(let x=5;x<grid.width;x+=20)for(let y=5;y<grid.height;y+=20)g.fillRect(x,y,2,2)
 }
-function reset(){
+function reset(first){
  size(+by('count').value);custom=read('iz.map'+count,[])
- score=Array(count).fill(0);mode='menu';setup()
+ score=Array(count).fill(0);mode='menu';setup(false,first?.p?first:null)
 }
 const key=(x,y)=>y*cols+x,inside=(x,y,r=G.r)=>x>=r&&y>=r&&x<cols-r&&y<rows-r
-function setup(preview=false){
- const {starts,blocks}=makeLayout()
+function setup(preview=false,first=null){
+ const {starts,blocks}=first?{starts:first.p.map(p=>[p.x,p.y,p.d]),blocks:first.blocks.slice(0,first.randomCount).map(b=>[b.x,b.y,b.x+b.w-1,b.y+b.h-1])}:makeLayout()
  G={t:0,r:0,blocks:[],gates:[],items:[],p:[],notice:'',until:0,trail:{},ready:O.countdown?3000:0}
  if(!preview){particles=[];acc=0;cache='';hud=''}
  const reserved=new Set()
@@ -162,6 +170,7 @@ function setup(preview=false){
  G.blocks.push({x,y,w,h,v})
  }
  for(const [x,y,u,v] of blocks)rect(x,y,u-x+1,v-y+1)
+ G.randomCount=G.blocks.length
  if(O.map===1)for(let x=16;x<cols-10;x+=12)for(let y=4;y<rows-6;y+=10)if((x/4+y/10|0)%4)rect(x,y,2,10)
  if(O.map===2)for(let x=16;x<cols-8;x+=16){
  const n=G.blocks.length
@@ -172,7 +181,7 @@ function setup(preview=false){
 }
  if(O.map===3)for(let x=6;x<cols-5;x+=12){rect(x,7,6,3);rect(x,rows-10,6,3)}
  if(O.map===4)for(const [a,b] of [[cols/4,rows/2],[3*cols/4,rows/2]]){
- let x=a,y=b;for(let j=0;j<100&&(!free(x,y)||reserved.has(key(x,y)));j++){x=8+rand(cols-16);y=8+rand(rows-16)}
+ let x=a,y=b;for(let j=0;j<100&&(!free(x,y)||reserved.has(key(x,y))||G.gates.some(([u,v])=>Math.hypot(u-x,v-y)<10));j++){x=8+rand(cols-16);y=8+rand(rows-16)}
  G.gates.push([x,y])
  }
  if(O.map===5){
@@ -182,19 +191,20 @@ function setup(preview=false){
  for(let j=0;j<w;j+=2)rect(k%cols+j,Math.floor(k/cols),2,2)
  }
  }
+ if(first&&O.map!==5){G.blocks=first.blocks;G.gates=first.gates}
  if(preview)return G
- if(O.power)spawn()
+ if(O.power)spawn(reserved)
  render()
 }
 function solid(x,y){return !inside(x,y)||G.blocks.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)}
 function free(x,y){return !solid(x,y)&&!G.trail[key(x,y)]&&!G.p.some(p=>p.live&&p.x===x&&p.y===y)&&!G.items.some(a=>a.x===x&&a.y===y)}
-function place(){
+function place(reserved){
  for(let j=0;j<150;j++){
  let x=G.r+2+rand(cols-2*G.r-4),y=G.r+2+rand(rows-2*G.r-4)
- if(free(x,y)&&!G.gates.some(([a,b])=>a===x&&b===y))return {x,y}
+ if(!reserved?.has(key(x,y))&&free(x,y)&&!G.items.some(item=>Math.hypot(x-item.x,y-item.y)<4)&&!G.gates.some(([a,b])=>a===x&&b===y))return {x,y}
  }
 }
-function spawn(){const a=place();if(a)G.items.push({...a,type:rand(7)})}
+function spawn(reserved){const a=place(reserved);if(a)G.items.push({...a,type:rand(7)})}
 function mark(p,prev=-1){const k=key(p.x,p.y);if(!G.trail[k])G.trail[k]=[p.i,G.t,prev]}
 function remove(test){for(const k in G.trail)if(test(G.trail[k][0],k%cols,Math.floor(k/cols)))delete G.trail[k]}
 function note(s){G.notice=s;G.until=G.t+1800}
@@ -255,14 +265,15 @@ function update(){
  if(!O.endless&&t%50===0)for(const k in G.trail)if(t-G.trail[k][1]>=30000)delete G.trail[k]
  if(O.shrink&&t%15000===0&&G.r<rows/2-10){G.r+=2;G.items=G.items.filter(a=>inside(a.x,a.y))}
  if(O.map===2&&t>2200&&t%320===0)for(const b of G.blocks)if(b.v){
- if(b.y<=3||b.y+b.h>=rows-3)b.v*=-1
- if(G.items.some(a=>a.x>=b.x&&a.x<b.x+b.w&&a.y>=b.y+b.v&&a.y<b.y+b.h+b.v))b.v*=-1
- b.y+=b.v
+ const canMove=v=>b.y+v>=3&&b.y+v+b.h<=rows-3&&!G.items.some(a=>a.x>=b.x&&a.x<b.x+b.w&&a.y>=b.y+v&&a.y<b.y+b.h+v)
+ if(!canMove(b.v))b.v*=-1
+ if(canMove(b.v))b.y+=b.v
+ cache='' 
  }
  let live=G.p.filter(p=>p.live)
  if(O.music&&t%(live.length===2?240:360)===0)tone((live.length===2?[165,220,330,247]:[110,147,165,196])[Math.floor(t/(live.length===2?240:360))%4],.22,true)
  if(O.power&&t%(O.interval*1000)===0&&G.items.length<2)spawn()
- if(O.chaos&&t%10000===0){let n=[0,1,2,4,5,6][rand(6)];for(const p of live)power(p,n);note('Kaos · '+powers[n])}
+ if(O.chaos&&t%10000===0){let n=[0,1,2,4,6][rand(5)];for(const p of live)power(p,n);note('Kaos · '+powers[n])}
  if(t%320&&t%15000&&!live.some(p=>p.next<=t))return
  const moves=[]
  for(const p of live){
@@ -271,31 +282,43 @@ function update(){
  if(p.bot)brain(p)
  else if(p.q.length)p.d=p.q.shift()
  let x=p.x+dx[p.d],y=p.y+dy[p.d]
- if(p.jump&&G.trail[key(x,y)]&&!solid(x,y)&&freePath(x+dx[p.d],y+dy[p.d])){
+ if(p.jump&&!live.some(a=>a.x===x&&a.y===y)&&G.trail[key(x,y)]&&!solid(x,y)&&freePath(x+dx[p.d],y+dy[p.d])){
  x+=dx[p.d];y+=dy[p.d];p.cd=t+15000;tone(670)
  }
  p.jump=false
  const gate=G.gates.findIndex(([a,b])=>x===a&&y===b)
  if(gate>=0&&G.gates.every(([a,b])=>inside(a,b)))[x,y]=G.gates[1-gate]
  let hit=solid(x,y)||!!G.trail[key(x,y)]&&p.ghost<=t
- if(hit&&p.shield){
+ if(hit&&p.shield&&!live.some(a=>a.x===x&&a.y===y)){
  p.shield=false
  if(!solid(x,y)){delete G.trail[key(x,y)];hit=false}
  else for(let j of [1,3,2]){
  const d=(p.d+j)%4,u=p.x+dx[d],v=p.y+dy[d]
- if(freePath(u,v)){x=u;y=v;p.d=d;hit=false;break}
+ if(freePath(u,v)){x=u;y=v;p.d=d;p.q.length=0;hit=false;break}
  }
  }
  moves.push({p,x,y,dead:hit||live.some(a=>a!==p&&a.x===x&&a.y===y)})
  p.period=5*Math.round(19*(p.ice>t?1.6:1)/(p.turbo>t?1.5:1)/(O.fast?Math.min(2,1+Math.floor(t/10000)*.1):1));p.next=t+p.period
  }
  for(const m of moves)if(m.dead||moves.some(a=>a!==m&&a.x===m.x&&a.y===m.y))die(m.p)
+ const pickups=[]
  for(const {p,x,y} of moves)if(p.live){
  const prev=Math.abs(p.x-x)+Math.abs(p.y-y)===1?key(p.x,p.y):-1
  p.x=x;p.y=y;mark(p,prev)
- const j=G.items.findIndex(a=>a.x===x&&a.y===y)
- if(j>=0)power(p,G.items.splice(j,1)[0].type)
  }
+ for(let j=G.items.length-1;j>=0;j--){
+ const item=G.items[j]
+ let best=3,tied=[]
+ for(const p of live){
+ if(!p.live)continue
+ const dist=(p.x-item.x)**2+(p.y-item.y)**2
+ if(dist>2||dist>best)continue
+ if(dist<best){best=dist;tied=[]}
+ tied.push(p)
+ }
+ if(tied.length){pickups.push([tied[rand(tied.length)],item.type]);G.items.splice(j,1)}
+ }
+ for(const [player,type] of pickups)power(player,type)
  live=G.p.filter(p=>p.live)
  if(live.length<=1)finish(live)
 }
@@ -342,7 +365,7 @@ function paint(){
  g.textAlign='center';g.font='bold 17px Arial'
  for(const a of G.items){
  const x=a.x*10+5,y=a.y*10+5
- g.fillStyle='#d1ff64';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#15152b';g.fillText(icons[a.type],x,y+6)
+ g.fillStyle='#d1ff6426';g.fillRect(x-15,y-15,30,30);g.fillStyle='#d1ff64';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#15152b';g.fillText(icons[a.type],x,y+6)
  }
  if(r){g.fillStyle='#381f39';g.fillRect(0,0,W,r);g.fillRect(0,H-r,W,r);g.fillRect(0,r,r,H-2*r);g.fillRect(W-r,r,r,H-2*r)}
  if(O.shrink&&t%15000>=12000&&G.r<rows/2-10){g.strokeStyle='#ff935f';g.lineWidth=2;g.strokeRect(r+20,r+20,W-r*2-40,H-r*2-40)}
@@ -359,13 +382,14 @@ function paint(){
  if(!p.live)continue
  let f=mode==='run'&&!G.ready?Math.max(0,1-(p.next-t)/(p.period||95)):0
 
- const x=(p.x+dx[p.d]*f)*10+5,y=(p.y+dy[p.d]*f)*10+5
+ const heading=p.q.length?p.q[0]:p.d
+ const x=(p.x+dx[heading]*f)*10+5,y=(p.y+dy[heading]*f)*10+5
  if(!p.pattern&&f>0){
  c.save();c.beginPath();c.moveTo(p.x*10+5,p.y*10+5);c.lineTo(x,y);c.strokeStyle=p.color;c.lineWidth=6;c.lineCap='round';c.stroke();c.restore()
  }
  c.save();c.translate(x,y);c.fillStyle=p.color
  c.font='600 13px Arial';c.textAlign='center';c.globalAlpha=.55;c.fillText(p.name,Math.min(W-55,Math.max(55,x))-x,y<26?23:-15,102)
- c.globalAlpha=p.ghost>t?.5:1;c.rotate(p.d*Math.PI/2)
+ c.globalAlpha=p.ghost>t?.5:1;c.rotate(heading*Math.PI/2)
  if(!O.lite){c.shadowBlur=p.glow;c.shadowColor=p.color}
  c.beginPath();c.moveTo(10,0);c.lineTo(-8,-8);c.lineTo(-5,0);c.lineTo(-8,8);c.fill()
  c.fillStyle='white';c.fillRect(-2,-2,4,4)
@@ -406,7 +430,7 @@ function play(){
  if(ac)ac.resume()
  if(mode==='run')return pause()
  if(mode==='end')reset()
- if(mode==='round')setup()
+ if(mode==='round'){mode='run';setup()}
  mode='run';frameTime=performance.now();tone(480);render()
 }
 click('play',play);click('reset',reset);by('count').onchange=reset
@@ -428,7 +452,7 @@ function loop(now){
  acc+=delta
  while(acc>=5&&mode==='run'){update();acc-=5}
  }
- if(!guest&&now-lastSend>=50&&Object.keys(peers).length){broadcast();lastSend=now}
+ if(!guest&&now-lastSend>=(mode==='run'?50:250)&&Object.keys(peers).length){broadcast();lastSend=now}
  if((mode==='run'||particles.length||!cache||!cache.startsWith(mode+' '))&&(!O.lite||now-lastDraw>=32)){
  render();lastDraw=now;frames++
  }
@@ -466,7 +490,7 @@ function connect(pc,ch,index,host){
  try{
  const data=JSON.parse(buffer);buffer=''
  if(![2,3].includes(data.count))throw Error()
- if(count!==data.count)size(data.count)
+ if(count!==data.count)size(data.count);by('count').value=data.count
  ;({G,score,O,mode}=data);cache='';render()
  }catch{ch.close()}
  }
@@ -492,7 +516,7 @@ function online(){
  u.pathname='/room';u.search=host?'host='+index:'room='+encodeURIComponent(by('input').value.trim())
  if(pending)pending.close()
  const ws=pending=new WebSocket(u)
- ws.onclose=()=>text('report','Bağlantı kurulamadı. Adresi ve oda kodunu kontrol et.')
+ ws.onclose=()=>{if(by('report')&&pending===ws)text('report','Bağlantı kurulamadı. Adresi ve oda kodunu kontrol et.')}
  ws.onmessage=e=>{
  if(e.data.startsWith('code ')){by('output').value=e.data.slice(5);text('report','Oda kodunu paylaş.');return}
  if(!/^start [12]$/.test(e.data))return
