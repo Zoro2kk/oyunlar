@@ -40,7 +40,7 @@ h2{overflow-wrap:anywhere}
 <div id="scores"></div>
 <section><canvas width="960" height="560"></canvas><canvas id="heads" aria-hidden="true"></canvas>
 <aside><h2>Oyun başlamadı</h2><p>JavaScript çalışmadı. Dosyayı güncel bir tarayıcıda aç.</p><button hidden id="play"></button></aside></section>
-<footer><span>İzler 15 sn sonra silinir · İlk 5 puan kazanır · Boşluk ile duraklat</span><button id="reset">↻ Baştan başla</button></footer>
+<footer><span>İzler 30 sn sonra silinir · İlk 5 puan kazanır · Boşluk ile duraklat</span><button id="reset">↻ Baştan başla</button></footer>
 <dialog id="profiles"><form>
 <h3>Oyuncu profilleri</h3>
 <p>Her oyuncu için bir ad ve iz rengi seç.</p>
@@ -111,19 +111,19 @@ $('#profiles form').onsubmit=e=>{
  if(state==='menu')setup(true)
 }
 let time=0,trail=[]
-function mark(x,y){
+function mark(x,y,owner){
  wall[y*cols+x]=1
- trail.push({x,y,until:time+15000})
+ trail.push({x,y,owner,until:time+30000})
+}
+function erase({x,y}){
+ wall[y*cols+x]=0
+ ctx.clearRect(x*10,y*10,10,10)
+ if(x%2===0&&y%2===0){
+  ctx.fillStyle='#282945';ctx.fillRect(x*10+5,y*10+5,2,2)
+ }
 }
 function expire(now){
- while(trail.length&&trail[0].until<=now){
-  const {x,y}=trail.shift()
-  wall[y*cols+x]=0
-  ctx.clearRect(x*10,y*10,10,10)
-  if(x%2===0&&y%2===0){
-   ctx.fillStyle='#282945';ctx.fillRect(x*10+5,y*10+5,2,2)
-  }
- }
+ while(trail.length&&trail[0].until<=now)erase(trail.shift())
 }
 const arena=$('canvas'), heads=$('#heads'), ink=heads.getContext('2d')
 const dx=[1,0,-1,0],dy=[0,1,0,-1],step=95
@@ -205,8 +205,8 @@ function setup(reuse=false){
  paintBlocks()
  const {starts}=layout
  players=starts.map(([x,y,d],i)=>{
-  mark(x,y)
-  const p={x,y,d,q:[],alive:true,name:names[i],color:colors[i]}
+  mark(x,y,i)
+  const p={id:i,x,y,d,q:[],alive:true,name:names[i],color:colors[i]}
   if(state==='menu'&&!enabled(shuffle)&&!enabled(barriers))line(ctx,p,i===2?x:i===0?-1:cols,i===2?rows:y,x,y)
   return p
  })
@@ -223,7 +223,7 @@ function menu(n){
 function line(c,p,x,y,u,v){
  c.strokeStyle=p.color;c.lineCap='round'
  c.beginPath();c.moveTo(x*10+5,y*10+5);c.lineTo(u*10+5,v*10+5)
- c.globalAlpha=.15;c.lineWidth=11;c.stroke()
+ c.globalAlpha=.15;c.lineWidth=10;c.stroke()
  c.globalAlpha=1;c.lineWidth=6;c.stroke()
 }
 function draw(t){
@@ -262,12 +262,19 @@ function tick(){
   const {u,v}=p
   if(u<0||u>=cols||v<0||v>=rows||wall[v*cols+u]||moving.some(a=>a!==p&&a.u===u&&a.v===v)){
    p.alive=false
-   ctx.fillStyle=p.color;ctx.font='bold 11px Arial';ctx.fillText('×',p.x*10+1,p.y*10+9)
   }else{
    line(ctx,p,p.x,p.y,u,v)
-   p.x=u;p.y=v;mark(u,v)
+   p.x=u;p.y=v;mark(u,v,p.id)
    if(p.q.length)p.d=p.q.shift()
   }
+ }
+ // Aynı adımın tüm çarpışmaları sonuçlandıktan sonra izleri kaldır.
+ if(moving.some(p=>!p.alive)){
+  trail=trail.filter(cell=>{
+   if(players[cell.owner].alive)return true
+   erase(cell)
+   return false
+  })
  }
  const left=players.filter(p=>p.alive)
  if(left.length<=1){
