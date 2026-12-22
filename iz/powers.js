@@ -52,7 +52,7 @@ function rewindPoint(p) {
 }
 function canRewind(p) { return !!rewindPoint(p) }
 function clearLoadout(p) {
-  p.inventory = [null,null]
+  p.inventory = O.singleSlot ? [null] : [null,null]
   p.magnet = p.reverse = p.emp = 0
   tracks.delete(p)
 }
@@ -174,7 +174,7 @@ function renderSlots(card,p) {
   const row=document.createElement('div')
   row.className='slots'
   const local = guest ? guest===p.i : !peers[p.i] && !p.bot
-  const hotkeys = inventoryKeys(guest?0:p.i)
+  const hotkeys = p.inventory.length===1 ? [bindingName(keys[guest?0:p.i][4])] : inventoryKeys(guest?0:p.i)
   p.inventory.forEach((id,slot)=>{
     const el=document.createElement('div')
     const label=local ? hotkeys[slot] : String(slot+1)
@@ -197,11 +197,11 @@ function renderSlots(card,p) {
 function showPowers() {
   if (guest) return
   show('Güçler ve envanter',
-    '<nav id="usage"><button data-use="off">Kapalı</button><button data-use="instant">Anında kullan</button><button data-use="inventory">Envanter · 2 yuva</button></nav>'+
+    '<nav id="usage"><button data-use="off">Kapalı</button><button data-use="instant">Anında kullan</button><button data-use="single">Tek yuva</button><button data-use="inventory">Envanter · 2 yuva</button></nav>'+
     '<p id="usageHint"></p><nav id="poolBar"><strong id="powerCount"></strong><button id="allPowers">Tümü</button><button id="newPowers">Sadece yeniler</button></nav>'+
     '<div id="pool"></div><nav class="pick"><label>Güç aralığı <select id="powerInterval"></select></label>'+
     '<button class="hot" id="savePowers">Kaydet ve yeni maç</button></nav>')
-  let usage=!O.power?'off':O.inventory?'inventory':'instant'
+  let usage=!O.power?'off':O.inventory?(O.singleSlot?'single':'inventory'):'instant'
   let selected=new Set(selectedPowers())
   for (const n of intervals) by('powerInterval').add(new Option(n+' sn',n))
   by('powerInterval').value=O.interval
@@ -211,6 +211,7 @@ function showPowers() {
     const [a,b]=inventoryKeys(0)
     text('usageHint',usage==='off'?'Haritada güç çıkmaz. Kaos etkileri Ayarlar’dan yönetilir.':
       usage==='instant'?'Üzerinden veya yanından geçtiğin gücü hemen kullanırsın.':
+      usage==='single'?'Yuva doluyken atlama tuşu gücü kullanır. Yeni güç haritada kalır. Yuva boşsa atlayabilirsin.':
       'İlk oyuncu için '+a+' ve '+b+' tuşları. İki yuva da doluysa yeni güç haritada kalır.')
     for (const card of by('pool').children)
       card.setAttribute('aria-pressed',String(selected.has(Number(card.dataset.power))))
@@ -234,7 +235,8 @@ function showPowers() {
   click('newPowers',()=>{selected=new Set(allPowers.slice(7));draw()})
   click('savePowers',()=>{
     O.power=usage!=='off'
-    O.inventory=usage==='inventory'
+    O.singleSlot=usage==='single'
+    O.inventory=O.singleSlot || usage==='inventory'
     O.pool=selected.size?[...selected]:allPowers
     O.interval=+by('powerInterval').value
     apply()

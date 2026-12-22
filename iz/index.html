@@ -105,7 +105,7 @@ click('rank',()=>{
  if(!list.length)body.append('İlk turunuzu tamamlayın.')
  list.forEach((s,i)=>{let row=document.createElement('label');row.style.marginBottom='6px';row.textContent=(i+1)+'. '+s.name+' · '+s.w+' maç galibiyeti · Seri '+s.st+' · '+Math.floor(s.t/1000)+' sn · Sv '+(1+Math.floor(s.x/100))+' · '+s.x+' XP';body.append(row)})
 })
-click('help',()=>show('Arena rehberi','<h4>'+games[O.game][0]+'</h4><p>'+games[O.game][2]+'</p><p>Güçleri almak için simgenin üzerinden, yanından veya çaprazından geç. Boşluk ile başlat veya duraklat. İzler 30 saniyede, elenenin izleri anında silinir. Sonsuz modda elenene kadar kalır.</p><p>'+labels.join(' / ')+'<br>Son tuş, 15 saniyede bir önündeki izin üzerinden iki kare atlatır. Mor duvarları aşamazsın.</p><h4>Güçler ve envanter</h4><p>Güçler menüsünden anında kullanım veya iki yuvalı envanteri seç. Dolu envanter yeni güç almaz. Elendiğinde yuvaların boşalır.</p><p>'+labels.map((_,i)=>(i+1)+'. oyuncu · '+inventoryKeys(i).join(' / ')).join('<br>')+'</p><p>'+powers.map((v,i)=>icons[i]+' '+v+' — '+powerInfo[i]).join('<br>')+'</p><p>Kaos her 10 saniyede herkese bir etki verir. Daralma 15 saniyede bir olur. Turuncu sınır yaklaşan daralmayı gösterir. Aynı numaralı halkalar birbirine bağlıdır. Haritalar menüsünde kendi arenanı çizip kodunu paylaşabilirsin.</p>'))
+click('help',()=>show('Arena rehberi','<h4>'+games[O.game][0]+'</h4><p>'+games[O.game][2]+'</p><p>Güçleri almak için simgenin üzerinden, yanından veya çaprazından geç. Boşluk ile başlat veya duraklat. İzler 30 saniyede, elenenin izleri anında silinir. Sonsuz modda elenene kadar kalır.</p><p>'+labels.join(' / ')+'<br>Son tuş, 15 saniyede bir önündeki izin üzerinden iki kare atlatır. Mor duvarları aşamazsın.</p><h4>Güçler ve envanter</h4><p>Güçler menüsünden anında kullanım, tek yuva veya iki yuva seç. Tek yuvada atlama tuşu önce saklanan gücü kullanır. Dolu envanter yeni güç almaz. Elendiğinde yuvaların boşalır.</p><p>'+labels.map((_,i)=>(i+1)+'. oyuncu · '+inventoryKeys(i).join(' / ')).join('<br>')+'</p><p>'+powers.map((v,i)=>icons[i]+' '+v+' — '+powerInfo[i]).join('<br>')+'</p><p>Kaos her 10 saniyede herkese bir etki verir. Daralma 15 saniyede bir olur. Turuncu sınır yaklaşan daralmayı gösterir. Aynı numaralı halkalar birbirine bağlıdır. Haritalar menüsünde kendi arenanı çizip kodunu paylaşabilirsin.</p>'))
 function makeLayout(){
  const starts=[]
  const safe=[]
@@ -180,7 +180,7 @@ function setup(preview=false,first=null){
  if(!preview){particles=[];acc=0;cache='';hud=''}
  const reserved=startZone(starts)
  starts.forEach(([x,y,d],i)=>{
- const p={...profiles[i],level:levels[profiles[i].level]?profiles[i].level:1,bot:!!profiles[i].bot&&!peers[i],i,x,y,d,q:[],kills:0,pickups:0,jumps:0,live:true,next:95,cd:0,ghost:0,ice:0,turbo:0,shield:false,inventory:[null,null],emp:0,reverse:0,magnet:0}
+ const p={...profiles[i],level:levels[profiles[i].level]?profiles[i].level:1,bot:!!profiles[i].bot&&!peers[i],i,x,y,d,q:[],kills:0,pickups:0,jumps:0,live:true,next:95,cd:0,ghost:0,ice:0,turbo:0,shield:false,inventory:O.singleSlot?[null]:[null,null],emp:0,reverse:0,magnet:0}
  G.p.push(p);mark(p)
  })
  function rect(x,y,w,h,v=0){
@@ -266,6 +266,7 @@ function finish(winners){
 function steer(p,d){
  if(!p||!p.live||mode!=='run'||G.ready>0)return
  if(!Number.isInteger(d)||d<0||d>6)return
+ if(d===4&&O.power&&O.inventory&&O.singleSlot&&p.inventory[0]!=null)return useSlot(p,0)
  if(d>=5)return useSlot(p,d-5)
  if(d===4){if(O.jump&&G.t>=p.cd&&p.emp<=G.t)p.jump=true;return}
  if(p.reverse>G.t)d=(d+2)%4
