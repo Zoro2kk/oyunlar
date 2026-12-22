@@ -15,9 +15,16 @@ p,footer{color:#ccc9e8;font-size:14px}#play{justify-self:center;padding:13px 38p
 main.wide{width:min(96vw,calc((100vh - 215px)*1.77),1280px);min-width:min(94vw,640px)}
 #heads{position:absolute;inset:0;background:transparent;border-color:transparent;pointer-events:none}
 nav button span{display:block;font:12px monospace;margin-top:3px;opacity:.85}
+#mods button{padding:9px 11px;font-size:13px}
+#mods button::before{content:'○';margin-right:6px}
+#mods button[aria-pressed=true]{background:#352b61;color:#e3d9ff;border-color:#a78bfa}
+#mods button[aria-pressed=true]::before{content:'✓';color:#cbff56}
+#mods button:disabled{cursor:default;opacity:.75}
+aside{ text-shadow:0 2px 6px #090916 }
+aside p{background:#090916db;padding:6px;border-radius:6px}
 </style></head><body>
 <main>
-<header><h1>İZ <small>// NEON ARENA</small></h1><nav><button id="two">2 Kişi<span>96 × 56</span></button><button id="three">3 Kişi<span>128 × 72</span></button></nav></header>
+<header><h1>İZ <small>// NEON ARENA</small></h1><nav id="mods"><button id="shuffle" aria-pressed="false">Rastgele başlangıç</button><button id="barriers" aria-pressed="false">Rastgele engeller</button></nav><nav><button id="two">2 Kişi<span>96 × 56</span></button><button id="three">3 Kişi<span>128 × 72</span></button></nav></header>
 <div id="scores"></div>
 <section><canvas width="960" height="560"></canvas><canvas id="heads" aria-hidden="true"></canvas>
 <aside><h2>Oyun başlamadı</h2><p>JavaScript çalışmadı. Dosyayı güncel bir tarayıcıda aç.</p><button hidden id="play"></button></aside></section>
@@ -35,7 +42,7 @@ const colors=['#43faff','#ff589e','#ffca47'],names=['Mavi','Pembe','Sarı'],labe
 const keys=[['KeyD','KeyS','KeyA','KeyW'],['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'],['KeyL','KeyK','KeyJ','KeyI']]
 let count,points,players,wall,state,timer,round
 function panel(mode,title,msg,btn){
- state=mode;cancelAnimationFrame(timer)
+ lockModes(mode==="pause");state=mode;cancelAnimationFrame(timer)
  $('aside').hidden=false;$('h2').textContent=title;$('p').textContent=msg;$('#play').hidden=false;$('#play').textContent=btn
 }
 function scores(){
@@ -44,7 +51,69 @@ function scores(){
 const arena=$('canvas'), heads=$('#heads'), ink=heads.getContext('2d')
 const dx=[1,0,-1,0],dy=[0,1,0,-1],step=95
 let cols,rows,last,elapsed
-function setup(){
+const shuffle=$('#shuffle'),barriers=$('#barriers')
+const rand=n=>Math.floor(Math.random()*n)
+const enabled=b=>b.getAttribute('aria-pressed')==='true'
+let layout
+for(const b of [shuffle,barriers]){
+ b.onclick=()=>{
+  b.setAttribute('aria-pressed',String(!enabled(b)))
+  if(state==='menu')setup()
+ }
+}
+function lockModes(locked){
+ shuffle.disabled=barriers.disabled=locked
+}
+function makeLayout(){
+ const starts=[]
+ const safe=[]
+ function add(x,y,d){
+  // İlk 20 adım boyunca hem düz yol hem dönüş alanı boş kalır.
+  const u=x+20*dx[d],v=y+20*dy[d]
+  const box=[Math.min(x,u),Math.min(y,v),Math.max(x,u),Math.max(y,v)]
+  if(box[0]<6||box[1]<6||box[2]>=cols-6||box[3]>=rows-6)return false
+  if(safe.some(other=>near(box,other,8)))return false
+  if(starts.some(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<30))return false
+  starts.push([x,y,d]);safe.push(box)
+  return true
+ }
+ function near(a,b,gap){
+  return a[0]<=b[2]+gap&&a[2]+gap>=b[0]&&a[1]<=b[3]+gap&&a[3]+gap>=b[1]
+ }
+ if(enabled(shuffle)){
+  for(let i=0;i<400&&starts.length<count;i++)add(rand(cols),rand(rows),rand(4))
+ }
+ if(starts.length<count){
+  starts.length=safe.length=0
+  const fixed=count===2?[[9,28,0],[86,28,2]]:[[13,17,0],[114,17,2],[64,62,3]]
+  for(const p of fixed)add(...p)
+ }
+ const blocks=[]
+ if(enabled(barriers)){
+  // Her dikdörtgenin çevresinde en az beş karelik açık geçit var.
+  const target=count===2?7:12
+  for(let i=0;i<500&&blocks.length<target;i++){
+   const length=5+rand(7)
+   const [w,h]=rand(2)?[2,length]:[length,2]
+   const x=5+rand(cols-w-9),y=5+rand(rows-h-9)
+   const b=[x,y,x+w-1,y+h-1]
+   if(blocks.some(a=>near(a,b,5))||safe.some(a=>near(a,b,5)))continue
+   blocks.push(b)
+  }
+ }
+ return {starts,blocks}
+}
+function paintBlocks(){
+ for(const [x,y,u,v] of layout.blocks){
+  for(let j=y;j<=v;j++)wall.fill(2,j*cols+x,j*cols+u+1)
+  const w=(u-x+1)*10,h=(v-y+1)*10
+  ctx.fillStyle='#aa90ff';ctx.fillRect(x*10,y*10,w,h)
+  ctx.fillStyle='#483875';ctx.fillRect(x*10+2,y*10+2,w-4,h-4)
+  ctx.fillStyle='#8066be'
+  for(let i=5;i<w;i+=10)for(let j=5;j<h;j+=10)ctx.fillRect(x*10+i-1,y*10+j-1,2,2)
+ }
+}
+function setup(reuse=false){
  elapsed=0
  wall=new Uint8Array(cols*rows)
  for(const layer of [arena,heads]){
@@ -54,11 +123,13 @@ function setup(){
  ctx.fillStyle='#282945'
  for(let y=5;y<arena.height;y+=20)
   for(let x=5;x<arena.width;x+=20)ctx.fillRect(x,y,2,2)
- const starts=count===2?[[9,28,0],[86,28,2]]:[[13,17,0],[114,17,2],[64,62,3]]
+ if(!reuse)layout=makeLayout()
+ paintBlocks()
+ const {starts}=layout
  players=starts.map(([x,y,d],i)=>{
   wall[y*cols+x]=1
   const p={x,y,d,q:[],alive:true,color:colors[i]}
-  if(state==='menu')line(ctx,p,i===2?x:i===0?-1:cols,i===2?rows:y,x,y)
+  if(state==='menu'&&!enabled(shuffle)&&!enabled(barriers))line(ctx,p,i===2?x:i===0?-1:cols,i===2?rows:y,x,y)
   return p
  })
  draw(0)
@@ -68,7 +139,7 @@ function menu(n){
  cols=n===2?96:128;rows=n===2?56:72
  $('main').className=n===3?'wide':''
  $('#two').className=n===2?'on':'';$('#three').className=n===3?'on':''
- scores();setup();panel('menu','İZİNİ BIRAK','Duvarlardan ve kendi izin dahil tüm izlerden kaç.','Oyna  ▶')
+ scores();setup();panel('menu','İZİNİ BIRAK','Duvarlardan, mor engellerden ve tüm izlerden kaç.','Oyna  ▶')
 }
 // Kalıcı izler yalnızca yeni bir kareye girildiğinde çizilir.
 function line(c,p,x,y,u,v){
@@ -126,9 +197,10 @@ function tick(){
 function toggle(){
  if(state==='run')return panel('pause','Mola','Oyun duraklatıldı.','Devam et')
  if(state==='end')menu(count)
- const resume=state==='pause'
+ const resume=state==='pause',preview=state==='menu'
+ lockModes(true)
  state='run';$('aside').hidden=true
- if(!resume){round++;setup()}
+ if(!resume){round++;setup(preview)}
  last=performance.now();timer=requestAnimationFrame(frame)
 }
 onkeydown=e=>{
