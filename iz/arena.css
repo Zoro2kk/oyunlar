@@ -42,3 +42,29 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
  #hint{margin:6px auto}
  #result{margin-bottom:10px}
 }
+
+/* Game selection and tournament board */
+#games{color:#ccff5b;border-color:#738253}
+dialog:has(#gameGrid){width:min(94vw,730px);background:linear-gradient(145deg,#1c1d3c,#11122a)}
+#gameGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+#gameGrid button{position:relative;display:grid;justify-items:start;gap:4px;text-align:left;background:#10112a;border:1px solid #383b60;padding:14px;color:#f5f6ff;transition:background .15s,border-color .15s}
+#gameGrid svg{width:25px;height:25px;color:var(--accent);margin-bottom:6px}
+#gameGrid span{font-size:16px;font-weight:750}
+#gameGrid small{font:500 12px system-ui;letter-spacing:0}
+#gameGrid button:hover,#gameGrid [aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,#12142c)}
+#gameGrid [aria-pressed=true]::after{content:'✓';position:absolute;right:12px;top:12px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#11122a;text-align:center;line-height:18px}
+#gameInfo{color:#d5d5ef;font-size:14px;line-height:1.5;min-height:63px}
+.pick{justify-content:space-between;border-top:1px solid #373959;padding-top:12px}
+#requirements{font-weight:600;color:#b7bad7}
+#bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left;margin:10px auto 16px}
+#bracket div{background:#161833;border:1px solid #434568;border-radius:10px;padding:10px 14px;min-width:125px}
+#bracket .now{border-color:#bded57;background:#242944}
+#bracket span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold;max-width:160px;margin-top:5px}
+#bracket small{text-transform:uppercase}
+#panel:has(#bracket:not([hidden])){padding:12px 18px}
+#panel:has(#bracket:not([hidden])) h2{font-size:clamp(24px,4vw,42px)}
+#panel:has(#bracket:not([hidden])) #hint{margin:5px auto}
+#panel:has(#bracket:not([hidden])) #cup{font-size:26px}
+#scores:has(article:nth-child(4)) small{letter-spacing:0}
+#feed{max-width:65%}
+#msg{overflow-wrap:anywhere}

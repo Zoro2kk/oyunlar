@@ -41,6 +41,7 @@ function resolveDeaths(moves) {
       const rival = G.p.find(a => a.live && a !== p && a.x === x && a.y === y)
       const owner = rival?.i ?? G.trail[key(x,y)]?.[0]
       if (owner === p.i) reason = 'Kendi izi'
+      else if (O.game==='teams' && owner!=null && owner%2===p.i%2) reason='Takım arkadaşı'
       else if (owner != null) {
         killer = owner
         G.p[owner].kills++
@@ -57,7 +58,8 @@ function resolveDeaths(moves) {
 
 function elimination(event) {
   const name = G.p[event.victim].name
-  return event.killer == null ? name+' elendi · '+event.reason
+  const returns=['king','race','territory','infection','lives'].includes(O.game)
+  return event.killer == null ? name+(returns?' · ':' elendi · ')+event.reason
     : G.p[event.killer].name+' → '+name+' · '+event.reason
 }
 
@@ -65,9 +67,11 @@ function roundPanel() {
   const ended = mode === 'round' || mode === 'end'
   const recent = G.deaths || []
   by('details').hidden = !ended || !G.totals
-  by('result').hidden = !ended || !recent.length
+  by('result').hidden = !ended || (!recent.length && !G.obj)
   by('replay').hidden = !ended || !replay.clips.length
-  text('result', recent.map(elimination).join('\n'))
+  const summary = ended && G.obj && O.game!=='bomb'
+    ? G.p.map(p=>p.name+' · '+modeStatus(p)).join('   /   ') : ''
+  text('result',summary || recent.slice(-3).map(elimination).join('\n'))
   text('feed', recent.filter(e => G.t-e.t < 3200).map(elimination).join('\n'))
 }
 function showStats() {
@@ -81,8 +85,8 @@ function showStats() {
     table.replaceChildren()
     for (const p of G.p) {
       const row = table.insertRow(), s = all ? G.totals[p.i] : p
-      const time = all ? s.time : p.out ?? G.t
-      const points = all ? score[p.i] : Number(p.i === G.winner)
+      const time = all ? s.time : p.time ?? p.out ?? G.t
+      const points = all ? score[p.i] : Number(G.winners?.includes(p.i) ?? (p.i === G.winner))
       for (const value of [p.name, (time/1000).toFixed(2)+' sn', s.kills, s.pickups, s.jumps, points])
         row.insertCell().textContent = value
       row.cells[0].style.color = p.color
@@ -91,7 +95,7 @@ function showStats() {
   click('thisRound',()=>fill(false))
   click('allRounds',()=>fill(true))
   fill(mode === 'end')
-  text('events', G.deaths.map(e => (e.t/1000).toFixed(2)+' sn   '+elimination(e)).join('\n'))
+  text('events', G.deaths.map(e => (e.t/1000).toFixed(2)+' sn   '+elimination(e)).join('\n') || 'Bu turda kimse elenmedi.')
 }
 
 // History is local to each browser. Never attach frames to G or send them over the network.
@@ -107,6 +111,7 @@ const replay = {
     if (state !== this.state) return
     // Trail entries, items and gates are immutable. Only the collections change.
     const frame = {
+      obj:state.obj?.kind==='territory' ? territory.snapshot(state) : structuredClone(state.obj),
       t:state.t, r:state.r, gates:state.gates, items:state.items.slice(),
       blocks:O.map === 2 ? state.blocks.map(b=>({...b})) : state.blocks,
       trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice()}))
@@ -120,7 +125,10 @@ const replay = {
     if (this.frames.at(-1)?.t === frame.t) this.frames.pop()
     this.frames.push(frame)
     while (this.frames.length > 1 && this.frames[1].t <= frame.t-5000) this.frames.shift()
-    if (events.length) this.clips.push({frames:this.frames.slice(), events})
+    if (events.length) {
+      this.clips.push({frames:this.frames.slice(), events})
+      if (this.clips.length>6) this.clips.shift()
+    }
   },
   receive(state) {
     // Guests only have the snapshots actually received from the host.

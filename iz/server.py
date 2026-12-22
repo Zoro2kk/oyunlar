@@ -19,7 +19,7 @@ async def room(request):
     await ws.prepare(request)
     host = request.query.get('host')
     token = secrets.token_urlsafe(16) if host else request.query.get('room','')
-    if host in ('1','2'):
+    if host in ('1','2','3'):
         pair = [ws, None, host]
         rooms[token] = pair
         await ws.send_str('code '+token)
@@ -50,7 +50,8 @@ async def room(request):
 
 app = web.Application()
 app.add_routes([web.get('/room', room)])
-for asset_name in ('index.html', 'arena.css', 'controls.js', 'bots.js', 'round.js'):
+for asset_name in ('index.html', 'arena.css', 'controls.js', 'bots.js', 'round.js',
+                   'objectives.js', 'territory.js', 'modes.js', 'tournament.js'):
     url = '/' if asset_name == 'index.html' else '/' + asset_name
     app.router.add_get(url, asset(asset_name))
 if __name__ == '__main__':

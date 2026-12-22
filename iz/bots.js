@@ -8,7 +8,7 @@ const brain = (() => {
     { area: 96,  noise: 1.6, pursuit: 4, reach: 16 }, // Zor
     { area: 180, noise: 1.2, pursuit: 8, reach: 24 }  // Usta
   ]
-  let walls, seen, queue, distance
+  let walls, seen, queue, distance, route
 
   function prepare() {
     const n = cols * rows
@@ -17,6 +17,7 @@ const brain = (() => {
       seen = new Uint8Array(n)
       queue = new Uint16Array(n)
       distance = new Uint16Array(n)
+      route = new Int16Array(n)
     }
     walls.fill(0)
     for (const b of G.blocks) {
@@ -32,14 +33,58 @@ const brain = (() => {
     const gates = G.gates.every(([x, y]) => inside(x, y))
       ? G.gates.map(([x, y]) => key(x, y)) : []
     const exit = k => k === gates[0] ? gates[1] : k === gates[1] ? gates[0] : k
-    const free = k => !walls[k] && !G.trail[k]
+    const land = G.obj?.kind === 'territory'
+    const target = land ? territory.target(p)
+      : ['king', 'race', 'bomb'].includes(G.obj?.kind) ? objectives.target(p)
+      : typeof modeTarget === 'function' ? modeTarget(p) : null
+    const crossed = k => G.trail[k] && !(land && territory.canCross(p, k % cols, Math.floor(k / cols)))
+    const free = k => !walls[k] && !crossed(k)
     const rivals = G.p.filter(a => a !== p && a.live)
     const canJump = O.jump && p.cd <= G.t
     const ghost = p.ghost > G.t
     const period = p.period || 95
     const shrink = O.shrink && G.r < rows / 2 - 10 && 15000 - G.t % 15000 <= period * 4
-    const items = O.dark ? G.items.filter(a =>
+    const items = target ? [] : O.dark ? G.items.filter(a =>
       G.p.some(b => b.live && Math.hypot(a.x - b.x, a.y - b.y) <= 12)) : G.items
+
+    // Work backwards from the scoring zone. Each legal first move can now
+    // compare the same route around a bend, including a portal's remote exit.
+    if (target && !target.avoid && !land) {
+      route.fill(-1)
+      let count = 0
+      for (let x = target.x - 2; x <= target.x + 2; ++x) {
+        for (let y = target.y - 2; y <= target.y + 2; ++y) {
+          if (!inside(x, y) || (x - target.x) ** 2 + (y - target.y) ** 2 > 4) continue
+          const k = key(x, y)
+          if (!free(k)) continue
+          queue[count++] = k
+          route[k] = 0
+        }
+      }
+      const start = key(p.x, p.y)
+      for (let head = 0; head < count; ++head) {
+        const k = queue[head], entry = exit(k)
+        const x = entry % cols, y = Math.floor(entry / cols)
+        if (route[start] >= 0 && route[k] > route[start] + 4) break
+        for (let d = 0; d < 4; ++d) {
+          const a = x + dx[d], b = y + dy[d], next = key(a, b)
+          if (!inside(a, b) || route[next] >= 0 || (next !== start && !free(next))) continue
+          route[next] = route[k] + 1
+          if (next !== start) queue[count++] = next
+        }
+      }
+    }
+    function guidance(x, y) {
+      const old = Math.hypot(p.x - target.x, p.y - target.y)
+      const next = Math.hypot(x - target.x, y - target.y)
+      if (target.avoid) return 6 * (Math.min(15, next) - Math.min(15, old))
+      if (land) return 22 * Math.sign(old - next)
+      const from = route[key(p.x, p.y)], to = route[key(x, y)]
+      if (to < 0 && from >= 0) return -22
+      if (to >= 0 && from < 0) return 18
+      const delta = to < 0 ? old - next : from - to
+      return 7 * Math.max(-3, Math.min(3, delta)) + (to === 0 ? 12 : 0)
+    }
 
     // A long clear lane can still be a trap. Count distinct reachable cells,
     // stopping once there is enough room for this difficulty.
@@ -96,13 +141,13 @@ const brain = (() => {
     let best = -Infinity, direction = p.d, jump = false
     function consider(d, k, leap) {
       const end = exit(k)
-      if (walls[end] || (G.trail[end] && !ghost && !p.shield)) return
+      if (walls[end] || (crossed(end) && !ghost && !p.shield)) return
       const x = end % cols, y = Math.floor(end / cols)
-      let score = space(end) + tactics(x, y) + Math.random() * skill.noise
+      let score = space(end) + (target ? guidance(x, y) : tactics(x, y)) + Math.random() * skill.noise
       if (threats.has(end)) score -= 160
       if (shrink && !inside(x, y, G.r + 2)) score -= 80
       if (leap) score -= 5
-      if (G.trail[end] && !ghost) score -= 8
+      if (crossed(end) && !ghost) score -= 8
       if (skill === levels[3]) {
         // Keep room to turn when approaching the edge of the arena.
         const margin = Math.min(x, y, cols - 1 - x, rows - 1 - y) - G.r
@@ -121,7 +166,7 @@ const brain = (() => {
       if (!inside(x, y)) continue
       consider(d, k, false)
       // A turn and a jump can be made on the same tick, including at a portal.
-      if (canJump && G.trail[k] && !walls[k] && inside(x + dx[d], y + dy[d])) {
+      if (canJump && crossed(k) && !walls[k] && inside(x + dx[d], y + dy[d])) {
         const landing = key(x + dx[d], y + dy[d])
         if (free(landing)) consider(d, landing, true)
       }

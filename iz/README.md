@@ -2,11 +2,35 @@
 
 [GitHub Pages’teki yayımlanmış sürümü oyna](https://zoro2kk.github.io/oyunlar/iz/)
 
-İZ, iki veya üç oyuncunun aynı arenada birbirinin yolunu kesmeye çalıştığı bir 2D tarayıcı oyunudur. Her oyuncu sürekli ilerler ve arkasında neon bir iz bırakır. Duvara, engele veya kendi izi dahil herhangi bir ize çarpan elenir. Elenenin izleri hemen silinir. Son kalan 1 puan alır. Beraberlikte puan verilmez. Seçilen 5, 10 veya 15 puan hedefine ilk ulaşan maçı kazanır.
+İZ, 2–4 oyuncunun sürekli ilerleyerek neon izler bıraktığı bir tarayıcı oyunudur. İstersen tek klavyede oyna, istersen rakipleri bot yap veya arkadaşlarını çevrim içi davet et.
 
-## V2.0 ile gelenler
+## V2.1 nasıl denenir?
 
-**Bir bota karşı oynamak için** Profiller’i aç, ikinci oyuncunun Bot kutusunu işaretle, seviyeyi seç ve Kaydet ve yeni maç’a bas. Üç kişilik oyunda iki bota farklı seviyeler verebilirsin. Mevcut profiller ilk açılışta Normal seviyeyi kullanır.
+1. GitHub’da [İZ sürüm denetimi](https://github.com/Zoro2kk/oyunlar/actions/workflows/iz.yml?query=branch%3Adevelopment) sayfasını aç. `development` dalındaki yeşil onay işaretli çalışmayı seç.
+2. GitHub hesabınla giriş yaptıktan sonra sayfanın altındaki **Artifacts** bölümünden **iz-neon-arena** arşivini indir. ZIP’i çıkar ve içindeki HTML dosyasını güncel bir tarayıcıda aç.
+3. **Oyun modu** menüsünden bir mod seçip **Seç ve yeni maç** düğmesine bas. Tek başına deneyeceksen Profiller’den diğer oyuncular için Bot’u seç. Dördüncü oyuncu başlangıçta bottur.
+
+Bu sürümü denemek için ana dalı değiştirmene gerek yok. Yayına almak istediğinde [main ve development arasındaki farkları](https://github.com/Zoro2kk/oyunlar/compare/main...development) incele. Mobil sürümdeki değişikliklerle çakışmaları çöz ve testlerin geçtiğini doğrula.
+
+## Oyun modları
+
+| Mod | Oyuncu | Tur nasıl kazanılır? |
+|---|---|---|
+| Klasik | 2–4 | Duvarlara ve kendi izin dahil tüm izlere çarpmadan son kalan ol. |
+| Kral | 2–4 | Taca veya taşıyana en fazla 2 kare yaklaş. 60 saniyede tacı toplamda en uzun süre tut. |
+| Yarış | 2–4 | 1’den 5’e kadar her kapıya sırayla 2 kare yaklaş. İlk bitiren kazanır. 90 saniye dolarsa geçilen kapı sayısı belirleyicidir. |
+| Alan Kapmaca | 2–4 | Kendi kesintisiz izine dönerek kapalı alan çiz. İçindeki boş kareler ve rakip alanları senin olur, izin temizlenir. 60 saniye sonunda en çok kareyi al. |
+| Bomba | 2–4 | 15 saniye dolmadan rakibe 2 kare yaklaşarak bombayı devret. Devir süreyi sıfırlamaz. Patlamada taşıyan elenir. Son kalan kazanır. |
+| Enfeksiyon | 3–4 | Bir oyuncu enfekte başlar. Çarpan veya taşıyana 2 kare yaklaşan oyuncular enfekte olarak döner. 60 saniye sağlıklı kalanların her biri puan alır. Herkes enfekte olursa ilk taşıyan kazanır. |
+| Takım Savaşı | 4 | 1 ve 3, 2 ve 4’e karşı oynar. Tüm izler tehlikelidir. Rakip takım elenince iki takım arkadaşı da puan alır. |
+| Üç Can | 2–4 | Çarpınca bir can kaybedersin. Son canı kalan oyuncu kazanır. |
+| Turnuva | 4 | İlk yarı finalde 1 ve 2, ikincide 3 ve 4 karşılaşır. Yarı final galipleri finalde oynar. Beraberlikte aynı eşleşme tekrarlanır. |
+
+Turnuva dışında galibiyet başına bir puan alırsın. **Ayarlar** menüsünden 1, 3, 5, 10 veya 15 puanlık maç seçebilirsin. Eşitlikte tur puanı verilmez. Kral ve Bomba’da devirden sonra 1,5 saniyelik koruma vardır. Kral, Yarış, Alan Kapmaca, Enfeksiyon ve canın kaldığı sürece Üç Can’da çarpışmadan 1,2 saniye sonra boş bir yolda yeniden başlarsın. Yol yoksa oyun tekrar dener. Üç Can’da herkes 5 saniye boyunca arenaya dönemezse tur berabere biter.
+
+## Bot ve maç ayarları
+
+**Bir bota karşı oynamak için** Profiller’i aç, ikinci oyuncunun Bot kutusunu işaretle, seviyeyi seç ve Kaydet ve yeni maç’a bas. Üç kişilik oyunda iki bota farklı seviyeler verebilirsin. Seviye seçilmemiş profiller Normal seviyeyi kullanır.
 
 | Seviye | Karar verirken taradığı alan | Davranış |
 |---|---|---|
@@ -17,35 +41,36 @@
 
 Tüm seviyelerde botlar oyuncularla aynı hareket hızı, güç ve atlama kurallarını kullanır. Tarama alanı, bir yönü değerlendirirken bakılan erişilebilir kare sayısıdır. Daha yüksek seviye her turu kazanmayı garanti etmez.
 
-- **Modlar** menüsünde Klasik, Yıldırım veya Kaos’u seç. Kayıttan önce kuralları değiştirebilirsin. Yıldırım’da oyun hızlanır ve arena daralır. Kaos’ta güçler, rastgele başlangıç ve engeller açılır. Seçili harita ve ses ayarları korunur.
+- **Ayarlar** menüsünde Klasik, Yıldırım veya Kaos’u seç. Kayıttan önce kuralları değiştirebilirsin. Yıldırım’da oyun hızlanır ve arena daralır. Kaos’ta güçler, rastgele başlangıç ve engeller açılır. Seçili harita ve ses ayarları korunur.
 - **Tuşlar** menüsünde bir eylemi seçip yeni tuşa bas. Kaydettiğinde aynı cihazda sonraki maçlar da bu tuşları kullanır. Boşluk ayrılmıştır.
-- **Eleme bildirimi** sırasında ok, eleyen oyuncudan elenene gider. Kendi izine, duvara veya başka oyuncuyla aynı kareye çarptığında kimseye eleme yazılmaz. Tur puanını son kalan oyuncu alır.
-- **Tekrar izle** ile tur bittiğinde her elemenin son 5 saniyesini izleyebilirsin. Kısa turlarda yalnızca oynanan süre gösterilir. Aynı anda elenenlerin klibi ortaktır. Görüntüyü durdurabilir, zaman çubuğunu sürükleyebilir veya yarı hızda izleyebilirsin. Tekrarlar sonraki turda silinir. Konuk yalnızca bağlı olduğu sürede aldığı kareleri görür.
+- **Eleme bildirimi** sırasında ok, eleyen oyuncudan elenene gider. Kendi izine, duvara veya başka oyuncuyla aynı kareye çarptığında kimseye eleme yazılmaz.
+- **Tekrar izle** ile tur bittiğinde son altı eleme anının beşer saniyelik tekrarını izleyebilirsin. Kısa turlarda yalnızca oynanan süre gösterilir. Aynı anda elenenlerin klibi ortaktır. Görüntüyü durdurabilir, zaman çubuğunu sürükleyebilir veya yarı hızda izleyebilirsin. Tekrarlar sonraki turda silinir. Konuk yalnızca bağlı olduğu sürede aldığı kareleri görür.
 - **İstatistikler** tur ve maç boyunca hayatta kalınan süreyi, eleme sayısını, toplanan güçleri, atlamaları ve puanı gösterir. **Rövanş** aynı ayarlarla skoru ve maç istatistiklerini sıfırlar. Yerel liderlik geçmişi korunur.
 
 ## Özellikler
 
-- **Arena** — İki kişide 96 × 56, üç kişide 128 × 72 kare. Altı harita seçeneği ve çizim editörü var.
+- **Arena** — İki kişide 96 × 56, üç ve dört kişide 128 × 72 kare. Altı harita seçeneği ve çizim editörü var.
 - **Modlar** — Rastgele başlangıç ve engeller, daralan alan, kaos, karanlık, sonsuz iz ve hızlanan oyun birlikte kullanılabilir.
 - **Güçler** — Turbo, hayalet, kalkan, buz, patlama, portal ve makas. Simgenin merkezindeki 3 × 3 karelik alana girmek yeterli. Aynı anda en fazla iki güç bulunur.
 - **Profiller** — İsim, avatar, renk, desen ve parlaklık seçilebilir. Yerel liderlik tablosu galibiyetleri, serileri, hayatta kalma süresini, seviyeyi ve XP’yi gösterir.
-- **Performans** — Modlar menüsünde düşük grafik seçeneği, FPS göstergesi, müzik ve ses ayarları bulunur.
+- **Performans** — Ayarlar menüsünde düşük grafik seçeneği, FPS göstergesi, müzik ve ses ayarları bulunur.
 
 ## Başlangıç ve kontroller
 
-Yerel oyun için bu klasörü bir arada tut ve index.html dosyasını güncel bir tarayıcıda aç. Tek dosyalı sürümü üretmek için Node.js ile bu klasörde `npm run build` çalıştır. Oyun `dist/` dizinine yazılır. Profiller'den ikinci ve üçüncü oyuncuyu bot yapabilirsin. Modlar'da maç hedefini ve kuralları seç. Haritalar'da sürükleyerek çiz, tekrar üzerinden geçerek sil. Profiller, ayarlar, liderlik ve iki harita boyutu için ayrı çizimler tarayıcıda saklanır.
+Yerel oyun için bu klasörü bir arada tut ve index.html dosyasını güncel bir tarayıcıda aç. Tek dosyalı sürümü üretmek için Node.js ile bu klasörde `npm run build` çalıştır. Oyun `dist/` dizinine yazılır. Profiller'den diğer oyuncuları bot yapabilirsin. Ayarlar’dan maç hedefini ve kuralları seç. Haritalar'da sürükleyerek çiz, tekrar üzerinden geçerek sil. Profiller, ayarlar, liderlik ve her oyuncu sayısı için ayrı çizimler tarayıcıda saklanır.
 
 | Oyuncu | Yön | İz üzerinden atlama |
 |---|---|---|
 | 1 | WASD | E |
 | 2 | Oklar | Sağ Shift |
 | 3 | IJKL | O |
+| 4 | Sayısal tuş takımı 8, 4, 5, 6 | Num 0 |
 
 Boşluk başlatır ve duraklatır. İz üzerinden atlamak için çarpmadan hemen önce yetenek tuşuna bas. Yetenek başarılı olursa 15 saniye bekle. İzler 30 saniyede kaybolur. Sonsuz modda elenene kadar kalır. Karanlık modda ortak görüş alanı kullanılır.
 
 ## Online
 
-Ev sahibi oyuncu sayısını, profilleri ve modları seçer. Her konuk için ayrı davet oluşturur. Konuk Online kısmına kodu yapıştırıp yanıt oluşturur. Ev sahibi bu yanıtı yapıştırıp bağlantıyı tamamlar. Konuklar kendi cihazlarındaki 1. oyuncu tuşlarıyla oynar. Varsayılan tuşlar WASD ve E’dir. Maçı ev sahibi yönetir ve sonuçlar onun tarayıcısına kaydedilir.
+Herkes aynı sürümü açmalı. Ev sahibi oyuncu sayısını, profilleri ve modları seçer. Her konuk için ayrı davet oluşturur. Konuk Online kısmına kodu yapıştırıp yanıt oluşturur. Ev sahibi bu yanıtı yapıştırıp bağlantıyı tamamlar. Konuklar kendi cihazlarındaki 1. oyuncu tuşlarıyla oynar. Varsayılan tuşlar WASD ve E’dir. Maçı ev sahibi yönetir ve sonuçlar onun tarayıcısına kaydedilir.
 
 Davetleri yalnız güvenilir arkadaşlarla paylaş. WebRTC, Google STUN kullanır. Ağ adresleri karşı tarafa görünebilir. TURN hizmeti dahil değildir. Bazı ağlarda doğrudan bağlantı kurulamayabilir.
 
@@ -58,7 +83,7 @@ python -m pip install "aiohttp>=3.10,<4"
 python server.py
 ```
 
-Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
+Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js`, `/modes.js`, `/tournament.js`, `/objectives.js`, `/territory.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
 
 ## Geliştirme geçmişi
 
@@ -68,7 +93,8 @@ Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağ
 
 - [index.html](index.html) oyun arayüzünü, CSS stillerini ve JavaScript kodunu içerir. Harita üretimi için `makeLayout()` ve `setup()`, oyun kuralları için `update()`, Canvas çizimi için `paint()` işlevlerine bak. Profil ve ayarlar `localStorage` içinde tutulur.
 - [bots.js](bots.js) içindeki `brain()` yön ve atlama kararlarını verir. [controls.js](controls.js) tuş seçimlerini yönetir. [round.js](round.js) hazır kuralları, eleme kayıtlarını, istatistikleri ve tekrarları yönetir.
-- [server.py](server.py) isteğe bağlı Python ve aiohttp tabanlı WebSocket oda sunucusudur. Üç yerel tarayıcı oturumunda test edildi. Farklı ağlardan bağlantı henüz doğrulanmadı.
+- [modes.js](modes.js) mod seçimini, takım kurallarını, enfeksiyonu, canları ve yeniden doğmayı yönetir. [objectives.js](objectives.js) Kral, Bomba ve Yarış’ı, [territory.js](territory.js) alan hesaplarını, [tournament.js](tournament.js) turnuva tablosunu içerir.
+- [server.py](server.py) isteğe bağlı Python ve aiohttp tabanlı WebSocket oda sunucusudur. Dört yerel tarayıcı oturumunda test edildi. Farklı ağlardan bağlantı henüz doğrulanmadı.
 
 ## Her sürümde denetim
 
@@ -90,12 +116,12 @@ npm run check
 Yayın öncesi kontrol listesi
 
 - [ ] Sürüm numarasını ve sürüm notlarını güncelle. Temiz kurulumla `npm run check` çalıştır.
-- [ ] İki ve üç oyunculu birer maç oyna. Profil, mod, harita ve tuş ayarlarının yeniden yüklemede korunduğunu denetle.
+- [ ] İki, üç ve dört oyunculu birer maç oyna. Profil, mod, harita ve tuş ayarlarının yeniden yüklemede korunduğunu denetle.
 - [ ] Tur bitişi, eleme tekrarı, maç toplamı ve rövanşı kontrol et.
 - [ ] Çevrim içi özellikleri farklı ağlardaki iki cihazda doğrula. Test edilemeyen koşulları belirt.
 
 ## Gelecek sürümler için fikirler
 
 - Çevrimiçi bağlantıyı farklı ağlarda test etmek, kalıcı sunucu ve kısa oda kodlu lobi eklemek.
-- Takımlı ve 4–8 kişilik maçları denemek.
+- 5–8 kişilik maçları denemek.
 - Mobil kontroller ve oyun kumandası desteği eklemek.

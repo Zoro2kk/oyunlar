@@ -19,9 +19,18 @@ function setupControls(){
   })
  }
  const saved=read(storage,null)
- if(Array.isArray(saved)&&saved.length===defaults.length&&
+ if(Array.isArray(saved)&&[3,4].includes(saved.length)&&
     saved.every(row=>Array.isArray(row)&&row.length===actions.length&&row.every(allowed))&&
-    new Set(saved.flat()).size===defaults.length*actions.length)use(saved)
+    new Set(saved.flat()).size===saved.length*actions.length){
+  if(saved.length===3){
+   // v2.0 players may already have claimed one or more numpad keys.
+   const taken=new Set(saved.flat())
+   const spare=Array.from({length:20},(_,i)=>(i<10?'Numpad':'Digit')+(i%10))
+    .filter(code=>!taken.has(code)&&!defaults[3].includes(code))
+   saved.push(defaults[3].map(code=>taken.has(code)?spare.shift():code))
+  }
+  use(saved)
+ }
 
  click('controls',()=>{
   let draft=copy(keys)
