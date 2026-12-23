@@ -6,7 +6,177 @@ main{width:min(96vw,calc(166vh - 313px),1160px);min-width:min(96vw,650px);paddin
 nav,header,footer,#scores,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,footer{justify-content:space-between}h1{margin:0;font:italic 1000 36px Arial;letter-spacing:-2px}small{font:600 11px monospace;letter-spacing:1px;color:#b3b3d3}
 button,select,input,textarea{font:600 13px system-ui;border:1px solid #424269;border-radius:9px;color:white;background:#20203e;padding:9px;min-width:0}button,select,label,input[type=color]{cursor:pointer}button:hover{border-color:#ada1ff}button:disabled{opacity:.5;cursor:default}.hot{background:#ccff5b;color:#111421;border:0;padding:11px 22px}#scores{margin:10px 0;flex-wrap:nowrap}article{background:#171833;flex:1;min-width:0;padding:8px 13px;border-bottom:2px solid;border-radius:10px;font-weight:bold;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}b{float:right;font:800 21px monospace}article small{display:block;margin-top:4px}section{position:relative;isolation:isolate}canvas{display:block;width:100%;border-radius:12px;outline:2px solid #52517a;background:#0c0d20}aside{position:absolute;inset:0;display:grid;place-content:center;text-align:center;justify-items:center;background:#09091838}h2{margin:0;font:italic 1000 clamp(26px,5vw,66px) Arial;letter-spacing:-.055em;text-shadow:0 4px #583bbc;overflow-wrap:anywhere}p,footer{color:#c7c8e4;line-height:1.55}aside p{background:#101128ea;padding:6px 12px;border-radius:9px}footer{margin-top:10px;font-size:12px}dialog{background:#171831;border:1px solid #535682;border-radius:18px;color:white;width:min(94vw,660px);padding:22px}dialog::backdrop{background:#060617c9}h3{font-size:22px;margin:0 0 14px}label{display:flex;align-items:center;gap:6px;background:#222343;border-radius:9px;padding:9px}input{accent-color:#ccff5b}input[type=color]{padding:2px;height:38px;width:40px}.row{margin:10px 0}.group{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:6px;margin:12px 0}textarea{width:100%;height:66px}#cup{font-size:54px;animation:win .65s infinite alternate} @keyframes win{to{transform:translateY(-10px) rotate(7deg)}}[hidden]{display:none!important}#msg{color:#ccff5b}#clock{font:700 13px monospace;color:#cbff56}#panel{max-width:95%}
 article small{white-space:normal;overflow-wrap:anywhere}article span{display:block;overflow:hidden;text-overflow:ellipsis}</style>
-<link rel="stylesheet" href="arena.css">
+<style>.version{font:700 11px monospace;letter-spacing:.04em;color:#ccff5b;border:1px solid #ccff5b66;border-radius:5px;padding:3px 5px;vertical-align:middle}
+.player{border-top:1px solid #373859;padding:12px 0;gap:6px}
+.player small{flex-basis:100%;color:#c4c5ea}
+.player input:not([type]),.player input[type=text]{flex:1;width:80px}
+.player select,.player label{padding:8px}
+.player .level{color:#ccff5b;border-color:#ccff5b77}
+.presets button{text-align:left;line-height:1.7;padding:10px 12px}
+.presets small{display:block;font:11px system-ui;letter-spacing:0;color:inherit;opacity:.85}
+button[aria-pressed=true]{background:#ccff5b;color:#111421;border-color:#ccff5b}
+.actions{justify-content:center;gap:10px}
+#panel{justify-self:center;max-width:min(95%,800px)}
+#hint{border-radius:12px;width:fit-content;margin:12px auto 18px}
+#result,#feed,#events{white-space:pre-line;line-height:1.7;overflow-wrap:anywhere}
+#result,#feed{width:fit-content;padding:6px 14px;font-weight:600}
+#result{margin:0 auto 16px;color:#d7dae9;border-top:1px solid #393b60;padding-top:12px}
+#feed{background:#0a0b21ef;border-radius:10px;font-size:13px;position:absolute;right:10px;top:10px;color:#ffcad9;pointer-events:none}
+#events{color:#dadbf7;font-variant-numeric:tabular-nums}
+dialog:has(#film){width:min(94vw,1000px,calc(165vh - 355px));min-width:min(94vw,480px)}
+#film{margin:16px 0}
+#clip{max-width:100%}
+.transport{gap:12px}
+#toggle{min-width:92px}
+#elapsed{font:12px monospace}
+#seek{flex:1;padding:0}
+.scroll{overflow:auto}
+table{width:100%;margin:15px 0;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:12px 6px;border-bottom:1px solid #373859;white-space:nowrap}
+th{color:#adafd0;font-size:12px}
+th:first-child,td:first-child{text-align:left;font-weight:700}
+aside{grid-template-columns:minmax(0,1fr);align-items:center;overflow:auto}
+#stage{display:block;color:#ccff5b;letter-spacing:.2em;margin:0 auto 10px}
+#stage:empty{display:none}
+#panel:has(#result:not([hidden])){background:linear-gradient(135deg,#171831fa,#0e1026f5);border:1px solid #55557c;border-radius:20px;padding:24px 36px;box-shadow:0 12px 60px #06071680}
+#panel:has(#result:not([hidden])) h2{font-size:clamp(26px,4vw,48px)}
+#cup{font-size:40px}
+#play{font-size:15px;min-width:132px}
+#play:hover{background:#dfff96;box-shadow:0 0 22px #ccff5b26}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #43faff;outline-offset:2px}
+@media(max-height:740px){
+ #panel:has(#result:not([hidden])){padding:12px 18px}
+ #cup{font-size:25px}
+ #hint{margin:6px auto}
+ #result{margin-bottom:10px}
+}
+
+/* Game selection and tournament board */
+#games{color:#ccff5b;border-color:#738253}
+dialog:has(#gameGrid){width:min(94vw,730px);background:linear-gradient(145deg,#1c1d3c,#11122a)}
+#gameGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+#gameGrid button{position:relative;display:grid;justify-items:start;gap:4px;text-align:left;background:#10112a;border:1px solid #383b60;padding:14px;color:#f5f6ff;transition:background .15s,border-color .15s}
+#gameGrid svg{width:25px;height:25px;color:var(--accent);margin-bottom:6px}
+#gameGrid span{font-size:16px;font-weight:750}
+#gameGrid small{font:500 12px system-ui;letter-spacing:0}
+#gameGrid button:hover,#gameGrid [aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,#12142c)}
+#gameGrid [aria-pressed=true]::after{content:'✓';position:absolute;right:12px;top:12px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#11122a;text-align:center;line-height:18px}
+#gameInfo{color:#d5d5ef;font-size:14px;line-height:1.5;min-height:63px}
+.pick{justify-content:space-between;border-top:1px solid #373959;padding-top:12px}
+#requirements{font-weight:600;color:#b7bad7}
+#bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left;margin:10px auto 16px}
+#bracket div{background:#161833;border:1px solid #434568;border-radius:10px;padding:10px 14px;min-width:125px}
+#bracket .now{border-color:#bded57;background:#242944}
+#bracket span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold;max-width:160px;margin-top:5px}
+#bracket small{text-transform:uppercase}
+#panel:has(#bracket:not([hidden])){padding:12px 18px}
+#panel:has(#bracket:not([hidden])) h2{font-size:clamp(24px,4vw,42px)}
+#panel:has(#bracket:not([hidden])) #hint{margin:5px auto}
+#panel:has(#bracket:not([hidden])) #cup{font-size:26px}
+#scores:has(article:nth-child(4)) small{letter-spacing:0}
+#feed{max-width:65%}
+#msg{overflow-wrap:anywhere}
+
+/* Power selection and the two inventory slots. */
+#loadout.active{color:#68e6fc;border-color:#4387a5}
+dialog:has(#pool){width:min(94vw,820px);background:linear-gradient(155deg,#1c1e3e,#111229)}
+#usage{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0}
+#usageHint{margin:6px 0 14px;font-size:13px}
+#poolBar strong{margin-right:auto;color:#d5daef}
+#poolBar button{font-size:12px;padding:6px 10px}
+#pool{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 16px}
+#pool button{display:flex;position:relative;align-items:center;gap:10px;text-align:left;line-height:1.25;padding:8px 26px 8px 10px;background:#111228;border-color:#383958;color:#cbcbe2}
+#pool button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 7%,#13142c);color:white;border-color:color-mix(in srgb,var(--tone) 34%,#212342)}
+#pool button:hover{border-color:var(--tone)}
+#pool i{flex:none;font:700 19px system-ui;display:grid;place-items:center;width:30px;height:30px;background:#313254;color:#a0a4c7;border-radius:50%}
+#pool [aria-pressed=true] i{background:var(--tone);color:#111329}
+#pool button::after{content:"";position:absolute;right:9px;border:1px solid #515375;width:12px;height:12px;border-radius:4px;text-align:center;line-height:1}
+#pool [aria-pressed=true]::after{content:"✓";color:#15162c;background:var(--tone);border-color:var(--tone)}
+#pool small{display:block;font:400 12px system-ui;color:#b9bdd8;letter-spacing:0;margin-top:2px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.slots.locked{opacity:.5}
+.powerSlot{display:flex;align-items:center;gap:6px;border-radius:5px;background:#0b0d21;padding:4px;color:#9094b6;min-width:0;font:600 12px system-ui}
+.powerSlot kbd{padding:2px 5px;border:1px solid #4c5170;border-radius:4px;background:#1d203c;color:#dedff4;min-width:21px;text-align:center;font:700 11px monospace}
+.powerSlot span{min-width:0}
+main.inventory{width:min(96vw,calc(166vh - 380px),1160px)}
+main.wide.inventory{width:min(96vw,calc(175vh - 415px),1360px)}
+.inventory #scores:has(article:nth-child(4)) article{padding:7px}
+.inventory #scores:has(article:nth-child(4)) .powerSlot{font-size:11px;gap:3px}
+@media(max-height:820px){
+ dialog:has(#pool){padding:15px 20px}
+ #pool button{padding-block:6px}
+ #pool{margin:8px 0}
+ #usageHint{margin:6px 0}
+ #usage{margin:8px 0}
+}
+
+@media(max-height:755px){
+ main>header nav{gap:4px}
+ main>header nav :is(button,select){padding:7px;font-size:12px}
+ main>header h1{font-size:30px}
+ main>header h1 small{letter-spacing:0}
+ main #scores{margin:6px 0}
+}
+
+/* Map editor. The canvas always has the same aspect ratio as the game. */
+dialog:has(#studio){width:min(96vw,1160px,max(949px,calc(168vh - 115px)));max-height:96vh;padding:20px 22px;background:linear-gradient(140deg,#1b1e3e,#14152d 70%)}
+dialog:has(#studio)>header{margin-bottom:15px}
+dialog:has(#studio) h3{margin:0}
+#studio{display:grid;grid-template-columns:minmax(0,1fr) 238px;gap:14px 20px}
+#studio svg{flex:none;width:17px;height:17px}
+#studio button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#studio button:not(.hot),#studio input,#studio select{height:38px}
+#studio :is(input,select,textarea){background:#0f112a;width:100%;border-color:#43466e}
+#studio textarea{height:74px;resize:vertical;word-break:break-all;font:13px monospace;padding:9px}
+#studio input:focus,#studio textarea:focus{outline:2px solid #55ffe4}
+#workbench{min-width:0;align-self:start}
+#workbench[inert]{opacity:.58}
+#mapPreview,#mapTools{min-height:38px;margin-bottom:12px;gap:5px}
+#mapPreview{display:flex;align-items:center;gap:15px}
+#mapPreview strong{font-size:18px;color:#ccff5b}
+#mapPreview span{font-size:13px;color:#c5c9e8}
+#mapTools button{padding:7px 10px;font-size:13px}
+#mapTools #undo{margin-left:auto}
+#mapTools [aria-pressed=false]{background:#191b37;color:#d5dafa}
+#mapTools [data-tool=gate][aria-pressed=true]{background:#55ffe4;border-color:#55ffe4}
+#mapTools [data-tool=erase][aria-pressed=true]{background:#ff9aab;border-color:#ff9aab}
+#deleteMap:hover,#clear:hover:enabled{border-color:#ff859b;color:#ffacbd}
+#board{display:block;width:100%;height:auto;border-radius:9px;outline:1px solid #51567e}
+#board.drawing{touch-action:none;cursor:crosshair}
+.boardBar{display:flex;justify-content:space-between;color:#b2b9dd;font:600 12px monospace;white-space:pre;margin-top:12px}
+#mapSide{border-left:1px solid #383b5d;padding-left:20px;min-width:0}
+#mapSide label{display:block;color:#d1d6f2;background:none;font-size:13px;font-weight:650;padding:0;margin:12px 0 6px;cursor:default}
+#mapSide .mapLabel{display:flex;justify-content:space-between;align-items:baseline}
+#mapSide .mapLabel label{margin-top:0}
+#mapSize{letter-spacing:0;font-size:11px;color:#aeb7dc}
+#mapSide button{width:100%;margin-top:9px}
+#mapSide .mapRow{flex-wrap:nowrap;gap:6px}
+#mapSide .mapRow button{width:auto}
+#newMap{flex:1}
+#newMap,#openCustom,#importMap{color:#ccff5b;border-color:#778959}
+#mapSide p{font-size:13px;line-height:1.5;color:#b8bfe1;margin:13px 0 0}
+#mapSide #sampleMap{margin-top:14px}
+#mapSide #shareMap{color:#7ee8ff;border-color:#457284}
+#mapSide #backMap{margin:0}
+#mapSharing label{margin-top:18px}
+#mapFooter{grid-column:1/-1;display:flex;justify-content:space-between;border-top:1px solid #393d62;padding-top:14px}
+#mapMessage{color:#b2b9dd;font-size:13px;line-height:1.4;flex:1;min-width:180px}
+#mapMessage.notice{color:#ffda86}
+@media(max-height:780px) and (min-width:951px){
+ dialog:has(#studio){padding-block:14px}
+ #mapSide label{margin-top:9px}
+ #mapSide button:not(.hot),#mapSide :is(input,select){height:34px}
+ #mapSide p{margin-top:9px}
+}
+@media(max-width:950px){
+ #studio{grid-template-columns:1fr}
+ #mapSide{border-left:0;border-top:1px solid #383b5d;padding:10px 0 0}
+ #mapSide #mapSettings,#mapSide #mapSharing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #mapSide #mapSettings>*:not(button),#mapSide #mapSharing>*{grid-column:1/-1}
+ #mapSide #mapSettings button{margin-top:0}
+ #mapTools button{padding:6px 8px}
+}
+</style>
 <main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.3</span></h1><nav>
 <select id="count"><option value="2">2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select>
 <button id="games">Oyun modu</button><button id="profile">Profiller</button><button id="modes">Ayarlar</button><button id="loadout">Güçler</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="full" title="Tam ekran">⛶</button></nav></header>
@@ -27,19 +197,2499 @@ article small{white-space:normal;overflow-wrap:anywhere}article span{display:blo
 </section>
 <footer><span id="clock"></span><span id="msg"></span><span id="fps"></span><nav><button id="controls">Tuşlar</button><button id="help">Nasıl oynanır?</button><button id="reset">↻ Yeni maç</button></nav></footer></main>
 <dialog><header><h3></h3><button id="close">Kapat</button></header><div id="body"></div></dialog>
-<script src="map-store.js"></script>
-<script src="editor-board.js"></script>
-<script src="map-editor.js"></script>
-<script src="portals.js"></script>
-<script src="deployables.js"></script>
-<script src="powers.js"></script>
-<script src="modes.js"></script>
-<script src="tournament.js"></script>
-<script src="objectives.js"></script>
-<script src="territory.js"></script>
-<script src="bots.js"></script>
-<script src="controls.js"></script>
-<script src="round.js"></script>
+<script>'use strict'
+
+const mapStore = (() => {
+  const prefix = 'IZ1-'
+  const storageKey = n => 'iz.maps.v1.' + n
+  const invalidCode = 'Harita kodu eksik veya bozuk. Kodu yeniden kopyala.'
+  function check(ok, message) {
+    if (!ok) throw new Error(message)
+  }
+  function size(n) {
+    check([2,3,4].includes(n), 'Oyuncu sayısı 2, 3 veya 4 olmalı.')
+    return n === 2 ? [96,56] : [128,72]
+  }
+  function isWall(k, cols, rows) {
+    return Number.isInteger(k) && k >= 0 && k < cols*rows &&
+      k%2 === 0 && Math.floor(k/cols)%2 === 0
+  }
+  function validate(n, map) {
+    const [cols,rows] = size(n)
+    const name = typeof map?.name === 'string' ? map.name.trim() : ''
+    check(name && name.length <= 28 && !/[\u0000-\u001f\u007f\ud800-\udfff]/u.test(name),
+      'Harita adı 1–28 karakter olmalı.')
+    check(Array.isArray(map.walls) && map.walls.length <= cols*rows/4,
+      'Haritanın duvar listesi geçersiz.')
+    const walls = new Set()
+    for (const k of map.walls) {
+      check(isWall(k,cols,rows) && !walls.has(k), 'Duvar konumu geçersiz veya tekrarlanmış.')
+      walls.add(k)
+    }
+    check(Array.isArray(map.gates) && map.gates.length <= 8 && map.gates.length%2 === 0,
+      'Portalları çift olarak yerleştir. En fazla 4 çift ekleyebilirsin.')
+    const gates = []
+    for (const gate of map.gates) {
+      check(Array.isArray(gate) && gate.length === 2, 'Portal konumu geçersiz.')
+      const [x,y] = gate
+      check(Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < cols && y < rows,
+        'Portal haritanın dışında.')
+      check(!walls.has((y-y%2)*cols+x-x%2), 'Portal duvarın üzerinde olamaz.')
+      check(gates.every(([a,b]) => Math.hypot(x-a,y-b) >= 4),
+        'Portallar arasında en az 4 kare olmalı.')
+      gates.push([x,y])
+    }
+    return {name, walls:[...walls].sort((a,b)=>a-b), gates}
+  }
+
+  function read(key) {
+    try {
+      const data = localStorage.getItem(key)
+      if (data && data.length <= 320000) return JSON.parse(data)
+    } catch { /* Storage can be unavailable or contain an interrupted edit. */ }
+  }
+  function load(n) {
+    const [cols,rows] = size(n)
+    const data = read(storageKey(n))
+    if (Array.isArray(data?.maps)) {
+      const maps = []
+      let active = 0
+      for (const [i,map] of data.maps.slice(0,24).entries()) {
+        try {
+          maps.push(validate(n,map))
+          if (i === data.active) active = maps.length-1
+        } catch { /* Keep the rest of the library if one map was damaged. */ }
+      }
+      if (maps.length) return {active,maps}
+    }
+    const old = read('iz.map'+n)
+    const walls = Array.isArray(old) ? [...new Set(old.filter(k=>isWall(k,cols,rows)))] : []
+    return {active:0,maps:[{name:'Kendi haritam',walls:walls.sort((a,b)=>a-b),gates:[]}]}
+  }
+  function save(n, library) {
+    size(n)
+    const {active,maps} = library || {}
+    check(Array.isArray(maps) && maps.length >= 1 && maps.length <= 24,
+      'Her oyuncu sayısı için 1–24 harita kaydedebilirsin.')
+    check(Number.isInteger(active) && active >= 0 && active < maps.length, 'Bir harita seç.')
+    const clean = {active,maps:Array.from(maps,map=>validate(n,map))}
+    try {
+      localStorage.setItem(storageKey(n),JSON.stringify(clean))
+    } catch {
+      throw new Error('Harita kaydedilemedi. Tarayıcının depolama iznini ve boş alanı kontrol et.')
+    }
+  }
+
+  // The final two bytes are a Fletcher checksum for copying errors.
+  function checksum(bytes) {
+    let a = 0, b = 0
+    for (const v of bytes) {
+      a = (a+v)%255
+      b = (b+a)%255
+    }
+    return [a,b]
+  }
+  function encode(n, map) {
+    const {name,walls,gates} = validate(n,map)
+    const [cols,rows] = size(n)
+    const title = new TextEncoder().encode(name)
+    const bytes = [n,title.length,gates.length,...title,...gates.flat()]
+    // Sparse maps use two bytes per wall. Full boards use one bit per 2×2 tile.
+    const bits = new Uint8Array(cols*rows/32)
+    if (walls.length*2 < bits.length) {
+      for (const k of walls) bytes.push(k>>8,k&255)
+    } else {
+      for (const k of walls) {
+        const tile = Math.floor(k/(2*cols))*(cols/2)+(k%cols)/2
+        bits[tile>>3] |= 1 << (tile%8)
+      }
+      bytes.push(...bits)
+    }
+    return prefix+btoa(String.fromCharCode(...bytes,...checksum(bytes)))
+      .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+  }
+  function decode(n, text) {
+    const [cols,rows] = size(n)
+    check(typeof text === 'string' && text.length <= 1024, invalidCode)
+    const code = text.replace(/\s/g,'')
+    check(code.startsWith(prefix), 'Harita kodu bu sürümle uyumlu değil.')
+    let bytes, name
+    try {
+      const raw = atob(code.slice(prefix.length).replace(/-/g,'+').replace(/_/g,'/'))
+      bytes = Uint8Array.from(raw,c=>c.charCodeAt(0))
+      name = new TextDecoder('utf-8',{fatal:true}).decode(bytes.slice(3,3+bytes[1]))
+    } catch { throw new Error(invalidCode) }
+    const [players,titleSize,portals] = bytes
+    const end = bytes.length-2
+    const [a,b] = checksum(bytes.slice(0,end))
+    check(bytes[end]===a && bytes[end+1]===b && portals<=8 && [2,3,4].includes(players),invalidCode)
+    check(n===players,'Bu harita '+players+' kişilik. Önce oyuncu sayısını değiştir.')
+    const gates = [], walls = []
+    let i = 3+titleSize
+    for (let j=0;j<portals;j++) gates.push([bytes[i++],bytes[i++]])
+    const length = end-i
+    check(length>=0 && length<=cols*rows/32 && length%2===0,invalidCode)
+    if (length === cols*rows/32) {
+      for (let tile=0;tile<cols*rows/4;tile++) {
+        if (bytes[i+(tile>>3)] & (1<<(tile%8)))
+          walls.push(Math.floor(tile/(cols/2))*2*cols+(tile%(cols/2))*2)
+      }
+    } else {
+      while (i<end) walls.push((bytes[i++]<<8)|bytes[i++])
+    }
+    const map = {name,walls,gates}
+    // Re-encoding validates geometry and rejects non-canonical input.
+    check(encode(n,map)===code,invalidCode)
+    return map
+  }
+  return {load,save,encode,decode}
+})()
+</script>
+<script>'use strict'
+
+// The editor snaps walls to 2×2 tiles, but portal centers to individual cells.
+function createEditorBoard(changed, message) {
+  const board = by('board'), ctx = board.getContext('2d')
+  board.width = cols*10
+  board.height = rows*10
+  const mirror = by('symmetry'), tools = by('mapTools').querySelectorAll('[data-tool]')
+  const histories = new WeakMap()
+  const tips = {
+    wall:'Sürükleyerek çiz. Duvarın üstünden başlarsan silersin.',
+    line:'İki nokta arasında düz bir duvar çizmek için sürükle.',
+    box:'Dikdörtgenin iki köşesi arasında sürükle.',
+    erase:'Duvarları silmek için sürükle. Bir halkayı silersen çifti de silinir.',
+    gate:'İlk halkayı yerleştir. Her çift için iki ayrı noktaya tıkla.'
+  }
+  let map, layout, reserved, history, walls, gates
+  let tool = 'wall', stroke, pending, hover
+
+  function select(design, base) {
+    map = design
+    layout = base
+    reserved = startZone(base.p.map(p => [p.x,p.y,p.d]))
+    if (map) {
+      if (!histories.has(map)) histories.set(map,{past:[],future:[]})
+      history = histories.get(map)
+    }
+    hover = null
+    reset()
+  }
+  function reset() {
+    pending = stroke = null
+    walls = new Set(map?.walls)
+    gates = map ? map.gates.slice() : layout.gates
+    refresh()
+  }
+  function refresh() {
+    for (const button of tools) button.setAttribute('aria-pressed',button.dataset.tool===tool)
+    by('undo').disabled = !pending && !history?.past.length
+    by('redo').disabled = !!pending || !history?.future.length
+    by('clear').disabled = !pending && !walls.size && !gates.length
+    mirror.disabled = tool==='gate'
+    board.classList.toggle('drawing',!!map)
+    text('drawTip',pending ? 'Şimdi ikinci halkayı yerleştir. İptal için Esc.' : tips[tool])
+    text('mapStats',(map ? walls.size+' duvar' : layout.blocks.length+' engel')+'   ·   '+gates.length/2+' portal çifti')
+    paint()
+  }
+  // A complete drag, shape or pair is one history step. Snapshots only
+  // reference immutable arrays so a long drawing session stays bounded.
+  const snapshot = () => ({walls:map.walls,gates:map.gates})
+  function commit() {
+    stroke = null
+    if (walls.size===map.walls.length && map.walls.every(k=>walls.has(k)) &&
+        gates.length===map.gates.length && gates.every((p,i)=>p===map.gates[i])) {
+      reset()
+      return
+    }
+    history.past.push(snapshot())
+    if (history.past.length>60) history.past.shift()
+    history.future.length=0
+    map.walls = [...walls].sort((a,b)=>a-b)
+    map.gates = gates
+    reset()
+    changed()
+  }
+  function travel(redo) {
+    if (!map) return
+    if (stroke || pending) return reset()
+    const {past,future} = history
+    const next = (redo ? future : past).pop()
+    if (!next) return
+    ;(redo ? past : future).push(snapshot())
+    Object.assign(map,next)
+    reset()
+    changed()
+  }
+  click('undo',()=>travel(false))
+  click('redo',()=>travel(true))
+  click('clear',()=>{
+    walls.clear()
+    gates = []
+    commit()
+  })
+  for (const button of tools) button.onclick = () => {
+    tool = button.dataset.tool
+    message('')
+    reset()
+  }
+  mirror.onchange = paint
+
+  const tile = ([x,y]) => key(x-x%2,y-y%2)
+  function eachTile(point, visit) {
+    const [x,y] = point
+    const horizontal = ['x','xy'].includes(mirror.value)
+    const vertical = ['y','xy'].includes(mirror.value)
+    for (const a of horizontal ? [x,cols-1-x] : [x])
+      for (const b of vertical ? [y,rows-1-y] : [y]) visit(tile([a,b]))
+  }
+  function stamp(point) {
+    eachTile(point,k=>{
+      const gate = gates.findIndex(p=>tile(p)===k)
+      if (stroke.erase) {
+        walls.delete(k)
+        if (gate>=0) gates.splice(gate-gate%2,2)
+      } else if (gate<0) walls.add(k)
+    })
+  }
+  function segment([x,y],[u,v]) {
+    x -= x%2
+    y -= y%2
+    u -= u%2
+    v -= v%2
+    const steps = Math.max(1,Math.abs(u-x)/2,Math.abs(v-y)/2)
+    for (let i=0;i<=steps;i++)
+      stamp([x+2*Math.round((u-x)*i/(2*steps)),y+2*Math.round((v-y)*i/(2*steps))])
+  }
+  function draw(point) {
+    if (tool==='line' || tool==='box') {
+      walls = new Set(map.walls)
+      const [x,y] = stroke.start, [u,v] = point
+      if (tool==='line') segment(stroke.start,point)
+      else {
+        segment([x,y],[u,y])
+        segment([u,y],[u,v])
+        segment([u,v],[x,v])
+        segment([x,v],[x,y])
+      }
+    } else segment(stroke.last,point)
+    stroke.last = point
+    paint()
+  }
+  function addGate(point) {
+    if (gates.length>=8) return message('Dört çift dolu. Önce silgiyle bir çifti kaldır.')
+    if (walls.has(tile(point))) return message('Portal için duvarsız bir kare seç.')
+    if (reserved.has(key(...point))) return message('Başlangıç yolu açık kalmalı. Başka bir kare seç.')
+    const nearby = ([a,b]) => Math.hypot(a-point[0],b-point[1])<4
+    if (gates.some(nearby) || pending && nearby(pending))
+      return message('Halkalar arasında en az 4 kare bırak.')
+    if (!pending) {
+      pending = point
+      refresh()
+    } else {
+      gates.push(pending,point)
+      commit()
+    }
+  }
+  function cell(e) {
+    const r = board.getBoundingClientRect()
+    const index = (value,max) => Math.min(max-1,Math.max(0,Math.floor(value*max)))
+    return [index((e.clientX-r.left)/r.width,cols),index((e.clientY-r.top)/r.height,rows)]
+  }
+  board.onpointerdown = e=>{
+    if (!map || e.button!==0 || !e.isPrimary || stroke) return
+    const point = cell(e)
+    message('')
+    hover = point
+    if (tool==='gate') return addGate(point)
+    board.setPointerCapture(e.pointerId)
+    stroke = {id:e.pointerId,start:point,last:point,erase:tool==='erase' || tool==='wall' && walls.has(tile(point))}
+    draw(point)
+  }
+  board.onpointermove = e=>{
+    if (!e.isPrimary) return
+    hover = cell(e)
+    if (stroke?.id===e.pointerId) draw(hover)
+    else paint()
+  }
+  board.onpointerleave = ()=>{hover=null;paint()}
+  board.onpointerup = e=>{
+    if (stroke?.id!==e.pointerId) return
+    draw(cell(e))
+    commit()
+  }
+  board.onpointercancel = board.onlostpointercapture = e=>{
+    if (stroke?.id===e.pointerId) reset()
+  }
+
+  function paint() {
+    paintEditorGrid(ctx,layout,map,walls,gates,reserved,mirror.disabled?'none':mirror.value)
+    text('mapPos',hover ? 'X '+hover[0]+'   Y '+hover[1] : cols+' × '+rows)
+    if (!map) return
+    if (pending) ring(ctx,pending,gates.length/2)
+    if (!hover) return
+    if (tool==='gate') {
+      ctx.strokeStyle = '#fff'
+      ctx.lineWidth = 2
+      ctx.strokeRect(hover[0]*10,hover[1]*10,10,10)
+    } else {
+      ctx.fillStyle = tool==='erase' || stroke?.erase ? '#ff7083ad' : '#cbff5b9c'
+      eachTile(hover,k=>ctx.fillRect(k%cols*10,Math.floor(k/cols)*10,20,20))
+    }
+  }
+  function shortcut(e) {
+    if (e.code==='Escape' && (stroke || pending)) {
+      e.preventDefault()
+      reset()
+      return true
+    }
+    if (!map || !(e.ctrlKey || e.metaKey) || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return
+    if (e.code==='KeyZ' || e.code==='KeyY') {
+      e.preventDefault()
+      travel(e.shiftKey || e.code==='KeyY')
+      return true
+    }
+  }
+  return {select,shortcut,get unfinished(){return !!pending || !!stroke}}
+}
+
+function ring(ctx,[x,y],index) {
+  const cx = x*10+5, cy = y*10+5
+  ctx.save()
+  ctx.fillStyle = '#0b1028'
+  ctx.strokeStyle = portals.colors[index]
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.arc(cx,cy,15,0,Math.PI*2)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = ctx.strokeStyle
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = 'bold 17px system-ui'
+  ctx.fillText(index+1,cx,cy)
+  ctx.restore()
+}
+
+function paintEditorGrid(ctx,layout,map,walls,gates,reserved,mirror) {
+  const w = ctx.canvas.width, h = ctx.canvas.height
+  ctx.fillStyle = '#0d1026'
+  ctx.fillRect(0,0,w,h)
+  ctx.fillStyle = '#343953'
+  for (let x=0;x<=w;x+=20) for (let y=0;y<=h;y+=20) ctx.fillRect(x-1,y-1,2,2)
+  if (map && mirror!=='none') {
+    ctx.save()
+    ctx.setLineDash([6,6])
+    ctx.lineWidth = 2
+    ctx.strokeStyle = '#ccff5b70'
+    ctx.beginPath()
+    if (mirror.includes('x')) {ctx.moveTo(w/2,0);ctx.lineTo(w/2,h)}
+    if (mirror.includes('y')) {ctx.moveTo(0,h/2);ctx.lineTo(w,h/2)}
+    ctx.stroke()
+    ctx.restore()
+  }
+  function block(x,y,width,height,color) {
+    ctx.fillStyle = color
+    ctx.fillRect(x*10+1,y*10+1,width*10-2,height*10-2)
+    ctx.fillStyle = '#23154980'
+    ctx.fillRect(x*10+4,y*10+4,width*10-8,height*10-8)
+  }
+  for (const b of layout.blocks) {
+    if (map && gates.some(([x,y])=>x>=b.x && x<b.x+b.w && y>=b.y && y<b.y+b.h)) continue
+    block(b.x,b.y,b.w,b.h,b.v || map?'#ff9c74':'#b599ff')
+  }
+  for (const k of walls) {
+    ctx.globalAlpha = protectedTile(k,reserved) ? .22 : 1
+    block(k%cols,Math.floor(k/cols),2,2,'#b599ff')
+  }
+  ctx.globalAlpha = 1
+  for (let i=0;i<gates.length;i+=2) {
+    const a = gates[i], b = gates[i+1]
+    ctx.save()
+    if (map && (reserved.has(key(...a)) || reserved.has(key(...b)))) ctx.globalAlpha = .28
+    ctx.strokeStyle = portals.colors[i/2]+'99'
+    ctx.lineWidth = 2
+    ctx.setLineDash([5,7])
+    ctx.beginPath()
+    ctx.moveTo(a[0]*10+5,a[1]*10+5)
+    ctx.lineTo(b[0]*10+5,b[1]*10+5)
+    ctx.stroke()
+    ctx.setLineDash([])
+    ring(ctx,a,i/2)
+    ring(ctx,b,i/2)
+    ctx.restore()
+  }
+  for (const p of layout.p) {
+    ctx.save()
+    ctx.translate(p.x*10+5,p.y*10+5)
+    ctx.rotate(p.d*Math.PI/2)
+    ctx.fillStyle = p.color+'16'
+    ctx.fillRect(-35,-25,240,50)
+    ctx.strokeStyle = p.color+'69'
+    ctx.setLineDash([5,6])
+    ctx.lineWidth = 2
+    ctx.strokeRect(-35,-25,240,50)
+    ctx.fillStyle = p.color
+    ctx.beginPath()
+    ctx.moveTo(17,0)
+    ctx.lineTo(-12,-13)
+    ctx.lineTo(-6,0)
+    ctx.lineTo(-12,13)
+    ctx.fill()
+    ctx.restore()
+  }
+}
+</script>
+<script>'use strict'
+
+// Apply the same start lanes and random obstacles to the preview and the match.
+// Work with a fresh block list so editing never changes the current round.
+function installMap(state, design, reserved) {
+  const {walls, gates, name} = design
+  state.mapName = name
+  state.gates = []
+  state.gateIds = []
+  for (let i = 0; i < gates.length; i += 2) {
+    const pair = gates.slice(i, i+2)
+    if (pair.some(point => reserved.has(key(...point)))) continue
+    state.gates.push(...pair)
+    state.gateIds.push(i/2)
+  }
+  state.blocks = state.blocks.filter(b => !state.gates.some(([x,y]) =>
+    x >= b.x && x < b.x+b.w && y >= b.y && y < b.y+b.h))
+  state.randomCount = state.blocks.length
+  // Merge adjacent tiles on one row. Dense maps otherwise cost hundreds of
+  // collision checks per step and repeat all of them in every network packet.
+  let run
+  for (const k of walls) {
+    if (protectedTile(k,reserved)) continue
+    const x = k%cols, y = Math.floor(k/cols)
+    if (run && run.y === y && run.x+run.w === x) run.w += 2
+    else {
+      run = {x,y,w:2,h:2,v:0}
+      state.blocks.push(run)
+    }
+  }
+}
+
+function protectedTile(k,reserved) {
+  return reserved.has(k) || reserved.has(k+1) || reserved.has(k+cols) || reserved.has(k+cols+1)
+}
+
+// Use the existing arena generator without advancing the match underneath.
+function mapPreview(index) {
+  const saved = G, previous = O.map
+  try {
+    O.map = index
+    return setup(true)
+  } finally {
+    G = saved
+    O.map = previous
+  }
+}
+
+// An editable example with two portal pairs and rotational symmetry.
+function orbitMap() {
+  const walls = new Set()
+  const cx = cols/2, cy = rows/2
+  function tile(x,y) {
+    for (const u of [x,cols-2-x]) for (const v of [y,rows-2-y]) walls.add(key(u,v))
+  }
+  for (let i=0;i<6;i++) {
+    tile(8+2*i,6)
+    tile(cx-16,cy-12+2*i)
+    tile(cx-16+2*i,cy-14)
+  }
+  for (let i=0;i<4;i++) {
+    tile(8,8+2*i)
+    tile(cx-6+2*i,cy-4)
+    if (i<3) tile(cx-24,cy-10+2*i)
+  }
+  const gates = [[15,cy-8],[cols-16,cy+7],[15,cy+7],[cols-16,cy-8]]
+  return {name:'Yörünge',walls:[...walls].sort((a,b)=>a-b),gates}
+}
+
+function editorMarkup() {
+  const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
+  const button = (id,title,path) => '<button id="'+id+'" title="'+title+'" aria-label="'+title+'">'+icon(path)+'</button>'
+  const tools = [
+    ['wall','Duvar','M3 19l1-5L16 2l5 5-12 12-6 1Zm10-14 5 5M4 14l5 5'],
+    ['line','Çizgi','M6 18 18 6M3 17h4v4H3zM17 3h4v4h-4z'],
+    ['box','Kutu','M4 4h16v16H4z'],
+    ['erase','Silgi','M9 19 3 13 14 2l7 7-10 10zm-1-11 8 8m-6 3h11'],
+    ['gate','Portal','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-5 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z']
+  ]
+  return `<div id="studio">
+    <div id="workbench">
+      <nav id="mapTools" aria-label="Çizim araçları">
+        ${tools.map(([id,name,path])=>'<button data-tool="'+id+'">'+icon(path)+name+'</button>').join('')}
+        ${button('undo','Geri al (Ctrl+Z)','M8 5l-5 5 5 5m-5-5h11a6 6 0 0 1 6 6v3')}
+        ${button('redo','Yinele (Ctrl+Y)','M16 5l5 5-5 5m5-5H10a6 6 0 0 0-6 6v3')}
+        ${button('clear','Temizle','M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7')}
+      </nav>
+      <div id="mapPreview"><strong></strong><span></span></div>
+      <canvas id="board" aria-label="Harita çizim alanı"></canvas>
+      <div class="boardBar"><span id="mapPos"></span><span id="mapStats"></span></div>
+    </div>
+    <div id="mapSide">
+      <div id="mapSettings">
+        <div class="mapLabel"><label for="map">Harita</label><small id="mapSize"></small></div>
+        <select id="map"></select>
+        <nav class="mapRow">
+          <button id="newMap">${icon('M5 12h14M12 5v14')}Yeni harita</button>
+          ${button('duplicateMap','Kopyasını oluştur','M9 9h12v12H9zM5 15H3V3h12v2')}
+          ${button('deleteMap','Haritayı sil','M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7')}
+        </nav>
+        <div id="customSettings">
+          <label for="mapName">Harita adı</label>
+          <input id="mapName" maxlength="28" autocomplete="off">
+          <label for="symmetry">Duvar simetrisi</label>
+          <select id="symmetry"><option value="none">Kapalı</option><option value="x">Sağ ↔ Sol</option><option value="y">Üst ↕ Alt</option><option value="xy">Dört yön</option></select>
+          <p id="drawTip"></p>
+        </div>
+        <div id="presetSettings">
+          <button id="openCustom">Haritalarım</button>
+          <p>Kendi oyun alanını çiz veya iki portal çiftli örnekle başla.</p>
+        </div>
+        <button id="sampleMap">${icon('M3 12a9 4 30 1 0 18 0 9 4 30 1 0-18 0M3 12a9 4-30 1 0 18 0 9 4-30 1 0-18 0')}Yörünge örneğini ekle</button>
+        <button id="shareMap">${icon('M12 15V3m-5 5 5-5 5 5M4 13v7h16v-7')}Harita paylaş / içe aktar</button>
+      </div>
+      <div id="mapSharing" hidden>
+        <button id="backMap">‹ Düzenlemeye dön</button>
+        <div id="exportPanel">
+          <label for="mapCode">Paylaşım kodun</label>
+          <textarea id="mapCode" readonly></textarea>
+          <button id="copyMap">Kodu kopyala</button>
+        </div>
+        <label for="importCode">Arkadaşının harita kodu</label>
+        <textarea id="importCode" placeholder="IZ1-…" maxlength="1024" spellcheck="false"></textarea>
+        <button id="importMap">Yeni harita olarak ekle</button>
+      </div>
+    </div>
+    <nav id="mapFooter">
+      <div id="mapMessage" role="status"></div>
+      <button id="ok" class="hot">Kaydet ve seç</button>
+    </nav>
+  </div>`
+}
+
+function openMapEditor() {
+  if (guest) return
+  const library = mapStore.load(count)
+  const initial = JSON.stringify(library.maps)
+  const previews = []
+  const descriptions = ['Açık arena','Geçitlerle dolu sabit duvarlar','Turuncu duvarlar hareket eder','Merkez açık, kenarlar engelli','Aynı numaralı halkalar birbirine bağlı']
+  let selected = O.map===5 ? 5+library.active : O.map
+  let design, preview
+  show('Harita editörü',editorMarkup())
+  const select = by('map'), name = by('mapName')
+  const board = createEditorBoard(()=>message(''),message)
+  const dirty = () => JSON.stringify(library.maps)!==initial
+  function message(value) {
+    let hint = 'Kesikli alanlar başlangıç için açık kalır.'
+    if (design) {
+      const zone = startZone(preview.p.map(p=>[p.x,p.y,p.d]))
+      const state = {...preview}
+      installMap(state,design,zone)
+      const players = O.game==='tournament' ? state.p.slice(0,2) : state.p
+      const grid = objectives.reachable(state,players.slice(0,1))
+      if (grid && players.some(p=>grid[key(p.x,p.y)]!==2))
+        hint = 'Başlangıçlar birbirinden kopuk. Bir geçit aç veya portal ekle.'
+      else if (state.gates.length!==design.gates.length || design.walls.some(k=>protectedTile(k,zone)))
+        hint = 'Başlangıç yolundaki soluk duvarlar ve portal çiftleri bu turda devre dışı.'
+    }
+    text('mapMessage',value || hint)
+    by('mapMessage').classList.toggle('notice',!!value)
+  }
+  function sharing(open) {
+    by('mapSettings').hidden = open
+    by('mapSharing').hidden = !open
+    by('workbench').inert = open
+    if (!open) return
+    by('exportPanel').hidden = !design
+    by('mapCode').value = design ? mapStore.encode(count,design) : ''
+    by('importCode').value = ''
+    by('backMap').focus()
+    message('Yalnızca harita adı, oyuncu sayısı, duvarlar ve portallar paylaşılır.')
+  }
+  function choose(index) {
+    selected = index
+    design = library.maps[index-5]
+    if (design) library.active = index-5
+    // Start with a classic layout so newly drawn walls never accumulate on
+    // the preview. The same starts and random blocks seed the first round.
+    const base = design ? 0 : index
+    preview = previews[base] ||= mapPreview(base)
+    select.replaceChildren()
+    function group(label,items,offset) {
+      const group = document.createElement('optgroup')
+      group.label = label
+      items.forEach((v,i)=>group.append(new Option(v,i+offset)))
+      select.append(group)
+    }
+    group('Hazır arenalar',maps.slice(0,5),0)
+    group('Haritalarım · '+library.maps.length+'/24',library.maps.map(m=>m.name),5)
+    select.value = index
+    text('mapSize',count+' KİŞİ · '+cols+' × '+rows)
+    for (const id of ['customSettings','mapTools','duplicateMap','deleteMap']) by(id).hidden = !design
+    by('deleteMap').disabled = library.maps.length===1
+    by('presetSettings').hidden = by('mapPreview').hidden = !!design
+    if (design) name.value = design.name
+    else {
+      $('#mapPreview strong').textContent = maps[index]
+      $('#mapPreview span').textContent = descriptions[index]
+      text('openCustom','Haritalarım ('+library.maps.length+')')
+    }
+    sharing(false)
+    board.select(design,preview)
+    message('')
+  }
+  function add(map) {
+    if (library.maps.length>=24) return message('24 haritan var. Yeni bir tane eklemek için önce yer aç.')
+    const taken = title => library.maps.some(m=>m.name===title)
+    const base = map.name
+    for (let i=2;taken(map.name);i++) {
+      const suffix = ' '+i
+      map.name = base.slice(0,28-suffix.length).replace(/[\ud800-\udbff]$/,'')+suffix
+    }
+    library.maps.push(map)
+    choose(4+library.maps.length)
+    name.select()
+  }
+  select.onchange = ()=>choose(+select.value)
+  name.oninput = ()=>{
+    design.name = name.value.trim()
+    select.selectedOptions[0].textContent = design.name || 'Adsız'
+    message(design.name ? '' : 'Haritana bir ad ver.')
+  }
+  name.onchange = ()=>{
+    if (!design.name) name.value = design.name = 'Adsız'
+    select.selectedOptions[0].textContent = design.name
+  }
+  click('newMap',()=>add({name:'Yeni harita',walls:[],gates:[]}))
+  click('sampleMap',()=>add(orbitMap()))
+  click('openCustom',()=>choose(5+library.active))
+  click('duplicateMap',()=>add({...design}))
+  click('deleteMap',()=>{
+    if (!confirm('“'+design.name+'” silinsin mi? Değişiklik kaydedince uygulanır.')) return
+    library.maps.splice(library.active,1)
+    choose(Math.min(selected,4+library.maps.length))
+  })
+  click('backMap',()=>{sharing(false);by('shareMap').focus();message('')})
+  click('shareMap',()=>{
+    if (board.unfinished) return message('Önce çizimi bitir veya Esc ile iptal et.')
+    try {sharing(true)} catch (err) {sharing(false);message(err.message)}
+  })
+  click('copyMap',async()=>{
+    const field = by('mapCode')
+    field.select()
+    let ok = false
+    try {
+      if (navigator.clipboard) {await navigator.clipboard.writeText(field.value);ok=true}
+      else ok = document.execCommand('copy')
+    } catch { /* Keep the selected text ready for manual copying. */ }
+    if (field.isConnected) message(ok ? 'Kod kopyalandı.' : 'Kodu kopyalamak için Ctrl+C veya ⌘C kullan.')
+  })
+  click('importMap',()=>{
+    try {add(mapStore.decode(count,by('importCode').value))}
+    catch (err) {message(err.message)}
+  })
+  click('ok',()=>{
+    if (board.unfinished) return message('Önce çizimi bitir veya Esc ile iptal et.')
+    if (dirty() || design) {
+      try {mapStore.save(count,library)}
+      catch (err) {message(err.message);return}
+    }
+    O.map = design ? 5 : selected
+    apply(preview)
+  })
+  const events = new AbortController()
+  const options = {signal:events.signal}
+  function beforeClose(e) {
+    if (dirty() && !confirm('Kaydedilmemiş harita değişikliklerinden vazgeçilsin mi?')) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+  }
+  document.addEventListener('keydown',e=>{
+    if (!dialog.open || !select.isConnected) return
+    if (by('mapSharing').hidden) board.shortcut(e)
+    else if (e.code==='Escape') {e.preventDefault();by('backMap').click()}
+  },options)
+  dialog.addEventListener('cancel',beforeClose,options)
+  by('close').addEventListener('click',beforeClose,{...options,capture:true})
+  dialog.addEventListener('close',()=>events.abort(),{once:true})
+  choose(selected)
+}
+</script>
+<script>'use strict'
+
+const portals = (() => {
+  const colors = ['#55ffe4', '#ff92d8', '#ffd565', '#a1adff']
+
+  // Keep the original pair indices as the arena shrinks. A replay uses its
+  // recorded border, which may differ from the current round's border.
+  function active(state, i) {
+    const a = state.gates[i], b = state.gates[i + 1]
+    return a && b && inside(a[0], a[1], state.r) && inside(b[0], b[1], state.r)
+  }
+
+  function exit(x, y) {
+    const i = G.gates.findIndex(([u, v]) => x === u && y === v)
+    if (i < 0 || !active(G, i - i % 2)) return [x, y]
+    return G.gates[i ^ 1]
+  }
+
+  // Pathfinding queries many cells per move. Build the two-way lookup once.
+  function routes(state) {
+    if (!state.gates.length) return null
+    const links = new Map()
+    for (let i = 0; i < state.gates.length; i += 2) {
+      if (!active(state, i)) continue
+      const a = key(...state.gates[i]), b = key(...state.gates[i + 1])
+      links.set(a, b)
+      links.set(b, a)
+    }
+    return links
+  }
+
+  function paint(state, ctx) {
+    if (!state.gates.length) return
+    ctx.save()
+    ctx.font = 'bold 13px system-ui'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.lineWidth = 3
+    for (let i = 0; i < state.gates.length; i += 2) {
+      if (!active(state, i)) continue
+      const number = state.gateIds?.[i / 2] ?? i / 2
+      const color = colors[number]
+      for (const [x, y] of [state.gates[i], state.gates[i + 1]]) {
+        const cx = x * 10 + 5, cy = y * 10 + 5
+        ctx.strokeStyle = color
+        ctx.beginPath()
+        ctx.arc(cx, cy, 14, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.strokeStyle = '#101128'
+        ctx.fillStyle = color
+        const label = String(number + 1)
+        ctx.strokeText(label, cx, cy)
+        ctx.fillText(label, cx, cy)
+      }
+    }
+    ctx.restore()
+  }
+
+  return { colors, exit, routes, paint }
+})()
+</script>
+<script>'use strict'
+
+const deployables = (() => {
+  const mineLife = 8000, wallLife = 5000, cloneLife = 5000, step = 95
+  const distance = (a,x,y) => Math.hypot(a.x-x, a.y-y)
+  const behind = (p,back,offset) => ({
+    x:p.x-back*dx[p.d]-offset*dy[p.d],
+    y:p.y-back*dy[p.d]+offset*dx[p.d]
+  })
+
+  function available(p,{x,y},wall) {
+    if (solid(x,y)) return false
+    const trace = G.trail[key(x,y)]
+    if (trace && (!wall || trace[0] !== p.i)) return false
+    if (G.p.some(a => a.live && a !== p && distance(a,x,y) < 4)) return false
+    if (G.mines.some(m => distance(m,x,y) < 2) ||
+        G.items.some(a => distance(a,x,y) < 2) ||
+        G.gates.some(([u,v]) => Math.hypot(u-x,v-y) < 3)) return false
+    const obj = G.obj
+    if (obj?.kind === 'king' && obj.holder < 0 && distance(obj.crown,x,y) < 3) return false
+    if (obj?.kind === 'race' && obj.points.some(point => distance(point,x,y) < 3)) return false
+    return true
+  }
+
+  function mine(p) {
+    // Plant beside the trail, never on a cell that already kills the pursuer.
+    for (const back of [2,1,3]) {
+      for (const side of [1,-1,0]) {
+        const cell = behind(p,back,side)
+        if (!available(p,cell,false)) continue
+        G.mines.push({...cell,owner:p.i,until:G.t+mineLife})
+        return true
+      }
+    }
+    return false
+  }
+
+  function wall(p) {
+    for (const radius of [2,1]) {
+      const a = behind(p,3,-radius), b = behind(p,3,radius)
+      // Leave at least one end open in tight corridors.
+      if ([-radius-1,radius+1].every(side => {
+        const {x,y} = behind(p,3,side)
+        return solid(x,y)
+      })) continue
+      const cells = Array.from({length:2*radius+1},(_,i) => behind(p,3,i-radius))
+      if (!cells.every(cell => available(p,cell,true))) continue
+      const barrier = {
+        x:Math.min(a.x,b.x), y:Math.min(a.y,b.y),
+        w:Math.abs(a.x-b.x)+1, h:Math.abs(a.y-b.y)+1,
+        v:0, owner:p.i, until:G.t+wallLife
+      }
+      // Static maps share their block array with replay frames.
+      G.blocks = [...G.blocks,barrier]
+      return true
+    }
+    return false
+  }
+
+  // Decoys have no occupancy or real trail. Route deterministically so they
+  // cannot change random pickups, objectives, or any other simulation state.
+  function direction(x,y,choices,tail) {
+    return choices.find(d => {
+      const a = x+dx[d], b = y+dy[d]
+      return !solid(a,b) && !G.trail[key(a,b)] && !tail.includes(key(a,b)) &&
+        !G.gates.some(([u,v]) => u === a && v === b)
+    })
+  }
+
+  function clone(p) {
+    const choices = [(p.d+1)%4,(p.d+3)%4,p.d].filter(d =>
+      !G.clones.some(c => c.owner === p.i && c.x === p.x && c.y === p.y && c.d === d))
+    const d = direction(p.x,p.y,choices,[])
+    if (d == null) return false
+    G.clones.push({owner:p.i,x:p.x,y:p.y,d,next:G.t+step,until:G.t+cloneLife,tail:[]})
+    return true
+  }
+
+  function advance(c) {
+    const x = c.x+dx[c.d], y = c.y+dy[c.d]
+    if (solid(x,y) || G.trail[key(x,y)]) return null
+    const tail = [...c.tail.slice(-9),key(c.x,c.y)]
+    const n = Math.round((G.t-c.until+cloneLife)/step)
+    const left = (c.d+3)%4, right = (c.d+1)%4
+    let choices = [c.d,left,right]
+    if (n%11 === 0) choices = n%22 ? [left,c.d,right] : [right,c.d,left]
+    const d = direction(x,y,choices,tail)
+    return d == null ? null : {...c,x,y,d,next:G.t+step,tail}
+  }
+
+  function activate(p,n) {
+    if (!p.live) return false
+    if (n === 10) return mine(p)
+    if (n === 11) return wall(p)
+    if (n === 12) return clone(p)
+    return false
+  }
+
+  function tick() {
+    // Permanent map blocks precede any temporary barriers.
+    if (G.blocks.at(-1)?.until && G.blocks.some(b => b.until <= G.t))
+      G.blocks = G.blocks.filter(b => !b.until || b.until > G.t)
+    for (let i = G.mines.length-1; i >= 0; i--) {
+      const m = G.mines[i]
+      if (G.t >= m.until || !inside(m.x,m.y) || (G.t%320 === 0 && solid(m.x,m.y)))
+        G.mines.splice(i,1)
+    }
+    for (let i = G.clones.length-1; i >= 0; i--) {
+      const c = G.clones[i]
+      const gone = G.t >= c.until || !G.p[c.owner].live || !inside(c.x,c.y)
+      const next = gone ? null : G.t >= c.next ? advance(c) : c
+      if (!next) G.clones.splice(i,1)
+      else G.clones[i] = next
+    }
+  }
+
+  function paint(state,ctx) {
+    if (!state.blocks.at(-1)?.until && !state.mines?.length && !state.clones?.length) return
+    const inset = state.r*10
+    if (inset) {
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(inset,inset,ctx.canvas.width-2*inset,ctx.canvas.height-2*inset)
+      ctx.clip()
+    }
+    // The last blocks are temporary. Draw a striped barrier and lifetime bar.
+    for (let i = state.blocks.length-1; i >= 0; i--) {
+      const b = state.blocks[i]
+      if (!b.until) break
+      const w = b.w*10, h = b.h*10
+      ctx.save()
+      ctx.translate(b.x*10+w/2,b.y*10+h/2)
+      if (h > w) ctx.rotate(Math.PI/2)
+      const length = Math.max(w,h)
+      ctx.translate(-length/2,-5)
+      ctx.fillStyle = '#301937'
+      ctx.fillRect(0,0,length,10)
+      ctx.strokeStyle = state.p[b.owner].color
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      for (let x = 2; x < length; x += 10) {
+        ctx.moveTo(x,8)
+        ctx.lineTo(x+6,2)
+      }
+      ctx.stroke()
+      ctx.fillStyle = '#fff4bb'
+      ctx.fillRect(0,0,length*(b.until-state.t)/wallLife,2)
+      ctx.restore()
+    }
+    for (const m of state.mines || []) {
+      ctx.save()
+      ctx.translate(m.x*10+5,m.y*10+5)
+      ctx.fillStyle = '#290f27'
+      ctx.strokeStyle = '#ff5579'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.arc(0,0,6,0,Math.PI*2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.strokeStyle = state.p[m.owner].color
+      ctx.beginPath()
+      ctx.arc(0,0,9,-Math.PI/2,-Math.PI/2+Math.PI*2*(m.until-state.t)/mineLife)
+      ctx.stroke()
+      ctx.rotate(Math.PI/4)
+      ctx.fillStyle = '#fff7e8'
+      ctx.fillRect(-4,-1,8,2)
+      ctx.fillRect(-1,-4,2,8)
+      ctx.restore()
+    }
+    for (const c of state.clones || []) {
+      const owner = state.p[c.owner]
+      if (!owner?.live) continue
+      const fade = Math.min(1,(c.until-state.t)/500)
+      const f = Math.max(0,Math.min(1,1-(c.next-state.t)/step))
+      const x = (c.x+f*dx[c.d])*10+5, y = (c.y+f*dy[c.d])*10+5
+      const width = ctx.canvas.width/10
+      ctx.save()
+      ctx.strokeStyle = ctx.fillStyle = owner.color
+      ctx.lineCap = 'round'
+      ctx.lineWidth = 5
+      let u = x, v = y
+      for (let i = c.tail.length; i >= 0; i--) {
+        const k = c.tail[i]
+        ctx.globalAlpha = fade*(i+1)*0.072
+        ctx.beginPath()
+        ctx.moveTo(u,v)
+        u = i === c.tail.length ? c.x*10+5 : k%width*10+5
+        v = i === c.tail.length ? c.y*10+5 : Math.floor(k/width)*10+5
+        ctx.lineTo(u,v)
+        ctx.stroke()
+      }
+      ctx.translate(x,y)
+      ctx.globalAlpha = fade*0.8
+      ctx.textAlign = 'center'
+      ctx.font = '600 13px Arial'
+      const labelX = Math.min(ctx.canvas.width-55,Math.max(55,x))
+      ctx.fillText(owner.name,labelX-x,y<26 ? 23 : -15,102)
+      ctx.rotate(c.d*Math.PI/2)
+      ctx.beginPath()
+      ctx.moveTo(10,0); ctx.lineTo(-8,-8); ctx.lineTo(-5,0); ctx.lineTo(-8,8)
+      ctx.closePath()
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(-2,-2,4,4)
+      ctx.restore()
+    }
+    if (inset) ctx.restore()
+  }
+
+  return {activate,tick,paint}
+})()
+</script>
+<script>'use strict'
+
+// Stable IDs are used by the host, bots, saved power pools and replay frames.
+const catalog = [
+  ['Turbo',       '⚡', '#ffce62', '3 sn hızlan.'],
+  ['Hayalet',     '◌', '#b8afff', '2 sn boyunca izlerden geç.'],
+  ['Kalkan',      '⬡', '#52edff', 'Bir çarpışmayı veya mayını savuştur.'],
+  ['Buz',         '❄', '#9addff', 'Rakipleri 3 sn yavaşlat.'],
+  ['Patlama',     '✹', '#ff9999', '10 kare içindeki izleri sil.'],
+  ['Portal',      '◎', '#8af5cb', 'Boş bir kareye ışınlan.'],
+  ['Makas',       '✂', '#f5baff', 'Kendi izlerini sil.'],
+  ['Mıknatıs',    '∩', '#63dbff', '5 sn boyunca 6 kareden güç topla.'],
+  ['Ters kontrol','⇄', '#ffac8b', 'Rakiplerin yönlerini 3 sn tersine çevir.'],
+  ['Zaman bükme', '↶', '#bc97ff', '2 sn geri dön ve son izini sil.'],
+  ['Mayın',       '✸', '#ff8d98', 'Arkanda 8 sn kalan bir tuzak bırak.'],
+  ['Duvar',       '▦', '#fabb65', 'Arkanda 5 sn süren bir engel kur.'],
+  ['Klon',        '◈', '#7aeacc', '5 sn boyunca bir kopyan rakipleri şaşırtsın.'],
+  ['EMP',         'ϟ', '#fd90e7', '3 sn boyunca rakiplerin atlamasını ve güç kullanımını engelle.']
+]
+const powers = catalog.map(a=>a[0]), icons = catalog.map(a=>a[1])
+const powerColors = catalog.map(a=>a[2]), powerInfo = catalog.map(a=>a[3])
+const intervals = [5,10,15,20,30]
+const allPowers = powers.map((_,i)=>i)
+function selectedPowers() {
+  if (!Array.isArray(O.pool)) return allPowers
+  const active = allPowers.filter(id=>O.pool.includes(id))
+  return active.length ? active : allPowers
+}
+
+// Position history is local to the host. A rewind never restores score,
+// checkpoints, cooldowns, lives or inventory from an earlier state.
+const tracks = new WeakMap()
+function recordPosition(p) {
+  let path = tracks.get(p)
+  if (!path) {
+    path = []
+    tracks.set(p,path)
+  }
+  const last = path.at(-1)
+  if (last?.x!==p.x || last.y!==p.y || last.d!==p.d)
+    path.push({t:G.t,x:p.x,y:p.y,d:p.d})
+  while (path.length>1 && path[1].t<=G.t-2000) path.shift()
+}
+function rewindPoint(p) {
+  const pos = tracks.get(p)?.findLast(a=>a.t<=G.t-2000)
+  if (!pos || solid(pos.x,pos.y)) return null
+  const trail = G.trail[key(pos.x,pos.y)]
+  if (trail && trail[0]!==p.i) return null
+  if (G.p.some(a=>a!==p && a.live && a.x===pos.x && a.y===pos.y)) return null
+  if (G.mines.some(m=>m.x===pos.x && m.y===pos.y)) return null
+  return pos
+}
+function canRewind(p) { return !!rewindPoint(p) }
+function clearLoadout(p) {
+  p.inventory = [null,null]
+  p.magnet = p.reverse = p.emp = 0
+  tracks.delete(p)
+}
+function power(p,id) {
+  const t = G.t
+  switch (id) {
+    case 0: p.turbo=t+3000; break
+    case 1: p.ghost=t+2000; break
+    case 2: p.shield=true; break
+    case 3: case 8: case 13:
+      for (const a of G.p) {
+        if (!a.live || a===p || (O.game==='teams' && a.i%2===p.i%2)) continue
+        if (id===3) a.ice=t+3000
+        if (id===8) a.reverse=t+3000
+        if (id===13) { a.emp=t+3000; a.jump=false }
+      }
+      break
+    case 4: remove((i,x,y)=>(x-p.x)**2+(y-p.y)**2<=100); break
+    case 5: {
+      const target = place()
+      if (!target) return false
+      Object.assign(p,target)
+      mark(p)
+      break
+    }
+    case 6: remove(i=>i===p.i); break
+    case 7: p.magnet=t+5000; break
+    case 9: {
+      const pos=rewindPoint(p)
+      if (!pos) return false
+      for (const [k,entry] of Object.entries(G.trail))
+        if (entry[0]===p.i && entry[1]>t-2000) delete G.trail[k]
+      Object.assign(p,{x:pos.x,y:pos.y,d:pos.d,q:[],jump:false})
+      mark(p)
+      break
+    }
+    case 10: case 11: case 12:
+      if (!deployables.activate(p,id)) return false
+      break
+    default: return false
+  }
+  cache=''
+  note(p.name+' · '+powers[id])
+  tone(820)
+  return true
+}
+function useSlot(p,slot) {
+  if (!O.power || !O.inventory || p.emp>G.t) return false
+  const id=p.inventory[slot]
+  if (id==null) return false
+  if (!power(p,id)) {
+    if (!p.bot) note(id===9 ? 'Geri dönebileceğin güvenli bir konum yok.' : 'Yeterli boş alan yok.')
+    return false
+  }
+  p.inventory[slot]=null
+  return true
+}
+function collectPowers() {
+  if (!G.items.length) return
+  // Decide simultaneous pickups before applying EMP, magnet or teleport.
+  const instant=[]
+  for (let j=G.items.length-1;j>=0;j--) {
+    const item=G.items[j]
+    let best=Infinity, tied=[]
+    for (const p of G.p) {
+      if (!p.live || (O.inventory ? !p.inventory.includes(null) : p.emp>G.t)) continue
+      const dist=(p.x-item.x)**2+(p.y-item.y)**2
+      if (dist>(p.magnet>G.t?36:2) || dist>best) continue
+      if (dist<best) {best=dist; tied=[]}
+      tied.push(p)
+    }
+    if (!tied.length) continue
+    const p=tied[rand(tied.length)]
+    if (O.inventory) {
+      const slot=p.inventory.indexOf(null)
+      p.inventory[slot]=item.type
+      note(p.name+' · '+powers[item.type]+' · '+(slot+1)+'. yuva')
+      tone(640)
+      p.pickups++
+    } else {
+      instant.push({p,item})
+    }
+    G.items.splice(j,1)
+    cache=''
+  }
+  for (const {p,item} of instant) {
+    if (power(p,item.type)) p.pickups++
+    else G.items.push(item)
+  }
+}
+function effectTimers(p,t) {
+  const left = until=>Math.ceil((until-t)/1000)+' sn'
+  return (p.magnet>t?' · ∩ '+left(p.magnet):'')+
+    (p.reverse>t?' · Ters '+left(p.reverse):'')+
+    (p.emp>t?' · EMP '+left(p.emp):'')
+}
+function paintEffects(p,ctx,t) {
+  if (p.magnet>t) {
+    ctx.save()
+    ctx.strokeStyle='#63dbff88'
+    ctx.lineWidth=1.5
+    ctx.setLineDash([5,6])
+    ctx.lineDashOffset=-t/60
+    ctx.beginPath()
+    ctx.arc(0,0,60,0,Math.PI*2)
+    ctx.stroke()
+    ctx.restore()
+  }
+  if (p.emp>t || p.reverse>t) {
+    ctx.save()
+    ctx.font='bold 16px system-ui'
+    ctx.textAlign='center'
+    ctx.fillStyle=p.emp>t?'#fd90e7':'#ffac8b'
+    ctx.fillText(p.emp>t?'ϟ':'⇄',0,25)
+    ctx.restore()
+  }
+}
+function renderSlots(card,p) {
+  const row=document.createElement('div')
+  row.className='slots'
+  const local = guest ? guest===p.i : !peers[p.i] && !p.bot
+  const hotkeys = inventoryKeys(guest?0:p.i)
+  p.inventory.forEach((id,slot)=>{
+    const el=document.createElement('div')
+    const label=local ? hotkeys[slot] : String(slot+1)
+    el.className='powerSlot'
+    const keyLabel=document.createElement('kbd')
+    keyLabel.textContent=label
+    const name=document.createElement('span')
+    name.textContent=id==null?'Boş':icons[id]+' '+powers[id]
+    if (id!=null) {
+      el.style.color=powerColors[id]
+      el.title=powers[id]+' · '+powerInfo[id]
+    }
+    el.append(keyLabel,name)
+    row.append(el)
+  })
+  if (p.emp>G.t || !p.live) row.classList.add('locked')
+  card.append(row)
+}
+
+function showPowers() {
+  if (guest) return
+  show('Güçler ve envanter',
+    '<nav id="usage"><button data-use="off">Kapalı</button><button data-use="instant">Anında kullan</button><button data-use="inventory">Envanter · 2 yuva</button></nav>'+
+    '<p id="usageHint"></p><nav id="poolBar"><strong id="powerCount"></strong><button id="allPowers">Tümü</button><button id="newPowers">Sadece yeniler</button></nav>'+
+    '<div id="pool"></div><nav class="pick"><label>Güç aralığı <select id="powerInterval"></select></label>'+
+    '<button class="hot" id="savePowers">Kaydet ve yeni maç</button></nav>')
+  let usage=!O.power?'off':O.inventory?'inventory':'instant'
+  let selected=new Set(selectedPowers())
+  for (const n of intervals) by('powerInterval').add(new Option(n+' sn',n))
+  by('powerInterval').value=O.interval
+  function draw() {
+    for (const button of by('usage').children)
+      button.setAttribute('aria-pressed',String(button.dataset.use===usage))
+    const [a,b]=inventoryKeys(0)
+    text('usageHint',usage==='off'?'Haritada güç çıkmaz. Kaos etkileri Ayarlar’dan yönetilir.':
+      usage==='instant'?'Üzerinden veya yanından geçtiğin gücü hemen kullanırsın.':
+      'İlk oyuncu için '+a+' ve '+b+' tuşları. İki yuva da doluysa yeni güç haritada kalır.')
+    for (const card of by('pool').children)
+      card.setAttribute('aria-pressed',String(selected.has(Number(card.dataset.power))))
+    text('powerCount',selected.size+' / '+powers.length+' güç seçili')
+    by('savePowers').disabled=usage!=='off'&&!selected.size
+  }
+  for (const button of by('usage').children) button.onclick=()=>{usage=button.dataset.use; draw()}
+  catalog.forEach(([name,icon,color,info],id)=>{
+    const card=document.createElement('button')
+    card.dataset.power=id
+    card.style.setProperty('--tone',color)
+    card.innerHTML='<i>'+icon+'</i><span>'+name+'<small>'+info+'</small></span>'
+    card.onclick=()=>{
+      if (selected.has(id)) selected.delete(id)
+      else selected.add(id)
+      draw()
+    }
+    by('pool').append(card)
+  })
+  click('allPowers',()=>{selected=new Set(allPowers);draw()})
+  click('newPowers',()=>{selected=new Set(allPowers.slice(7));draw()})
+  click('savePowers',()=>{
+    O.power=usage!=='off'
+    O.inventory=usage==='inventory'
+    O.pool=selected.size?[...selected]:allPowers
+    O.interval=+by('powerInterval').value
+    apply()
+  })
+  draw()
+}
+</script>
+<script>'use strict'
+
+const games = {
+  classic:['Klasik','Son kalan kazanır','İzlerden ve duvarlardan kaç. Rakiplerini sıkıştır ve hayatta kal.','#47e8ff','M3 17h7V7h9m-4-4 4 4-4 4'],
+  king:['Kral','Tacı elinde tut','Taca veya taşıyana 2 kare yaklaş. 60 saniyede tacı en uzun süre tutan kazanır.','#ffd762','M3 6l5 5 4-8 4 8 5-5-2 11H5L3 6Zm3 15h12'],
+  race:['Yarış','5 kontrol noktası','Numaralı hedeflere sırayla yaklaş. İlk bitiren kazanır. 90 saniye dolarsa en fazla hedefe ulaşan kazanır.','#8effbb','M5 21V3l7 2 7-2v11l-7 2-7-2m7-9v11M5 9l7 2 7-2'],
+  territory:['Alan Kapmaca','En geniş alanı kapla','Kendi izine dönüp kapalı bir şekil çiz. İçeride kalan kareleri kazan. Rakibin alanını da alabilirsin. 60 saniye sonunda en çok kareyi kaplayan kazanır.','#b69aff','M4 4h16v16H4zM4 11l7-7m-7 14L18 4m-5 16 7-7'],
+  bomb:['Bomba','Patlamadan önce devret','15 saniyen var. Bombayı aktarmak için rakibe 2 kare yaklaş. Sayaç sıfırlandığında taşıyan elenir. Son kalan kazanır.','#ff9978','M17 11a7 7 0 1 1-4-4l2-2 4 4-2 2ZM17 7l2-2m2-2 1-1m-5 1V1m4 6h2'],
+  infection:['Enfeksiyon','Salgından kaç','Bir kişi enfekte başlar. Enfekte oyuncuya 2 kare yaklaşan veya çarpan oyuncu enfekte olarak döner. 60 saniye dayananlar kazanır. Herkes enfekte olursa ilk taşıyan kazanır.','#acfa64','M12 5a7 7 0 1 1 0 14 7 7 0 1 1 0-14ZM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M9 11h1m4 3h1'],
+  teams:['Takım Savaşı','2’ye 2 mücadele','Takım A (1 ve 3), Takım B’ye (2 ve 4) karşı. Tüm izler tehlikeli. Rakiplerin elenince ikiniz de puan alırsınız.','#75baff','M3 5l8-2v10l-4 5-4-5V5Zm10 4 8-2v10l-4 5-4-5V9Z'],
+  lives:['Üç Can','Üç şansın var','Çarpınca bir can kaybedersin. Canın varsa tekrar arenaya dönersin. Son canını koruyan kazanır.','#ff7da3','M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z'],
+  tournament:['Turnuva','Yarı finaller ve final','Dört oyuncu sırayla düello yapar. Kazananlar finale çıkar. Beraberlikte aynı eşleşme tekrarlanır. Finali kazanan şampiyon olur.','#ffc16a','M4 3v7m0 4v7M4 6h7v12H4m7-6h9m-3-3 3 3-3 3']
+}
+
+function gameIcon(id) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+games[id][4]+'"/></svg>'
+}
+function minPlayers(id) {
+  return id==='teams'||id==='tournament' ? 4 : id==='infection' ? 3 : 2
+}
+function setRoster() {
+  const select = by('count'), min = minPlayers(O.game)
+  for (const option of select.options) option.disabled = +option.value < min
+  if (+select.value < min) select.value = min
+  select.disabled = !!guest || min===4 || Object.keys(peers).length>0
+}
+function chooseGame() {
+  if (guest) return
+  let selection = O.game
+  show('Oyun modu','<div id="gameGrid"></div><div id="gameInfo" role="status"></div>'+
+    '<nav class="pick"><span id="requirements"></span><button class="hot" id="chooseGame">Seç ve yeni maç</button></nav>')
+  function preview(id) {
+    selection = id
+    for (const tile of by('gameGrid').children)
+      tile.setAttribute('aria-pressed',String(tile.dataset.game===id))
+    const min = minPlayers(id)
+    text('gameInfo',games[id][2])
+    text('requirements',min===4?'4 oyuncu · '+(id==='teams'?'2 takım':'3 eşleşme'):min+'–4 oyuncu')
+    if (min>count) by('requirements').append(' · '+min+' kişiye geçilir')
+  }
+  for (const [id,[name,tag,,color]] of Object.entries(games)) {
+    const tile = document.createElement('button')
+    tile.dataset.game = id
+    tile.style.setProperty('--accent',color)
+    tile.innerHTML = gameIcon(id)+'<span>'+name+'</span><small>'+tag+'</small>'
+    tile.onclick = ()=>preview(id)
+    by('gameGrid').append(tile)
+  }
+  preview(selection)
+  click('chooseGame',()=>{
+    O.game = selection
+    apply()
+  })
+}
+
+function setupMode(previousResults) {
+  if (O.game==='tournament') tournament.start(previousResults)
+  if (O.game==='lives') for (const p of G.p) p.lives = 3
+  if (O.game==='infection') {
+    G.source = rand(count)
+    for (const p of G.p) p.infected = p.i===G.source
+  }
+  if (O.game==='territory') territory.start()
+  if (['king','race','bomb'].includes(O.game)) objectives.start()
+}
+
+function modeTarget(p) {
+  if (O.game!=='infection' && O.game!=='teams') return null
+  const distance = a => Math.abs(p.x-a.x)+Math.abs(p.y-a.y)
+  const rivals = G.p.filter(a=>a.live && (O.game==='teams' ? a.i%2!==p.i%2 : a.infected!==p.infected))
+  const rival = rivals.sort((a,b)=>distance(a)-distance(b))[0]
+  if (!rival) return null
+  return {x:rival.x,y:rival.y,avoid:O.game==='infection'&&!p.infected}
+}
+
+function crash(p,reason,killer) {
+  if (!p.live) return
+  if (killer!=null) G.p[killer].kills++
+  const event = {t:G.t,victim:p.i,killer,reason,x:p.x,y:p.y}
+  G.deaths.push(event)
+  replay.capture(G,[event])
+  die(p)
+}
+
+function afterCrash(p) {
+  if (O.game==='infection') p.infected = true
+  if (O.game==='lives') p.lives--
+  if (p.lives>0 || ['king','race','territory','infection'].includes(O.game)) p.returnAt = G.t+1200
+}
+
+// Prefer a clear runway away from other players. Never spawn on a trail or a wall.
+function revive(p) {
+  for (let i=0;i<96;i++) {
+    const x=G.r+rand(cols-2*G.r), y=G.r+rand(rows-2*G.r), d=rand(4)
+    if (!free(x,y) || G.p.some(a=>a.live&&Math.hypot(a.x-x,a.y-y)<7)) continue
+    let length=0
+    for (;length<8;length++) {
+      const u=x+dx[d]*length, v=y+dy[d]*length
+      if (!free(u,v)||G.gates.some(([gx,gy])=>gx===u&&gy===v)) break
+    }
+    if (length < (i<75?8:3)) continue
+    p.absent=(p.absent||0)+G.t-p.out
+    Object.assign(p,{x,y,d,live:true,q:[],jump:false,shield:false,ice:0,turbo:0,ghost:0,
+      returnAt:0,out:0,period:95,next:G.t+95})
+    mark(p)
+    return
+  }
+  p.returnAt = G.t+200
+}
+
+function infectionTick() {
+  const sick = G.p.filter(p=>p.live&&p.infected)
+  for (const p of G.p) if (p.live&&!p.infected) {
+    const source = sick.find(a=>Math.hypot(a.x-p.x,a.y-p.y)<=2)
+    if (source) crash(p,'Enfeksiyon',source.i)
+  }
+  const healthy = G.p.filter(p=>!p.infected)
+  if (!healthy.length) return [G.source]
+  if (G.t>=60000) return healthy.map(p=>p.i)
+  return null
+}
+
+function modeTick() {
+  for (const p of G.p) if (p.returnAt && p.returnAt<=G.t) revive(p)
+  let winners = null
+  switch (O.game) {
+    case 'king': case 'race': case 'bomb':
+      winners = objectives.tick()
+      break
+    case 'territory':
+      winners = territory.tick()
+      break
+    case 'infection':
+      winners = infectionTick()
+      break
+    case 'teams': {
+      const teams = new Set(G.p.filter(p=>p.live).map(p=>p.i%2))
+      if (teams.size<=1) winners = G.p.filter(p=>teams.has(p.i%2)).map(p=>p.i)
+      break
+    }
+    default: {
+      const remaining = G.p.filter(p=>p.live || p.lives>0)
+      if (remaining.length<=1) winners=remaining.map(p=>p.i)
+      // A dense custom map can lose all remaining runways after shrinking.
+      else if (O.game==='lives' && remaining.every(p=>!p.live && G.t-p.out>=5000)) {
+        note('Dönüş için boş yol kalmadı.')
+        winners=[]
+      }
+    }
+  }
+  if (winners!==null) finish(winners)
+}
+
+function modeStatus(p) {
+  if (p.waiting) {
+    if (G.bracket.results.includes(p.i)) return 'Finalist'
+    return G.bracket.round===0?'Sırada':'Seyirci'
+  }
+  if (G.obj?.kind==='territory') return territory.status(p)
+  if (G.obj) return objectives.status(p)
+  if (O.game==='lives') return '♥ '+p.lives
+  if (O.game==='infection') return p.infected?'Enfekte':'Sağlıklı'
+  if (O.game==='teams') return p.i%2?'Takım B':'Takım A'
+  return ''
+}
+function modeHint() {
+  if (G.obj?.kind==='territory') return territory.hint()
+  if (G.obj) return objectives.hint()
+  if (G.bracket) return tournament.hint()
+  if (O.game==='infection') return Math.ceil((60000-G.t)/1000)+' sn · '+G.p.filter(p=>!p.infected).length+' sağlıklı'
+  if (O.game==='teams') return 'Takım A  '+score[0]+' – '+score[1]+'  Takım B'
+  if (O.game==='lives') return 'Son canını koru'
+  return ''
+}
+function winnerLabel() {
+  const ids = mode==='end' ? G.champions : G.winners
+  if (!ids?.length) return G.winner>=0?G.p[G.winner].name+' kazandı!':'Berabere!'
+  const names = O.game==='teams' ? (ids[0]%2?'Takım B':'Takım A') : ids.map(i=>G.p[i].name).join(' + ')
+  return names+(mode==='end'?' şampiyon!':' kazandı!')
+}
+</script>
+<script>'use strict'
+
+// Keep the bracket on the host's game state, so guests see the same fixtures.
+const tournament = {
+  stage: ['1. yarı final','2. yarı final','Final'],
+  start(results) {
+    const round = results.length
+    const pair = round < 2 ? [2*round, 2*round+1] : results.slice()
+    G.bracket = {round, pair, results}
+    const slots = G.p.slice(0,2).map(({x,y,d}) => ({x,y,d}))
+    G.trail = {}
+    for (const p of G.p) {
+      const index = pair.indexOf(p.i)
+      p.waiting = index < 0
+      p.live = !p.waiting
+      if (p.live) {
+        Object.assign(p,slots[index])
+        mark(p)
+      }
+    }
+  },
+  hint() {
+    const {round,pair} = G.bracket
+    return this.stage[round]+' · '+pair.map(i=>G.p[i].name).join(' – ')
+  },
+  next() {
+    if (G.winner < 0) return 'Eşleşmeyi tekrarla'
+    return this.stage[G.bracket.results.length]+' ▸'
+  },
+  draw() {
+    const board = by('bracket')
+    board.replaceChildren()
+    board.hidden = !G.bracket || mode === 'run'
+    if (board.hidden) return
+    const {round,results} = G.bracket
+    const fixtures = [[0,1],[2,3],[results[0],results[1]]]
+    fixtures.forEach((pair,i)=>{
+      const match = document.createElement('div')
+      match.className = i===round ? 'now' : ''
+      const heading = document.createElement('small')
+      heading.textContent = this.stage[i]
+      match.append(heading)
+      for (const id of pair) {
+        const name = document.createElement('span')
+        const player = G.p[id]
+        name.textContent = player ? (results[i]===id?'✓ ':'')+player.name : '—'
+        if (player) name.style.color = player.color
+        if (results[i]!=null && results[i]!==id) name.style.opacity = 0.55
+        match.append(name)
+      }
+      board.append(match)
+    })
+  }
+}
+</script>
+<script>'use strict'
+
+const objectives = (() => {
+  const duration = { king: 60000, race: 90000, bomb: 15000 }
+  const distance = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2
+  const near = (a, b) => distance(a, b) <= 4
+
+  // Custom walls can leave empty cells inside a sealed room. Place initial
+  // objectives only in regions reachable from an actual starting position.
+  function reachable(state=G, starts=state.p) {
+    if (!state.blocks.length) return null
+    const grid = new Uint8Array(cols * rows)
+    for (const b of state.blocks) {
+      if (b.v) continue
+      for (let y = b.y; y < b.y + b.h; ++y) grid.fill(1, key(b.x, y), key(b.x + b.w, y))
+    }
+    const links = portals.routes(state)
+    const queue = starts.map(p => key(p.x, p.y))
+    for (const k of queue) grid[k] = 2
+    for (let head = 0; head < queue.length; ++head) {
+      const k = queue[head], x = k % cols, y = Math.floor(k / cols)
+      for (let d = 0; d < 4; ++d) {
+        const a = x + dx[d], b = y + dy[d], cell = key(a, b)
+        if (!inside(a, b, state.r) || grid[cell]===1) continue
+        const exit = links?.get(cell) ?? cell
+        if (grid[exit]) continue
+        grid[exit] = 2
+        queue.push(exit)
+      }
+    }
+    return grid
+  }
+
+  // Search from the intended position outwards, preserving a gap between markers.
+  function marker(x, y, others = [], grid = null) {
+    const r = G.r + 2
+    x = Math.max(r, Math.min(cols - 1 - r, x))
+    y = Math.max(r, Math.min(rows - 1 - r, y))
+    for (let radius = 0; radius < Math.max(cols, rows); ++radius) {
+      for (let i = -radius; i <= radius; ++i) {
+        const j = radius - Math.abs(i)
+        for (const v of j ? [j, -j] : [0]) {
+          const a = x + i, b = y + v
+          if (!inside(a, b, r) || (grid && grid[key(a, b)] !== 2)) continue
+          if (others.some(m => distance(m, { x:a, y:b }) < 64)) continue
+          if (G.blocks.some(block => block.v && a >= block.x && a < block.x + block.w)) continue
+          if (free(a, b) && !G.gates.some(([u, w]) => a === u && b === w)) return { x:a, y:b }
+        }
+      }
+    }
+    return { x, y }
+  }
+
+  function start() {
+    const kind = O.game
+    const blank = () => G.p.map(() => 0)
+    if (kind === 'king') {
+      G.obj = { kind, holder:-1, crown:marker(cols / 2, rows / 2, [], reachable()), held:blank(), lock:0, last:0 }
+    } else if (kind === 'race') {
+      const points = [], grid = reachable()
+      for (const [u, v] of [[.5,.25], [.78,.28], [.75,.72], [.25,.72], [.22,.28]])
+        points.push(marker(Math.round(cols * u), Math.round(rows * v), points, grid))
+      G.obj = { kind, points, progress:blank() }
+    } else if (kind === 'bomb') {
+      G.obj = { kind, holder:rand(G.p.length), deadline:duration.bomb, lock:0, passer:null }
+    }
+  }
+
+  // Equal distances give each eligible player a chance, independent of player order.
+  function contact(point, players) {
+    let best = 4, tied = []
+    for (const p of players) {
+      if (!p.live || p === point) continue
+      const d = distance(point, p)
+      if (d > best) continue
+      if (d < best) { best = d; tied = [] }
+      tied.push(p)
+    }
+    return tied.length > 1 ? tied[rand(tied.length)] : tied[0]
+  }
+
+  function winner(values) {
+    const best = Math.max(...values)
+    return values.indexOf(best) === values.lastIndexOf(best) ? [values.indexOf(best)] : []
+  }
+
+  function tick() {
+    const obj = G.obj
+    if (!obj) return null
+    const holder = G.p[obj.holder]
+    if (obj.kind === 'king') {
+      if (holder) obj.held[holder.i] += Math.min(G.t, duration.king) - obj.last
+      obj.last = G.t
+      if (G.t >= duration.king) return winner(obj.held)
+      if (holder && !holder.live) {
+        obj.crown = marker(holder.x, holder.y)
+        obj.holder = -1
+        obj.lock = 0
+      }
+      if (obj.holder < 0 && !inside(obj.crown.x, obj.crown.y, G.r + 2))
+        obj.crown = marker(obj.crown.x, obj.crown.y)
+      if (G.t >= obj.lock) {
+        const next = contact(G.p[obj.holder] || obj.crown, G.p)
+        if (next) {
+          obj.holder = next.i
+          obj.lock = G.t + 1500
+          note(next.name + ' tacı aldı')
+          tone(880)
+        }
+      }
+    } else if (obj.kind === 'race') {
+      if (G.t % 15000 === 0) {
+        obj.points.forEach((point, i) => {
+          if (!inside(point.x, point.y, G.r + 2))
+            obj.points[i] = marker(point.x, point.y, obj.points.filter(p => p !== point))
+        })
+      }
+      for (const p of G.p) {
+        if (!p.live || !near(p, obj.points[obj.progress[p.i]])) continue
+        const n = ++obj.progress[p.i]
+        note(p.name + ' · ' + n + '/' + obj.points.length)
+        tone(440 + n * 80)
+      }
+      if (G.t >= duration.race || obj.progress.includes(obj.points.length)) return winner(obj.progress)
+    } else if (obj.kind === 'bomb') {
+      if (holder.live && G.t >= obj.deadline) crash(holder, 'Bomba', obj.passer)
+      const live = G.p.filter(p => p.live)
+      if (live.length <= 1) {
+        obj.holder = -1
+        return live.map(p => p.i)
+      }
+      if (!holder.live) {
+        obj.holder = live[rand(live.length)].i
+        obj.passer = null
+        obj.deadline = G.t + duration.bomb
+        obj.lock = G.t + 1500
+        note('Yeni bomba · ' + G.p[obj.holder].name)
+      } else if (G.t >= obj.lock) {
+        const next = contact(holder, live)
+        if (next) {
+          obj.passer = holder.i
+          obj.holder = next.i
+          obj.lock = G.t + 1500
+          note(holder.name + ' → ' + next.name + ' · Bomba')
+          tone(280)
+        }
+      }
+    }
+    return null
+  }
+
+  function target(p) {
+    const obj = G.obj
+    if (obj.kind === 'race') return obj.points[obj.progress[p.i]]
+    const holder = G.p[obj.holder]
+    if (!holder) return obj.crown
+    if (p !== holder) return { x:holder.x, y:holder.y, avoid:obj.kind === 'bomb' }
+    const nearest = G.p.filter(a => a.live && a !== p).sort((a, b) => distance(p, a) - distance(p, b))[0]
+    return nearest && { x:nearest.x, y:nearest.y, avoid:obj.kind === 'king' }
+  }
+
+  function status(p) {
+    const obj = G.obj
+    if (obj?.kind === 'king')
+      return (p.i === obj.holder ? 'Taç · ' : '') + (obj.held[p.i] / 1000).toFixed(1).replace('.', ',') + ' sn'
+    if (obj?.kind === 'race') return obj.progress[p.i] + '/' + obj.points.length + ' kapı'
+    if (obj?.kind === 'bomb' && obj.holder === p.i) return 'Bomba'
+    return ''
+  }
+
+  function hint() {
+    const obj = G.obj
+    if (!obj) return ''
+    const left = Math.max(0, Math.ceil(((obj.deadline || duration[obj.kind]) - G.t) / 1000))
+    const name = G.p[obj.holder]?.name
+    if (obj.kind === 'king') return left + ' sn · ' + (name ? 'Taç · ' + name : 'Tacı kap')
+    if (obj.kind === 'race') return left + ' sn · Kapıları sırayla geç'
+    if (obj.kind === 'bomb' && name) return left + ' sn · Bomba · ' + name
+    return ''
+  }
+
+  function paint(state, ctx) {
+    const obj = state.obj
+    if (!obj) return
+    ctx.save()
+    ctx.lineWidth = 2
+    ctx.font = 'bold 16px system-ui'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const arc = (point, r, color, start = 0, end = Math.PI * 2) => {
+      ctx.strokeStyle = color
+      ctx.beginPath()
+      ctx.arc(point.x * 10 + 5, point.y * 10 + 5, r, start, end)
+      ctx.stroke()
+    }
+    if (obj.kind === 'race') {
+      obj.points.forEach((point, i) => {
+        const active = state.p.filter(p => obj.progress[p.i] === i)
+        arc(point, 17, active.length ? '#fff6bb' : '#9096be')
+        ctx.fillStyle = '#141529cc'
+        ctx.fill()
+        ctx.fillStyle = active.length ? '#fff6bb' : '#bdc2e8'
+        ctx.fillText(i + 1, point.x * 10 + 5, point.y * 10 + 5)
+        ctx.lineWidth = 4
+        const angle = Math.PI * 2 / Math.max(1, active.length)
+        active.forEach((p, j) => arc(point, 22, p.color, j * angle, (j + 1) * angle - 0.06))
+        ctx.lineWidth = 2
+      })
+    } else if (obj.kind === 'king' || (obj.kind === 'bomb' && obj.holder >= 0)) {
+      const king = obj.kind === 'king', holder = state.p[obj.holder], point = holder || obj.crown
+      const color = king ? '#ffdc56' : '#ff606a'
+      arc(point, 20, color)
+      const x = Math.max(14, Math.min(ctx.canvas.width - 14, point.x * 10 + 5))
+      const y = point.y * 10 + 5
+      ctx.translate(x, y + (holder ? (y > ctx.canvas.height - 44 ? -32 : 29) : 0))
+      ctx.strokeStyle = '#191629'
+      ctx.fillStyle = color
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      if (king) {
+        ctx.moveTo(-10, 8); ctx.lineTo(-13, -7); ctx.lineTo(-5, 0)
+        ctx.lineTo(0, -10); ctx.lineTo(5, 0); ctx.lineTo(13, -7); ctx.lineTo(10, 8)
+      } else {
+        ctx.arc(0, 0, 13, 0, Math.PI * 2)
+      }
+      ctx.closePath()
+      ctx.stroke()
+      ctx.fill()
+      if (!king) {
+        ctx.fillStyle = '#210b17'
+        ctx.fillText(Math.max(0, Math.ceil((obj.deadline - state.t) / 1000)), 0, 0)
+      }
+    }
+    ctx.restore()
+  }
+
+  return { start, tick, target, status, hint, paint, reachable }
+})()
+</script>
+<script>'use strict'
+
+const territory = (() => {
+  // The host keeps path history and the dense board out of network packets.
+  // Unchanged spans are shared across replay frames.
+  let board, paths, routes, border
+
+  function start() {
+    board = new Uint8Array(cols * rows)
+    border = G.r
+    paths = G.p.map(p => {
+      const k = key(p.x,p.y)
+      return [{ k, entry:G.trail[k] }]
+    })
+    routes = []
+    G.obj = { kind:'territory', end:60000, counts:G.p.map(() => 0), spans:[] }
+  }
+
+  function publish() {
+    const counts = G.p.map(() => 0), spans = []
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols;) {
+        const k = key(x,y), owner = board[k]
+        if (!inside(x,y)) board[k] = 0
+        if (!board[k]) { x++; continue }
+        const from = x++
+        while (x < cols-border && board[key(x,y)] === owner) x++
+        counts[owner-1] += x-from
+        spans.push([from,y,x-from,owner-1])
+      }
+    }
+    G.obj = { ...G.obj, counts, spans }
+  }
+
+  // The path is a simple orthogonal polygon. Pair vertical edges on each
+  // scanline, excluding the perimeter itself and any walls inside the loop.
+  function interior(path) {
+    const edges = new Map(), boundary = new Set(path.map(v => v.k))
+    let previous = path.at(-1).k
+    for (const {k} of path) {
+      if (Math.abs(k-previous) === cols) {
+        const y = Math.floor(Math.min(k,previous)/cols)
+        if (!edges.has(y)) edges.set(y,[])
+        edges.get(y).push(k % cols)
+      }
+      previous = k
+    }
+    const cells = []
+    for (const [y,xs] of edges) {
+      xs.sort((a,b) => a-b)
+      for (let i = 0; i < xs.length; i += 2) {
+        for (let x = xs[i]+1; x < xs[i+1]; x++) {
+          if (!boundary.has(key(x,y)) && !solid(x,y)) cells.push(key(x,y))
+        }
+      }
+    }
+    return cells
+  }
+
+  function trace(p) {
+    const path = paths[p.i], k = key(p.x,p.y), entry = G.trail[k]
+    const last = path.at(-1)
+    if (!p.live || entry?.[0] !== p.i) {
+      path.length = 0
+      routes[p.i] = null
+      return
+    }
+    if (last?.k === k && last.entry === entry) return
+    // A jump, portal or missing trail cannot serve as an invisible edge.
+    if (last && Math.abs(last.k % cols-p.x)+Math.abs(Math.floor(last.k/cols)-p.y) !== 1) {
+      path.length = 0
+      routes[p.i] = null
+    }
+    const gap = path.findLastIndex(v => G.trail[v.k] !== v.entry)
+    if (gap >= 0) path.splice(0,gap+1)
+    const index = path.findIndex(v => v.k === k)
+    if (index < 0) {
+      path.push({k,entry})
+      return
+    }
+    const cells = interior(path.slice(index))
+    path.length = index+1
+    routes[p.i] = null
+    if (cells.length) {
+      // A completed border becomes traversable so opponents can take it back.
+      remove(owner => owner === p.i)
+      mark(p)
+      paths[p.i] = [{k,entry:G.trail[k]}]
+      return { p, cells }
+    }
+  }
+
+  function tick() {
+    const claims = []
+    for (const p of G.p) {
+      const claim = trace(p)
+      if (claim) claims.push(claim)
+    }
+    // If both loops close on the same tick, the inner one keeps its cells.
+    for (const {p,cells} of claims.sort((a,b) => b.cells.length-a.cells.length)) {
+      let gained = 0
+      for (const k of cells) {
+        if (board[k] !== p.i+1) gained++
+        board[k] = p.i+1
+      }
+      if (gained) note(p.name+' · +'+gained+' kare')
+    }
+    if (claims.length || border !== G.r) {
+      border = G.r
+      publish()
+    }
+    if (G.t < G.obj.end) return null
+    const best = Math.max(...G.obj.counts)
+    const winners = G.p.filter(p => G.obj.counts[p.i] === best)
+    return winners.length === 1 ? [winners[0].i] : []
+  }
+
+  function paint(state,ctx) {
+    ctx.save()
+    ctx.globalAlpha = 0.29
+    for (const [x,y,n,i] of state.obj.spans) {
+      ctx.fillStyle = state.p[i].color
+      ctx.fillRect(x*10,y*10,n*10,10)
+    }
+    ctx.restore()
+  }
+
+  // Plan a circuit through clear corners. Prefer unclaimed land over retracing
+  // a captured box, and replan if the bot steers around a hazard.
+  function plan(p) {
+    const length = 7+3*(p.level ?? 1)
+    let best = 0, result = []
+    for (const n of [length,Math.floor(length/2),3]) {
+      for (const d of [p.d,(p.d+1)%4,(p.d+3)%4]) {
+        for (const turn of [1,3]) {
+          const points = []
+          let x = p.x, y = p.y
+          for (let side = 0; side < 4; side++) {
+            const dir = (d+turn*side)%4
+            for (let step = 0; step < n; step++) {
+              x += dx[dir]
+              y += dy[dir]
+              if (solid(x,y) || G.gates.some(([u,v]) => x === u && y === v) ||
+                  (G.trail[key(x,y)] && (x !== p.x || y !== p.y))) break
+              if (step === n-1) points.push({x,y})
+            }
+            if (points.length !== side+1) break
+          }
+          if (points.length !== 4) continue
+          const left = Math.min(p.x,points[1].x), top = Math.min(p.y,points[1].y)
+          let value = 0
+          for (let u = left+1; u < left+n; u++)
+            for (let v = top+1; v < top+n; v++)
+              if (board[key(u,v)] !== p.i+1) value++
+          if (value > best) { best = value; result = points }
+        }
+      }
+      if (best) break
+    }
+    return result
+  }
+
+  function target(p) {
+    const route = routes[p.i]
+    if (route?.[0]?.x === p.x && route[0].y === p.y) route.shift()
+    if (!route?.length || (route[0].x !== p.x && route[0].y !== p.y)) routes[p.i] = plan(p)
+    return routes[p.i][0] || null
+  }
+
+  return {
+    start, tick, paint, target,
+    canCross: (p,x,y) => G.trail[key(x,y)]?.[0] === p.i,
+    snapshot: state => state.obj,
+    status: p => G.obj.counts[p.i]+' kare',
+    hint: () => Math.max(0,Math.ceil((G.obj.end-G.t)/1000))+' sn · Kendi izine dön, alanı kap'
+  }
+})()
+</script>
+<script>'use strict'
+
+function botOpponent(p, owner) {
+  return owner !== p.i && (O.game !== 'teams' || owner % 2 !== p.i % 2)
+}
+
+// Both slots compete for one action per move. Reserve escapes for real danger,
+// and use the same input handler as a player so cooldowns and failures apply.
+function useBotInventory(p) {
+  if (!O.power || !O.inventory || !p.live || !p.bot || p.emp > G.t || !p.inventory?.some(id => id != null)) return
+  const rivals = G.p.filter(a => a.live && botOpponent(p, a.i))
+  const distance = a => Math.hypot(a.x - p.x, a.y - p.y)
+  const close = rivals.some(a => distance(a) <= 15)
+  const chasing = rivals.some(a => distance(a) <= 12 &&
+    (a.x - p.x) * dx[p.d] + (a.y - p.y) * dy[p.d] < 0)
+  const mined = (x, y) => G.mines?.some(m => m.until > G.t && m.x === x && m.y === y && botOpponent(p, m.owner))
+  let clear = 0, trails = 0, own = 0
+  for (const d of [p.d, (p.d + 1) % 4, (p.d + 3) % 4]) {
+    const entryX = p.x + dx[d], entryY = p.y + dy[d]
+    const [x, y] = portals.exit(entryX, entryY)
+    if (solid(x, y) || mined(x, y) || G.p.some(a => a.live && a.x === x && a.y === y)) continue
+    const trail = G.trail[key(x, y)]
+    if (!trail || p.ghost > G.t || (O.game === 'territory' && trail[0] === p.i)) clear++
+    else {
+      trails++
+      if (trail[0] === p.i) own++
+      const u = entryX + dx[d], v = entryY + dy[d]
+      if (O.jump && p.cd <= G.t && G.trail[key(entryX, entryY)] && freePath(u, v)) {
+        const [a, b] = portals.exit(u, v)
+        if (freePath(a, b) && !mined(a, b)) clear++
+      }
+    }
+  }
+  const trapped = !clear && !p.shield
+  const threatened = clear <= 1 && trails > 0 && !p.shield
+  function priority(id) {
+    switch (id) {
+      case 0: return clear >= 2 && !(p.turbo > G.t) ? 2 : 0
+      case 1: return threatened ? 9 : 0 // Ghost
+      case 2: return !p.shield ? 7 : 0
+      case 3: return close && rivals.some(a => !(a.ice > G.t)) ? 4 : 0
+      case 4: return threatened ? 10 : 0 // Blast
+      case 5: return trapped ? 8 : 0 // Portal
+      case 6: return threatened && own ? 11 : 0 // Scissors
+      case 7: return !(p.magnet > G.t) && G.items.some(a => distance(a) <= 6) ? 6 : 0
+      case 8: return close && rivals.some(a => !(a.reverse > G.t)) ? 4 : 0
+      case 9: return trapped && canRewind(p) ? 9 : 0
+      case 10: case 11: return chasing ? 5 : 0
+      case 12: return close && !G.clones.some(a => a.owner === p.i) ? 3 : 0
+      case 13: return close && rivals.some(a => !(a.emp > G.t)) ? 5 : 0
+      default: return 0
+    }
+  }
+  const first = priority(p.inventory[0]), second = priority(p.inventory[1])
+  if (first || second) steer(p, second > first ? 6 : 5)
+}
+
+// Keep pathfinding scratch space out of G: it belongs to the host, not the replay or network.
+const brain = (() => {
+  const levels = [
+    { area: 8,   noise: 7,   pursuit: 0, reach: 3  }, // Kolay
+    { area: 40,  noise: 3,   pursuit: 0, reach: 10 }, // Normal
+    { area: 96,  noise: 1.6, pursuit: 4, reach: 16 }, // Zor
+    { area: 180, noise: 1.2, pursuit: 8, reach: 24 }  // Usta
+  ]
+  let walls, seen, queue, distance, route
+
+  function prepare(bot) {
+    const n = cols * rows
+    if (!walls || walls.length !== n) {
+      walls = new Uint8Array(n)
+      seen = new Uint8Array(n)
+      queue = new Uint16Array(n)
+      distance = new Uint16Array(n)
+      route = new Int16Array(n)
+    }
+    // 1 is impassable. 2 is a mine that can be crossed once with a shield.
+    walls.fill(0)
+    for (const b of G.blocks) {
+      if (b.until != null && b.until <= G.t) continue
+      for (let y = b.y; y < b.y + b.h; ++y)
+        walls.fill(1, key(b.x, y), key(b.x + b.w, y))
+    }
+    for (const p of G.p) if (p.live) walls[key(p.x, p.y)] = 1
+    for (const m of G.mines || []) {
+      const k = key(m.x, m.y)
+      if (m.until > G.t && botOpponent(bot, m.owner) && !walls[k]) walls[k] = 2
+    }
+  }
+
+  return function brain(p) {
+    // Reversed controls reduce foresight and delay turning even for an expert.
+    const confused = p.reverse > G.t
+    const skill = confused ? levels[0] : levels[p.level] || levels[1]
+    prepare(p)
+    const gates = portals.routes(G)
+    const exit = k => gates?.get(k) ?? k
+    const land = G.obj?.kind === 'territory'
+    const target = confused ? null : land ? territory.target(p)
+      : ['king', 'race', 'bomb'].includes(G.obj?.kind) ? objectives.target(p)
+      : typeof modeTarget === 'function' ? modeTarget(p) : null
+    const crossed = k => G.trail[k] && !(land && territory.canCross(p, k % cols, Math.floor(k / cols)))
+    const free = k => !walls[k] && !crossed(k)
+    const rivals = G.p.filter(a => a !== p && a.live)
+    // Decoys look like rivals for interception, but never obstruct a free cell.
+    for (const clone of G.clones || []) {
+      if (clone.until > G.t && botOpponent(p, clone.owner)) rivals.push(clone)
+    }
+    const canJump = O.jump && p.cd <= G.t && !(p.emp > G.t)
+    const ghost = p.ghost > G.t
+    const period = p.period || 95
+    const shrink = O.shrink && G.r < rows / 2 - 10 && 15000 - G.t % 15000 <= period * 4
+    const full = O.inventory && p.inventory?.every(id => id != null)
+    const items = target || full || confused || (!O.inventory && p.emp > G.t) ? [] : O.dark ? G.items.filter(a =>
+      G.p.some(b => b.live && Math.hypot(a.x - b.x, a.y - b.y) <= 12)) : G.items
+
+    // Work backwards from the scoring zone. Each legal first move can now
+    // compare the same route around a bend, including a portal's remote exit.
+    if (target && !target.avoid && !land) {
+      route.fill(-1)
+      let count = 0
+      for (let x = target.x - 2; x <= target.x + 2; ++x) {
+        for (let y = target.y - 2; y <= target.y + 2; ++y) {
+          if (!inside(x, y) || (x - target.x) ** 2 + (y - target.y) ** 2 > 4) continue
+          const k = key(x, y)
+          if (!free(k)) continue
+          queue[count++] = k
+          route[k] = 0
+        }
+      }
+      const start = key(p.x, p.y)
+      for (let head = 0; head < count; ++head) {
+        const k = queue[head], entry = exit(k)
+        const x = entry % cols, y = Math.floor(entry / cols)
+        if (route[start] >= 0 && route[k] > route[start] + 4) break
+        for (let d = 0; d < 4; ++d) {
+          const a = x + dx[d], b = y + dy[d], next = key(a, b)
+          if (!inside(a, b) || route[next] >= 0 || (next !== start && !free(next))) continue
+          route[next] = route[k] + 1
+          if (next !== start) queue[count++] = next
+        }
+      }
+    }
+    function guidance(x, y) {
+      const old = Math.hypot(p.x - target.x, p.y - target.y)
+      const next = Math.hypot(x - target.x, y - target.y)
+      if (target.avoid) return 6 * (Math.min(15, next) - Math.min(15, old))
+      if (land) return 22 * Math.sign(old - next)
+      const from = route[key(p.x, p.y)], to = route[key(x, y)]
+      if (to < 0 && from >= 0) return -22
+      if (to >= 0 && from < 0) return 18
+      const delta = to < 0 ? old - next : from - to
+      return 7 * Math.max(-3, Math.min(3, delta)) + (to === 0 ? 12 : 0)
+    }
+
+    // A long clear lane can still be a trap. Count distinct reachable cells,
+    // stopping once there is enough room for this difficulty.
+    function space(start) {
+      seen.fill(0)
+      seen[start] = 1
+      queue[0] = start
+      distance[start] = 0
+      let length = 1, reward = 0
+      for (let head = 0; head < length && length < skill.area; ++head) {
+        const k = queue[head], x = k % cols, y = Math.floor(k / cols)
+        for (const item of items) {
+          if (Math.abs(item.x - x) <= 1 && Math.abs(item.y - y) <= 1)
+            reward = Math.max(reward, 14 - 2 * distance[k])
+        }
+        for (let d = 0; d < 4; ++d) {
+          const a = x + dx[d], b = y + dy[d]
+          if (!inside(a, b)) continue
+          const next = exit(key(a, b))
+          if (seen[next] || !free(next)) continue
+          seen[next] = 1
+          queue[length++] = next
+          distance[next] = distance[k] + 1
+        }
+      }
+      return Math.min(1, length / skill.area) * 32 + reward - (length < 3 ? 60 : 0)
+    }
+
+    // Estimate interception points from the visible heading. Never read queued inputs.
+    const threats = new Set(), cuts = []
+    for (const a of rivals) {
+      for (const d of [a.d, (a.d + 1) % 4, (a.d + 3) % 4]) {
+        const x = a.x + dx[d], y = a.y + dy[d]
+        if (inside(x, y)) threats.add(exit(key(x, y)))
+      }
+      for (let i = 1; i <= skill.pursuit; ++i) {
+        const x = a.x + dx[a.d] * i, y = a.y + dy[a.d] * i
+        if (!inside(x, y) || !free(key(x, y)) || exit(key(x, y)) !== key(x, y)) break
+        if (i >= 2) cuts.push({ x, y, arrival: (i - 1) * (a.period || 95) })
+      }
+    }
+
+    function tactics(x, y) {
+      const dist = a => Math.abs(x - a.x) + Math.abs(y - a.y)
+      let target = 0, cut = 0
+      for (const item of items) target = Math.max(target, skill.reach - dist(item))
+      for (const a of cuts) {
+        const n = dist(a)
+        if (n * period < a.arrival) cut = Math.max(cut, 11 - n)
+      }
+      return target + cut
+    }
+
+    let best = -Infinity, direction = p.d, jump = false
+    function consider(d, k, leap) {
+      const end = exit(k)
+      const mine = walls[end] === 2
+      if (walls[end] === 1 || (mine && !p.shield)) return
+      if (crossed(end) && !ghost && (!p.shield || mine)) return
+      const x = end % cols, y = Math.floor(end / cols)
+      let score = space(end) + (target ? guidance(x, y) : tactics(x, y)) + Math.random() * skill.noise
+      if (threats.has(end)) score -= 160
+      if (shrink && !inside(x, y, G.r + 2)) score -= 80
+      if (mine) score -= 45
+      if (leap) score -= 5
+      if (crossed(end) && !ghost) score -= 8
+      if (skill === levels[3]) {
+        // Keep room to turn when approaching the edge of the arena.
+        const margin = Math.min(x, y, cols - 1 - x, rows - 1 - y) - G.r
+        score += Math.min(margin, 5) * 0.7
+      }
+      if (d === p.d) score += confused ? 7 : 0.65
+      if (score > best) {
+        best = score
+        direction = d
+        jump = leap
+      }
+    }
+
+    for (const d of [p.d, (p.d + 1) % 4, (p.d + 3) % 4]) {
+      const x = p.x + dx[d], y = p.y + dy[d], k = key(x, y)
+      if (!inside(x, y)) continue
+      consider(d, k, false)
+      // A turn and a jump can be made on the same tick, including at a portal.
+      if (canJump && crossed(k) && walls[k] !== 1 && inside(x + dx[d], y + dy[d])) {
+        const landing = key(x + dx[d], y + dy[d])
+        if (free(landing)) consider(d, landing, true)
+      }
+    }
+    p.d = direction
+    p.jump = jump
+  }
+})()
+</script>
+<script>'use strict'
+
+const keyNames={
+ ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',
+ ShiftLeft:'Sol Shift',ShiftRight:'Sağ Shift',Comma:',',Period:'.'
+}
+function bindingName(code){
+ return keyNames[code]||code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
+}
+function inventoryKeys(i){
+ return keys[i].slice(5,7).map(bindingName)
+}
+
+function setupControls(){
+ const storage='iz.keys.v2', defaults=keys, defaultLabels=labels
+ // Order in the editor differs from the direction codes used by steer().
+ const actions=['Sağ','Aşağı','Sol','Yukarı','Atla','Güç 1','Güç 2'], order=[3,2,1,0,4,5,6]
+ const allowed=code=>typeof code==='string'&&
+  (Object.hasOwn(keyNames,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(code))
+ const copy=rows=>rows.map(row=>row.slice())
+ const valid=(rows,width)=>Array.isArray(rows)&&
+  rows.every(row=>Array.isArray(row)&&row.length===width&&row.every(allowed))&&
+  new Set(rows.flat()).size===rows.length*width
+
+ function use(rows){
+  keys=rows
+  labels=rows.map((row,i)=>{
+   if(row.slice(0,5).every((code,d)=>code===defaults[i][d]))return defaultLabels[i]
+   const directions=order.slice(0,4).map(d=>bindingName(row[d])).join(' ')
+   return directions+' · '+bindingName(row[4])
+  })
+ }
+ const saved=read(storage,null)
+ if(saved?.length===defaults.length&&valid(saved,actions.length))use(saved)
+ else{
+  const previous=read('iz.keys.v1',null)
+  if([3,4].includes(previous?.length)&&valid(previous,5)){
+   // Every new key taken by a legacy binding frees an old default for reuse.
+   const taken=new Set(previous.flat())
+   const spare=defaults.slice(0,previous.length).flatMap(row=>row.slice(0,5)).filter(code=>!taken.has(code))
+   use(defaults.map((row,i)=>row.map((code,d)=>previous[i]?.[d]??(taken.has(code)?spare.shift():code))))
+  }
+ }
+
+ click('controls',()=>{
+  let draft=copy(keys)
+  show('Tuş ayarları',
+   '<p>Bir kutu seç ve yeni tuşa bas. Güç 1 ve Güç 2, envanterdeki güçleri kullanır. Boşluk oyunu başlatır ve duraklatır. Konuklar 1. oyuncunun tuşlarını kullanır.</p>'+
+   '<div id="bindings" style="display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));align-items:center;text-align:center;gap:6px"></div>'+
+   '<p id="keyHint" role="status"></p><nav><button id="defaultKeys">Varsayılana dön</button>'+
+   '<button class="hot" id="saveKeys">Kaydet</button></nav>')
+  const grid=by('bindings'),hint=msg=>text('keyHint',msg)
+  const idle='Değişiklikler kaydedildiğinde bu cihazda geçerli olur.'
+  function draw(){
+   grid.replaceChildren()
+   for(const title of ['',...order.map(d=>actions[d])]){
+    const cell=document.createElement('small')
+    cell.textContent=title
+    grid.append(cell)
+   }
+   draft.forEach((row,i)=>{
+    const player=document.createElement('strong')
+    player.textContent=(i+1)+'. oyuncu'
+    grid.append(player)
+    for(const d of order){
+     const button=document.createElement('button')
+     button.style.paddingInline='4px'
+     button.setAttribute('aria-label',player.textContent+' '+actions[d])
+     function listen(active){
+      button.classList.toggle('hot',active)
+      button.setAttribute('aria-pressed',String(active))
+      button.textContent=active?'…':bindingName(row[d])
+      hint(active?'Yeni bir tuşa bas. Esc ile vazgeçebilirsin.':idle)
+     }
+     listen(false)
+     button.onclick=()=>{button.focus();listen(!button.classList.contains('hot'))}
+     button.onblur=()=>listen(false)
+     button.onkeydown=e=>{
+      if(!button.classList.contains('hot')||e.code==='Tab')return
+      e.preventDefault()
+      e.stopPropagation()
+      if(e.repeat)return
+      if(e.code==='Escape'){listen(false);return}
+      if(e.ctrlKey||e.metaKey||e.altKey||!allowed(e.code)){
+       hint(e.code==='Space'?'Boşluk oyun için ayrıldı.':'Harf, rakam, yön, Shift, virgül veya nokta tuşu seç.')
+       return
+      }
+      const other=draft.findIndex(r=>r.includes(e.code))
+      if(other!==-1&&row[d]!==e.code){
+       hint(bindingName(e.code)+' zaten '+(other+1)+'. oyuncunun '+actions[draft[other].indexOf(e.code)]+' tuşu.')
+       return
+      }
+      row[d]=e.code
+      listen(false)
+     }
+     grid.append(button)
+    }
+   })
+  }
+  draw()
+  click('defaultKeys',()=>{draft=copy(defaults);draw();hint('Varsayılan tuşlara dönmek için kaydet.')})
+  click('saveKeys',()=>{
+   use(draft)
+   save(storage,keys)
+   dialog.close()
+   hud=''
+   render()
+  })
+ })
+}
+</script>
+<script>'use strict'
+
+function setupPresets() {
+  const presets = [
+    ['Klasik', 'Sabit hız · Güç yok', ['jump'], 15],
+    ['Yıldırım', 'Hızlanma · Daralan alan', ['jump', 'fast', 'shrink'], 15],
+    ['Kaos', 'Güçler · Rastgele engeller', ['jump', 'power', 'chaos', 'blocks', 'shuffle'], 10]
+  ]
+  const group = document.createElement('div')
+  group.className = 'group presets'
+  body.querySelector('p').after(group)
+  for (const [name, description, enabled, interval] of presets) {
+    const button = document.createElement('button')
+    button.innerHTML = name+'<small>'+description+'</small>'
+    button.onclick = () => {
+      for (const key of ['jump','power','chaos','shuffle','blocks','dark','endless','shrink','fast'])
+        by('o'+key).checked = enabled.includes(key)
+      if (!enabled.includes('power')) by('oinventory').checked=false
+      by('interval').value = interval
+      for (const item of group.children) item.setAttribute('aria-pressed', String(item === button))
+    }
+    group.append(button)
+  }
+  body.onchange = () => {
+    for (const item of group.children) item.setAttribute('aria-pressed', 'false')
+  }
+}
+
+// Resolve every collision against the same board before removing anyone's trail.
+function resolveDeaths(moves) {
+  const events = [], triggered = new Set()
+  for (const m of moves) {
+    const {p,x,y} = m
+    const clash = moves.some(a => a !== m && a.x === x && a.y === y)
+    const mine = G.mines.find(a => a.x===x && a.y===y && p.i!==a.owner &&
+      (O.game!=='teams' || p.i%2!==a.owner%2))
+    if (mine) triggered.add(mine)
+    if (!m.dead && !clash) {
+      if (!mine) continue
+      if (p.shield) {
+        p.shield=false
+        note(p.name+' · Kalkan mayını durdurdu')
+        continue
+      }
+    }
+    let reason, killer
+    if (!inside(x,y)) reason = inside(x,y,0) ? 'Daralan alan' : 'Arena sınırı'
+    else if (solid(x,y)) {
+      const wall=G.blocks.find(b=>b.until&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)
+      reason=wall?'Geçici duvar':'Duvar'
+      if (wall && wall.owner!==p.i && (O.game!=='teams'||wall.owner%2!==p.i%2)) {
+        killer=wall.owner
+        G.p[killer].kills++
+      }
+    }
+    else if (clash || moves.some(a => a.p.x === x && a.p.y === y && a.x === p.x && a.y === p.y))
+      reason = 'Kafa kafaya çarpışma'
+    else if (mine) {
+      reason='Mayın'
+      killer=mine.owner
+      G.p[killer].kills++
+    }
+    else {
+      const rival = G.p.find(a => a.live && a !== p && a.x === x && a.y === y)
+      const owner = rival?.i ?? G.trail[key(x,y)]?.[0]
+      if (owner === p.i) reason = 'Kendi izi'
+      else if (O.game==='teams' && owner!=null && owner%2===p.i%2) reason='Takım arkadaşı'
+      else if (owner != null) {
+        killer = owner
+        G.p[owner].kills++
+        reason = rival ? 'Çarpışma' : 'Rakip izi'
+      } else reason = 'Çarpışma'
+    }
+    events.push({t:G.t, victim:p.i, killer, reason, x, y})
+  }
+  if (events.length) {
+    G.deaths.push(...events)
+    replay.capture(G, events, moves)
+  }
+  if (triggered.size) G.mines=G.mines.filter(m=>!triggered.has(m))
+  for (const event of events) die(G.p[event.victim])
+}
+
+function elimination(event) {
+  const name = G.p[event.victim].name
+  const returns=['king','race','territory','infection','lives'].includes(O.game)
+  return event.killer == null ? name+(returns?' · ':' elendi · ')+event.reason
+    : G.p[event.killer].name+' → '+name+' · '+event.reason
+}
+
+function roundPanel() {
+  const ended = mode === 'round' || mode === 'end'
+  const recent = G.deaths || []
+  by('details').hidden = !ended || !G.totals
+  by('result').hidden = !ended || (!recent.length && !G.obj)
+  by('replay').hidden = !ended || !replay.clips.length
+  const summary = ended && G.obj && O.game!=='bomb'
+    ? G.p.map(p=>p.name+' · '+modeStatus(p)).join('   /   ') : ''
+  text('result',summary || recent.slice(-3).map(elimination).join('\n'))
+  text('feed', recent.filter(e => G.t-e.t < 3200).map(elimination).join('\n'))
+}
+function showStats() {
+  show('İstatistikler', '<nav><button id="thisRound">Bu tur</button><button id="allRounds">Maç toplamı</button></nav>'+
+    '<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Süre</th><th>Eleme</th><th>Güç</th><th>Atlama</th><th>Puan</th></tr></thead><tbody></tbody></table></div>'+
+    '<h4>Bu turdaki elemeler</h4><div id="events"></div>')
+  function fill(all) {
+    by('thisRound').setAttribute('aria-pressed',String(!all))
+    by('allRounds').setAttribute('aria-pressed',String(all))
+    const table = $('tbody')
+    table.replaceChildren()
+    for (const p of G.p) {
+      const row = table.insertRow(), s = all ? G.totals[p.i] : p
+      const time = all ? s.time : p.time ?? p.out ?? G.t
+      const points = all ? score[p.i] : Number(G.winners?.includes(p.i) ?? (p.i === G.winner))
+      for (const value of [p.name, (time/1000).toFixed(2)+' sn', s.kills, s.pickups, s.jumps, points])
+        row.insertCell().textContent = value
+      row.cells[0].style.color = p.color
+    }
+  }
+  click('thisRound',()=>fill(false))
+  click('allRounds',()=>fill(true))
+  fill(mode === 'end')
+  text('events', G.deaths.map(e => (e.t/1000).toFixed(2)+' sn   '+elimination(e)).join('\n') || 'Bu turda kimse elenmedi.')
+}
+
+// History is local to each browser. Never attach frames to G or send them over the network.
+const replay = {
+  frames: [], clips: [],
+  start(state) {
+    this.frames = []
+    this.clips = []
+    this.state = state
+    if (dialog.open && (by('film') || by('events'))) dialog.close()
+  },
+  capture(state, events = [], moves = []) {
+    if (state !== this.state) return
+    // Trail entries, items and gates are immutable. Only the collections change.
+    const frame = {
+      obj:state.obj?.kind==='territory' ? territory.snapshot(state) : structuredClone(state.obj),
+      mines:state.mines?.slice(), clones:state.clones?.slice(),
+      t:state.t, r:state.r, gates:state.gates, gateIds:state.gateIds, items:state.items.slice(),
+      blocks:O.map === 2 ? state.blocks.map(b=>({...b})) : state.blocks,
+      trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice(), inventory:p.inventory?.slice()}))
+    }
+    // At impact the live positions still belong to the previous step.
+    for (const {p,x,y} of moves) {
+      const actor = frame.p[p.i]
+      actor.x = Math.max(0, Math.min(cols-1, x))
+      actor.y = Math.max(0, Math.min(rows-1, y))
+    }
+    if (this.frames.at(-1)?.t === frame.t) this.frames.pop()
+    this.frames.push(frame)
+    while (this.frames.length > 1 && this.frames[1].t <= frame.t-5000) this.frames.shift()
+    if (events.length) {
+      this.clips.push({frames:this.frames.slice(), events})
+      if (this.clips.length>6) this.clips.shift()
+    }
+  },
+  receive(state) {
+    // Guests only have the snapshots actually received from the host.
+    if (!this.state || this.state.serial !== state.serial || this.state.t > state.t) this.start(state)
+    const old = this.state.deaths.length
+    this.state = state
+    if (state.t !== this.frames.at(-1)?.t) this.capture(state, state.deaths.slice(old))
+  }
+}
+
+function showReplay() {
+  const clips = replay.clips
+  if (!clips.length) return
+  show('Eleme tekrarı', '<select id="clip" aria-label="Eleme"></select><canvas id="film"></canvas>'+
+    '<nav class="transport"><button id="toggle"></button><input type="range" id="seek" aria-label="Tekrar zamanı" min="0" step="1">'+
+    '<output id="elapsed"></output><select id="speed" aria-label="Oynatma hızı"><option value="0.5">0,5×</option><option value="1" selected>1×</option></select></nav>')
+  const film = by('film'), ctx = film.getContext('2d'), select = by('clip'), seek = by('seek')
+  film.width = canvas.width
+  film.height = canvas.height
+  clips.forEach(({events}, i) => select.add(new Option(events.map(elimination).join(' / '), i)))
+  let frames, events, duration, position, last, raf, drawn
+  function draw() {
+    const stamp = frames.at(-1).t-duration+position
+    const snap = frames.findLast(f => f.t <= stamp) || frames[0]
+    if (snap !== drawn) {
+      drawn = snap
+      cache = ''
+      paint(snap, ctx, 'run')
+      cache = ''
+    }
+    if (position >= duration) {
+      for (const e of events) {
+        const x = Math.max(10,Math.min(film.width-10,e.x*10+5))
+        const y = Math.max(10,Math.min(film.height-10,e.y*10+5))
+        ctx.beginPath()
+        ctx.arc(x,y,15,0,Math.PI*2)
+        ctx.strokeStyle = '#ff557a'
+        ctx.lineWidth = 5
+        ctx.stroke()
+      }
+    }
+    seek.value = position
+    text('elapsed', (position/1000).toFixed(1)+' / '+(duration/1000).toFixed(1)+' sn')
+  }
+  function stop() {
+    cancelAnimationFrame(raf)
+    raf = null
+    if (film.isConnected) text('toggle',position >= duration ? 'Yeniden' : 'Oynat')
+  }
+  function tick(now) {
+    if (!film.isConnected || !dialog.open) return
+    position = Math.min(duration, position + Math.max(0,now-last)*Number(by('speed').value))
+    last = now
+    draw()
+    if (position >= duration) stop()
+    else raf = requestAnimationFrame(tick)
+  }
+  function run() {
+    if (position >= duration) position = 0
+    last = performance.now()
+    text('toggle','Duraklat')
+    raf = requestAnimationFrame(tick)
+  }
+  select.onchange = () => {
+    stop()
+    const clip = clips[select.selectedIndex]
+    drawn = null
+    frames = clip.frames
+    events = clip.events
+    duration = Math.min(5000, frames.at(-1).t-frames[0].t)
+    seek.max = duration
+    position = 0
+    draw()
+    run()
+  }
+  seek.oninput = () => { position = Number(seek.value); stop(); draw() }
+  click('toggle', () => raf == null ? run() : stop())
+  dialog.addEventListener('close',stop,{once:true})
+  select.selectedIndex = clips.length-1
+  select.onchange()
+}
+</script>
 <script>
 'use strict'
 const $=q=>document.querySelector(q),by=id=>document.getElementById(id),click=(id,f)=>by(id).onclick=f
