@@ -6,15 +6,20 @@ from aiohttp import web, WSMsgType
 
 rooms = {}
 
-async def index(request):
-    return web.FileResponse(Path(__file__).with_name("index.html"))
+def asset(name):
+    path = Path(__file__).with_name(name)
+
+    async def serve(request):
+        return web.FileResponse(path)
+
+    return serve
 
 async def room(request):
     ws = web.WebSocketResponse(heartbeat=20, max_msg_size=65536)
     await ws.prepare(request)
     host = request.query.get('host')
     token = secrets.token_urlsafe(16) if host else request.query.get('room','')
-    if host in ('1','2'):
+    if host in ('1','2','3'):
         pair = [ws, None, host]
         rooms[token] = pair
         await ws.send_str('code '+token)
@@ -32,7 +37,7 @@ async def room(request):
                 if msg.type != WSMsgType.TEXT:
                     break
                 other = pair[1 if host else 0]
-                if other and (host or msg.data in ('0','1','2','3','4')):
+                if other and (host or msg.data in ('0','1','2','3','4','5','6')):
                     await other.send_str(msg.data)
     except (TimeoutError, ConnectionError):
         pass
@@ -44,6 +49,11 @@ async def room(request):
     return ws
 
 app = web.Application()
-app.add_routes([web.get('/', index), web.get('/room', room)])
+app.add_routes([web.get('/room', room)])
+for asset_name in ('index.html', 'arena.css', 'controls.js', 'bots.js', 'round.js',
+                   'map-store.js', 'editor-board.js', 'map-editor.js', 'portals.js',
+                   'powers.js', 'deployables.js', 'objectives.js', 'territory.js', 'modes.js', 'tournament.js'):
+    url = '/' if asset_name == 'index.html' else '/' + asset_name
+    app.router.add_get(url, asset(asset_name))
 if __name__ == '__main__':
     web.run_app(app, host='127.0.0.1', port=8765)

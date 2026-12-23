@@ -1,0 +1,10 @@
+// Produce a standalone copy for offline play without changing the source page.
+const { readFileSync, mkdirSync, writeFileSync } = require('node:fs')
+const { version } = require('./package.json')
+const read = file => readFileSync(file, 'utf8')
+const html = read('index.html')
+  .replace('<link rel="stylesheet" href="arena.css">', () => '<style>'+read('arena.css')+'</style>')
+  .replace(/<script src="([a-z-]+\.js)"><\/script>/g, (_, file) => '<script>'+read(file)+'</script>')
+if (/<script src=|<link rel="stylesheet"/.test(html)) throw Error('Paketlenmemiş dosya var.')
+mkdirSync('dist', { recursive:true })
+writeFileSync('dist/iz-'+version+'.html', html)

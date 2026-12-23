@@ -1,0 +1,15 @@
+{
+  "name": "iz-neon-arena",
+  "version": "2.3.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "benchmark": "node tests/bot-benchmark.js",
+    "build": "node pack.js",
+    "check": "npm audit --audit-level=high && npm test && npm run benchmark",
+    "pretest": "npm run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
