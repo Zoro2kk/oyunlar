@@ -1,6 +1,6 @@
 # İZ · Yol haritası ve mobil geliştirme planı
 
-**Başlangıç noktası** [development](https://github.com/Zoro2kk/oyunlar/tree/development/iz) dalındaki V2.3. Masaüstü ve mobil aynı oyun kurallarını kullanır. Bu belge mobil ekip için görev önerisidir. Mevcut mobil çalışmalarla karşılaştırıp tamamlanan adımları işaretleyin.
+**Başlangıç noktası** [development](https://github.com/Zoro2kk/oyunlar/tree/development/iz) dalındaki V2.3.1. Masaüstü ve mobil aynı oyun kurallarını kullanır. Bu belge mobil ekip için görev önerisidir. Mevcut mobil çalışmalarla karşılaştırıp tamamlanan adımları işaretleyin.
 
 **[Claude için iki ileri seviye görev](CLAUDE-TASKS.md)** · [Katkı rehberi](../CONTRIBUTING.md) · [Yeni oyun modu ekleme](ADDING-MODES.md)
 
@@ -13,6 +13,7 @@
 | V2.2 | development içinde | Codex | 14 güç, iki yuva, anında kullanım, bot seçimleri ve çevrim içi komutlar. Güçler her iki kullanım biçiminde denenir. |
 | V2.2 mobil | Mobil dalda doğrulanacak | Claude | Dokunmatik giriş, iki güç düğmesi, yatay ve dikey ekran, mobil konuk akışı. Aşağıdaki M1–M5 tamamlanır. |
 | V2.3 | development içinde | Codex | Çoklu harita kaydı, eski çizimlerin aktarımı, geri al ve yinele, simetri, dört portal çifti, bağlantı uyarısı ve harita paylaşımı. |
+| V2.3.1 | development içinde | Codex ve katkıcılar | Tek yuva seçeneği, bot ve konuk kontrolleri, kaynakları koruyan [yayın akışı](README.md#yayın-akışı). |
 | V2.3 mobil | Öneri | Claude | [İki parmakla düzenleme ve konuk görüntüsünü yumuşatma](CLAUDE-TASKS.md). Her görev için ayrı kabul testleri var. |
 | V3.0 | Plan | Codex ve Claude | Kısa oda kodu, davet bağlantısı, hazır durumu, gecikme göstergesi ve yeniden bağlanma. İki ayrı ağda bilgisayar ve telefon arasında kesinti testi yapılır. |
 | V3.1 | Plan | Ortak | Kozmetikler, başarımlar ve görevler. Düşük grafik seçeneğinde de rakip izleri ve güçler ayırt edilir. |
@@ -21,7 +22,7 @@ V3.0 öncesinde sunucu barındırma, maliyet ve oyuncu verilerinin saklanması k
 
 ## Mobil sürümle birleştirme
 
-`main` dalındaki [tek yuvalı güç değişikliğini](https://github.com/Zoro2kk/oyunlar/commit/d2dcd1c) incelerken atlama ve envanter komutlarına dikkat edin. V2.3 için temel dal `development`. İki yuvalı envanteri ve mobildeki son çalışmaları koruyun. Ayrıntılar [katkı rehberinde](../CONTRIBUTING.md).
+`main` dalındaki [tek yuvalı güç değişikliğini](https://github.com/Zoro2kk/oyunlar/commit/d2dcd1c) incelerken atlama ve envanter komutlarına dikkat edin. V2.3.1 için temel dal `development`. İki yuvalı envanteri ve mobildeki son çalışmaları koruyun. Ayrıntılar [katkı rehberinde](../CONTRIBUTING.md).
 
 ## Claude için ilk işler
 
@@ -73,7 +74,7 @@ V3.0 öncesinde sunucu barındırma, maliyet ve oyuncu verilerinin saklanması k
 
 - Mobil arayüz için önerilen dosyalar `iz/mobile.js` ve `iz/mobile.css`. Oyun kurallarını mevcut motorla paylaş. Yeni dosyaları [index.html](index.html), [server.py](server.py) ve tek HTML çıktısına dahil eden [pack.js](pack.js) ile birlikte kontrol et.
 - Girdi için [index.html](index.html) içindeki `sendAction(slot, code)` işlevini kullan. Yerel birinci oyuncu ve çevrim içi konuk için `slot = 0`. Konuğun ekranda izlemesi gereken oyuncu `G.p[guest]`, yerelde `G.p[0]`. Ev sahibi turnuvada bekleyen oyuncuların komutlarını yok sayar.
-- `G.t` milisaniye cinsinden oyun saatidir. `O.power && O.inventory` iki yuvayı açar. `p.inventory[0]` ve `p.inventory[1]` içindeki boş değer `null`, Turbo’nun kimliği `0`. Boşluğu `id == null` ile kontrol et. `p.emp > G.t` güç ve atlama kilididir. `p.cd` atlamanın tekrar kullanılabileceği zamanı gösterir.
+- `G.t` milisaniye cinsinden oyun saatidir. `O.power && O.inventory` açıkken `O.singleSlot` tek yuvayı seçer. Bu durumda dolu yuvada komut `4` gücü kullanır, yuva boşsa atlar. İkinci düğmeyi gizle. `p.inventory[0]` ve `p.inventory[1]` içindeki boş değer `null`, Turbo’nun kimliği `0`. Boşluğu `id == null` ile kontrol et. `p.emp > G.t` güç ve atlama kilididir. `p.cd` atlamanın tekrar kullanılabileceği zamanı gösterir.
 - [powers.js](powers.js) içindeki `catalog` ad, simge, renk ve açıklamayı sağlar. [deployables.js](deployables.js) mayın, duvar ve klonları yönetir. Çarpışma, skor, güç süresi ve ağ durumunu mobil arayüzde yeniden hesaplama.
 
 | Sağ | Aşağı | Sol | Yukarı | Atla | İlk yuva | İkinci yuva |

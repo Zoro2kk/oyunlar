@@ -6,7 +6,10 @@
 
 **[Katkı rehberi](../CONTRIBUTING.md)** · **[Yeni oyun modu ekle](ADDING-MODES.md)** · [Yol haritası](ROADMAP.md) · [Claude’un iki mobil görevi](CLAUDE-TASKS.md) · [Testler](#her-sürümde-denetim)
 
-## V2.3 nasıl denenir?
+## V2.3.1 nasıl denenir?
+
+**Güçler → Tek yuva → Kaydet ve yeni maç** yolunu izle. İlk oyuncu varsayılan olarak E ile saklanan gücü kullanır. Yuva boşken E iz atlar. İki yuvalı düzen için **Envanter · 2 yuva** seçeneğine dön. Bu ayar maçtaki tüm oyuncular ve botlar için geçerlidir.
+
 
 1. GitHub’da [İZ sürüm denetimi](https://github.com/Zoro2kk/oyunlar/actions/workflows/iz.yml?query=branch%3Adevelopment) sayfasını aç. `development` dalındaki yeşil onay işaretli çalışmayı seç.
 2. GitHub hesabınla giriş yaptıktan sonra sayfanın altındaki **Artifacts** bölümünden **iz-neon-arena** arşivini indir. ZIP’i çıkar ve içindeki HTML dosyasını güncel bir tarayıcıda aç.
@@ -47,7 +50,7 @@ Kesikli başlangıç bölgeleri ilk 20 adımı korur. Yola denk gelen soluk duva
 | Klon | En fazla 5 saniye süren, kendi rotasını izleyen bir kopya çıkarır. Kopya çarpışmaya girmez, alan veya puan kazanmaz. |
 | EMP | Rakiplerin 3 saniye atlamasını ve güç kullanmasını engeller. Envanter açıksa bu sırada güç depolanabilir. |
 
-**Güçler** menüsündeki üç seçenek
+**Güçler** menüsündeki dört seçenek
 
 - **Kapalı** ile sahada güç çıkmaz. Ayarlar’daki Kaos etkileri ayrıca yönetilir.
 - **Anında kullan** seçildiğinde toplanan güç hemen uygulanır. Aynı anda en fazla iki güç sahada kalır.
@@ -159,9 +162,17 @@ npm run check
 
 - [Tarayıcı testleri](tests/) eski kayıtları, kontrolleri, haritaları, güçleri, çarpışmaları, bot kararlarını, tur geçişlerini, tekrarları ve oda sunucusunu kapsar. WebRTC için yerel ICE adresi yoksa oda sunucusunun önerildiğini kontrol eder.
 - `npm run benchmark` beş hazır haritada her komşu seviye çifti için 50 başlangıç değerini iki başlangıç konumunda dener. Hızlanma ve daralma açıktır. Güçler 15 saniyelik aralıklarla çıkar. 90 saniyede bitmeyen turlar ayrı sayılır. Üst seviye daha fazla tur kazanamazsa kontrol başarısız olur.
-- [GitHub Actions](../.github/workflows/iz.yml) development ve main dallarına gönderilen değişikliklerde, İZ ile ilgili çekme isteklerinde ve `v*` veya `iz-v*` etiketlerinde aynı kontrolleri çalıştırır. Başarılı çalışmada tek dosyalı oyun indirilebilir. Otomatik dağıtım yapılmaz.
+- [GitHub Actions](../.github/workflows/iz.yml) development ve main dallarına gönderilen değişikliklerde, İZ ile ilgili çekme isteklerinde ve `v*` veya `iz-v*` etiketlerinde aynı kontrolleri çalıştırır. Başarılı çalışmada tek dosyalı oyun indirilebilir. Bu denetim canlı siteye yazmaz. GitHub Pages kendi yayın işlemini `main` güncellenince başlatır.
 
-Yayın öncesi kontrol listesi
+## Yayın akışı
+
+1. `development` üzerinde sürümü `package.json`, `package-lock.json` ve `iz/index.html` içinde güncelle. `npm run check` hem web sayfasını hem tek dosyalı sürümü test eder. Başlık, sürüm etiketi ve paket numarası eşleşmelidir.
+2. [Yayın farkını incele](https://github.com/Zoro2kk/oyunlar/compare/main...development). PR açarken hedef `main`, kaynak `development` olmalı. Kaynak dosyalarını, testleri, belgeleri ve iş akışını koru. Son denetim geçince repo sahibi normal bir birleştirme commit’i ile yayınlayabilir.
+3. GitHub Pages, `main` kökünden [oyun sayfasını](https://zoro2kk.github.io/oyunlar/iz/) ve sayfanın kullandığı JS ve CSS dosyalarını sunar. [Pages yapılandırması](../_config.yml) testleri, araçları ve belgeleri web çıktısından ayırır. Diğer kök HTML sayfaları yerinde kalır.
+4. [Pages dağıtımı](https://github.com/Zoro2kk/oyunlar/actions/workflows/pages/pages-build-deployment) tamamlanınca canlıdaki sürüm etiketini ve güç menüsünü kontrol et. Hatalı yayında ilgili birleştirmeyi geri alan bir PR aç.
+5. Çevrim dışı dağıtım için Actions içindeki `iz-neon-arena` arşivini veya `npm run build` ile üretilen `iz/dist/iz-<sürüm>.html` dosyasını paylaş. Bu dosyayı `iz/index.html` üzerine kopyalama. `dist/` Git dışında kalır.
+
+### Yayın öncesi kontrol listesi
 
 - [ ] Sürüm numarasını ve sürüm notlarını güncelle. Temiz kurulumla `npm run check` çalıştır.
 - [ ] İki, üç ve dört oyunculu birer maç oyna. Profil, mod, harita ve tuş ayarlarının yeniden yüklemede korunduğunu denetle.

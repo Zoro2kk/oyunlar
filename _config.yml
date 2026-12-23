@@ -1,0 +1,18 @@
+# Pages serves the root HTML pages and the editable İZ entry point with its
+# relative JS/CSS assets. Keep tooling and documentation in GitHub only.
+exclude:
+  - CONTRIBUTING.md
+  - iz/ADDING-MODES.md
+  - iz/CLAUDE-TASKS.md
+  - iz/README.md
+  - iz/ROADMAP.md
+  - iz/tests
+  - iz/server.py
+  - iz/package.json
+  - iz/package-lock.json
+  - iz/pack.js
+  - iz/playwright.config.js
+  - iz/dist
+  - iz/node_modules
+  - iz/test-results
+  - iz/playwright-report

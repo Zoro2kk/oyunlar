@@ -143,3 +143,20 @@ test('a shielded bot chooses a mine as a last escape when trapped by walls', asy
   })
   expect(result).toEqual([true, 20, 21, false])
 })
+
+test('Tek yuva doluyken bot da atlamak için önce gücü kullanır',async({page})=>{
+  const result=await page.evaluate(()=>{
+    O.singleSlot=true
+    mode='run'
+    const bot=G.p[1]
+    bot.inventory=[2]
+    G.trail[key(21,20)]=[0,0,-1]
+    G.blocks=[{x:20,y:19,w:1,h:1},{x:20,y:21,w:1,h:1}]
+    brain(bot)
+    const before=bot.jump
+    useBotInventory(bot)
+    brain(bot)
+    return [before,bot.shield,bot.jump,bot.inventory]
+  })
+  expect(result).toEqual([false,true,true,[null]])
+})

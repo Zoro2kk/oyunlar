@@ -2,7 +2,7 @@
 
 V2.3 ile birlikte planlanan işler. Bu sayfa uygulama ve test talimatıdır. Çalışmaya başlamadan önce kendi mobil dalındaki son değişikliklerle `origin/development` arasındaki farkı incele. Mevcut mobil işlerini koru. Bitmiş bir özellik varsa önce aşağıdaki kabul testlerini çalıştır.
 
-Her görev için [katkı rehberindeki](../CONTRIBUTING.md) akışla ayrı bir çalışma dalı ve hedefi `development` olan bir PR kullanabilirsin. İlk görevden başla. İki görev birbirinden bağımsız. Telefon girişleri [yol haritasındaki](ROADMAP.md) ortak komutları kullanmalı. Özellikle atlama `4`, güç yuvaları `5` ve `6`.
+Her görev için [katkı rehberindeki](../CONTRIBUTING.md) akışla ayrı bir çalışma dalı ve hedefi `development` olan bir PR kullanabilirsin. İlk görevden başla. İki görev birbirinden bağımsız. Telefon girişleri [yol haritasındaki](ROADMAP.md) ortak komutları kullanmalı. İki yuvalı modda atlama `4`, güç yuvaları `5` ve `6`. Tek yuva doluyken `4` gücü kullanır, boşken atlar.
 
 ## 1. Harita editöründe çoklu dokunma
 

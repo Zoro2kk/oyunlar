@@ -165,6 +165,23 @@ test('Oda sunucusu konuk tuşlarını yalnızca kendi envanterine iletir',async(
       await p.waitForFunction(()=>G.p[1].shield&&G.p[1].magnet>G.t)
       expect(await p.evaluate(()=>G.p.map(p=>p.inventory))).toEqual([[2,7],[null,null]])
     }
+    await host.evaluate(()=>{
+      O.singleSlot=true
+      reset()
+      G.items=[]
+      for (const p of G.p) {
+        p.inventory=[2]
+        p.next=10000
+      }
+      play()
+    })
+    await client.waitForFunction(()=>mode==='run' && O.singleSlot && G.p[1].inventory[0]===2)
+    await expect(client.locator('#scores article').last().locator('kbd')).toHaveText(['E'])
+    await client.keyboard.press('e')
+    for (const p of [client,host]) {
+      await p.waitForFunction(()=>G.p[1].shield)
+      expect(await p.evaluate(()=>G.p.map(p=>p.inventory))).toEqual([[2],[null]])
+    }
   }finally{await client.close()}
 })
 

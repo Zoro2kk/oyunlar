@@ -72,7 +72,7 @@ dialog:has(#gameGrid){width:min(94vw,730px);background:linear-gradient(145deg,#1
 /* Power selection and the two inventory slots. */
 #loadout.active{color:#68e6fc;border-color:#4387a5}
 dialog:has(#pool){width:min(94vw,820px);background:linear-gradient(155deg,#1c1e3e,#111229)}
-#usage{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0}
+#usage{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0}
 #usageHint{margin:6px 0 14px;font-size:13px}
 #poolBar strong{margin-right:auto;color:#d5daef}
 #poolBar button{font-size:12px;padding:6px 10px}
@@ -86,6 +86,8 @@ dialog:has(#pool){width:min(94vw,820px);background:linear-gradient(155deg,#1c1e3
 #pool [aria-pressed=true]::after{content:"✓";color:#15162c;background:var(--tone);border-color:var(--tone)}
 #pool small{display:block;font:400 12px system-ui;color:#b9bdd8;letter-spacing:0;margin-top:2px}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.powerSlot:only-child{grid-column:1/-1}
+@media(max-width:620px){#usage{grid-template-columns:1fr 1fr}}
 .slots.locked{opacity:.5}
 .powerSlot{display:flex;align-items:center;gap:6px;border-radius:5px;background:#0b0d21;padding:4px;color:#9094b6;min-width:0;font:600 12px system-ui}
 .powerSlot kbd{padding:2px 5px;border:1px solid #4c5170;border-radius:4px;background:#1d203c;color:#dedff4;min-width:21px;text-align:center;font:700 11px monospace}

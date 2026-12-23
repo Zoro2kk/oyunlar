@@ -25,7 +25,7 @@ function useBotInventory(p) {
       trails++
       if (trail[0] === p.i) own++
       const u = entryX + dx[d], v = entryY + dy[d]
-      if (O.jump && p.cd <= G.t && G.trail[key(entryX, entryY)] && freePath(u, v)) {
+      if (O.jump && !O.singleSlot && p.cd <= G.t && G.trail[key(entryX, entryY)] && freePath(u, v)) {
         const [a, b] = portals.exit(u, v)
         if (freePath(a, b) && !mined(a, b)) clear++
       }
@@ -106,7 +106,8 @@ const brain = (() => {
     for (const clone of G.clones || []) {
       if (clone.until > G.t && botOpponent(p, clone.owner)) rivals.push(clone)
     }
-    const canJump = O.jump && p.cd <= G.t && !(p.emp > G.t)
+    const holding = O.power && O.inventory && O.singleSlot && p.inventory[0] != null
+    const canJump = O.jump && !holding && p.cd <= G.t && !(p.emp > G.t)
     const ghost = p.ghost > G.t
     const period = p.period || 95
     const shrink = O.shrink && G.r < rows / 2 - 10 && 15000 - G.t % 15000 <= period * 4

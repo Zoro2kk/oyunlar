@@ -86,6 +86,8 @@ git merge upstream/development
 
 Repo sahibi düzenli katkıda bulunacak birini GitHub’da **Settings → Collaborators → Add people** yoluyla davet edebilir. Fork üzerinden katkı için davet gerekmez.
 
-[Dal farklarını](https://github.com/Zoro2kk/oyunlar/compare/main...development) özellikle kontroller açısından inceleyin. `main` üzerindeki [tek yuvalı sürümde](https://github.com/Zoro2kk/oyunlar/commit/d2dcd1cfb44a788f7b23c186ad7ee0ae5c1570a4) yetenek tuşu yuva doluyken gücü etkinleştiriyor, boşken atlama komutu veriyor. `development` üzerinde `sendAction(slot, code)` atlama için `4`, iki envanter yuvası için `5` ve `6` kullanıyor.
+[Yayın akışını](iz/README.md#yayın-akışı) izle. Tarayıcıda çalışan kaynaklar, testler ve rehberler iki dalda da korunmalı. İndirilebilir HTML paketi Actions çıktısıdır.
+
+V2.3.1 ile `sendAction(slot, 4)` tek yuva doluyken gücü kullanır. Boşken atlar. İki yuvalı modda atlama için `4`, güçler için `5` ve `6` kullanılır.
 
 Mevcut mobil çalışmayı kendi dalında koruyun. Ortak dosyalarda yalnızca ilgili değişiklikleri taşıyın. Özellikle `iz/index.html` dosyasını diğer daldaki kopyayla bütünüyle değiştirmeyin. [Mobil kontrol listesini](iz/ROADMAP.md) izleyip telefon ve klavye girişlerini birlikte deneyin. Mobil PR’ın hedefi de `development`. Repo sahibi yayın öncesinde `development` → `main` değişikliklerini ayrıca inceleyebilir.
