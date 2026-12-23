@@ -51,6 +51,7 @@ Kesikli başlangıç bölgeleri ilk 20 adımı korur. Yola denk gelen soluk duva
 
 - **Kapalı** ile sahada güç çıkmaz. Ayarlar’daki Kaos etkileri ayrıca yönetilir.
 - **Anında kullan** seçildiğinde toplanan güç hemen uygulanır. Aynı anda en fazla iki güç sahada kalır.
+- **Tek yuva** seçildiğinde dolu yuvayla ikinci bir güç alamazsın. Güç yerde kalır ve boş yuvası olan bir rakip alabilir. Atlama tuşu (ilk oyuncu için varsayılan E) önce saklanan gücü kullanır. Yuva boşken iz atlama açıksa aynı tuşla atlarsın.
 - **Envanter** açıkken ilk boş yuva dolar. İki yuva da doluysa güç yerde kalır. Geçerli hedef yoksa Zaman bükme, Portal, Mayın, Duvar ve Klon harcanmaz. Elendiğinde ve yeni turda yuvalar sıfırlanır. Haritada en fazla oyuncu sayısı kadar güç bulunur.
 
 İstediğin güçleri tek tek seçebilir veya **Tümü** ile 14 gücü açabilirsin. **Sadece yeniler** V2.2’deki yedi gücü seçer. Yeni bir gücün çıkma aralığı 5, 10, 15, 20 veya 30 saniyedir. Ev sahibinin güç seçimi tüm oyunculara uygulanır. Önceki sürümden gelen özel tuş ayarları korunur. Eski bir atama yeni güç tuşuyla çakışırsa yeni tuş boş bir tuşa atanır.

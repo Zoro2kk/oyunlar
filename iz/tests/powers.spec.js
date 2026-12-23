@@ -189,3 +189,27 @@ test('1280 × 720 masaüstünde iki yuva ve alt menü ekrana sığar',async({pag
   const bottom = await page.locator('footer').evaluate(el=>el.getBoundingClientRect().bottom)
   expect(bottom).toBeLessThanOrEqual(720)
 })
+
+test('Tek yuva doluyken ikinci güç yerde kalır, aynı tuş güçten sonra atlar',async({page})=>{
+  await page.click('#loadout')
+  await page.click('[data-use="single"]')
+  await page.click('#savePowers')
+  await page.reload()
+  await expect(page.locator('#scores .powerSlot')).toHaveCount(2)
+  const result=await page.evaluate(()=>{
+    mode='run'
+    G.ready=0
+    const p=G.p[0]
+    G.items=[{x:p.x,y:p.y,type:0}]
+    collectPowers()
+    G.items=[{x:p.x,y:p.y,type:2}]
+    collectPowers()
+    const before=[...p.inventory,G.items.length]
+    sendAction(0,4)
+    const used=p.turbo>G.t && p.inventory[0]===null && !p.jump
+    sendAction(0,4)
+    collectPowers()
+    return [before,used,p.jump,p.inventory,G.items.length]
+  })
+  expect(result).toEqual([[0,1],true,true,[2],0])
+})
