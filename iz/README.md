@@ -6,14 +6,14 @@
 
 **[Katkı rehberi](../CONTRIBUTING.md)** · **[Yeni oyun modu ekle](ADDING-MODES.md)** · [Yol haritası](ROADMAP.md) · [Claude’un iki mobil görevi](CLAUDE-TASKS.md) · [Testler](#her-sürümde-denetim)
 
-## V2.3.1 nasıl denenir?
-
-**Güçler → Tek yuva → Kaydet ve yeni maç** yolunu izle. İlk oyuncu varsayılan olarak E ile saklanan gücü kullanır. Yuva boşken E iz atlar. İki yuvalı düzen için **Envanter · 2 yuva** seçeneğine dön. Bu ayar maçtaki tüm oyuncular ve botlar için geçerlidir.
-
+## V2.4 nasıl denenir?
 
 1. GitHub’da [İZ sürüm denetimi](https://github.com/Zoro2kk/oyunlar/actions/workflows/iz.yml?query=branch%3Adevelopment) sayfasını aç. `development` dalındaki yeşil onay işaretli çalışmayı seç.
 2. GitHub hesabınla giriş yaptıktan sonra sayfanın altındaki **Artifacts** bölümünden **iz-neon-arena** arşivini indir. ZIP’i çıkar ve içindeki HTML dosyasını güncel bir tarayıcıda aç.
-3. **Haritalar → Yörünge örneğini ekle → Kaydet ve seç** yoluyla iki portal çiftli örnek haritayı aç. **Oyna** düğmesine bas. Tek başına deneyeceksen Profiller’den diğer oyuncular için Bot’u seç. Dördüncü oyuncu başlangıçta bottur.
+3. **Oyun modu** menüsünden **Kristal Avı**, **Sıcak Bölge** veya **Eleme Ligi** seç. **Seç ve yeni maç** düğmesine bas.
+4. **Haritalar → Yörünge örneğini ekle → Kaydet ve seç** yoluyla iki portal çiftli örnek haritayı aç. **Oyna** düğmesine bas. Tek başına deneyeceksen Profiller’den diğer oyuncular için Bot’u seç. Dördüncü oyuncu başlangıçta bottur.
+
+**Güçler → Tek yuva → Kaydet ve yeni maç** yolunu izle. İlk oyuncu varsayılan olarak E ile saklanan gücü kullanır. Yuva boşken E iz atlar. İki yuvalı düzen için **Envanter · 2 yuva** seçeneğine dön. Bu ayar maçtaki tüm oyuncular ve botlar için geçerlidir.
 
 Bu sürümü denemek için ana dalı değiştirmene gerek yok. Yayına almak istediğinde [main ve development arasındaki farkları](https://github.com/Zoro2kk/oyunlar/compare/main...development) incele. Mobil sürümdeki değişikliklerle çakışmaları çöz ve testlerin geçtiğini doğrula.
 
@@ -71,9 +71,12 @@ Kesikli başlangıç bölgeleri ilk 20 adımı korur. Yola denk gelen soluk duva
 | Enfeksiyon | 3–4 | Bir oyuncu enfekte başlar. Çarpan veya taşıyana 2 kare yaklaşan oyuncular enfekte olarak döner. 60 saniye sağlıklı kalanların her biri puan alır. Herkes enfekte olursa ilk taşıyan kazanır. |
 | Takım Savaşı | 4 | 1 ve 3, 2 ve 4’e karşı oynar. Tüm izler tehlikelidir. Rakip takım elenince iki takım arkadaşı da puan alır. |
 | Üç Can | 2–4 | Çarpınca bir can kaybedersin. Son canı kalan oyuncu kazanır. |
+| Kristal Avı | 2–4 | Kristale 2 kare yaklaş. Aynı anda birden fazla oyuncu ulaşırsa en yakındaki alır. İlk 7 kristali toplayan veya 60 saniye sonunda en çok kristali olan kazanır. |
+| Sıcak Bölge | 2–4 | Çemberin içinde tek başına kaldığın süre sayılır. Rakip girince sayaç durur. Bölge 9 saniyede bir taşınır. 45 saniyede en uzun süreyi toplayan kazanır. |
+| Eleme Ligi | 2–4 | Rakiplerini eleyerek 5 elemeye ulaş veya 60 saniye sonunda en çok elemeyi yap. Kesik pembe halka liderleri gösterir. Kendi izine çarpmak ve kafa kafaya çarpışmak eleme kazandırmaz. |
 | Turnuva | 4 | İlk yarı finalde 1 ve 2, ikincide 3 ve 4 karşılaşır. Yarı final galipleri finalde oynar. Beraberlikte aynı eşleşme tekrarlanır. |
 
-Turnuva dışında galibiyet başına bir puan alırsın. **Ayarlar** menüsünden 1, 3, 5, 10 veya 15 puanlık maç seçebilirsin. Eşitlikte tur puanı verilmez. Kral ve Bomba’da devirden sonra 1,5 saniyelik koruma vardır. Kral, Yarış, Alan Kapmaca, Enfeksiyon ve canın kaldığı sürece Üç Can’da çarpışmadan 1,2 saniye sonra boş bir yolda yeniden başlarsın. Yol yoksa oyun tekrar dener. Üç Can’da herkes 5 saniye boyunca arenaya dönemezse tur berabere biter.
+Turnuva dışında galibiyet başına bir puan alırsın. **Ayarlar** menüsünden 1, 3, 5, 10 veya 15 puanlık maç seçebilirsin. Eşitlikte tur puanı verilmez. Kral ve Bomba’da devirden sonra 1,5 saniyelik koruma vardır. Kral, Yarış, Alan Kapmaca, Enfeksiyon, Kristal Avı, Sıcak Bölge, Eleme Ligi ve canın kaldığı sürece Üç Can’da çarpışmadan 1,2 saniye sonra boş bir yolda yeniden başlarsın. Yol yoksa oyun tekrar dener. Üç Can’da herkes 5 saniye boyunca arenaya dönemezse tur berabere biter.
 
 ## Bot ve maç ayarları
 
@@ -86,11 +89,13 @@ Turnuva dışında galibiyet başına bir puan alırsın. **Ayarlar** menüsünd
 | Zor | 96 kareye kadar | Rakibin önündeki 4 adımı inceler ve yolunu kesmeye çalışır. |
 | Usta | 180 kareye kadar | Rakibin önündeki 8 adımı inceler ve arena sınırına yaklaşırken dönüş alanı bırakır. |
 
+Kristal Avı’nda Kolay bot en yakın kristale yönelir. Normal bot o kristale giden yolu arar. Zor ve Usta botlar tüm kristallere giden yolları portalları da hesaba katarak karşılaştırır. Sıcak Bölge’de çemberin içinde dönmeye, Eleme Ligi’nde öndeki rakibin yolunu kesmeye çalışırlar. Hareketli duvarların bir sonraki konumunu da hesaba katarlar.
+
 Tüm seviyelerde botlar oyuncularla aynı hareket hızı, güç ve atlama kurallarını kullanır. Tarama alanı, bir yönü değerlendirirken bakılan erişilebilir kare sayısıdır. Daha yüksek seviye her turu kazanmayı garanti etmez.
 
 - **Ayarlar** menüsünde Klasik, Yıldırım veya Kaos’u seç. Kayıttan önce kuralları değiştirebilirsin. Yıldırım’da oyun hızlanır ve arena daralır. Kaos’ta güçler, rastgele başlangıç ve engeller açılır. Seçili harita ve ses ayarları korunur.
 - **Tuşlar** menüsünde bir eylemi seçip yeni tuşa bas. Kaydettiğinde aynı cihazda sonraki maçlar da bu tuşları kullanır. Boşluk ayrılmıştır.
-- **Eleme bildirimi** sırasında ok, eleyen oyuncudan elenene gider. Kendi izine, duvara veya başka oyuncuyla aynı kareye çarptığında kimseye eleme yazılmaz.
+- **Eleme bildirimi** sırasında ok, eleyen oyuncudan elenene gider. Kendi izine, sabit bir duvara veya başka oyuncuyla aynı kareye çarptığında kimseye eleme yazılmaz.
 - **Tekrar izle** ile tur bittiğinde son altı eleme anının beşer saniyelik tekrarını izleyebilirsin. Kısa turlarda yalnızca oynanan süre gösterilir. Aynı anda elenenlerin klibi ortaktır. Görüntüyü durdurabilir, zaman çubuğunu sürükleyebilir veya yarı hızda izleyebilirsin. Tekrarlar sonraki turda silinir. Konuk yalnızca bağlı olduğu sürede aldığı kareleri görür.
 - **İstatistikler** tur ve maç boyunca hayatta kalınan süreyi, eleme sayısını, toplanan güçleri, atlamaları ve puanı gösterir. **Rövanş** aynı ayarlarla skoru ve maç istatistiklerini sıfırlar. Yerel liderlik geçmişi korunur.
 
@@ -130,7 +135,7 @@ python -m pip install "aiohttp>=3.10,<4"
 python server.py
 ```
 
-Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js`, `/modes.js`, `/tournament.js`, `/objectives.js`, `/territory.js`, `/powers.js`, `/deployables.js`, `/map-store.js`, `/editor-board.js`, `/map-editor.js`, `/portals.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
+Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js`, `/modes.js`, `/tournament.js`, `/objectives.js`, `/challenges.js`, `/territory.js`, `/powers.js`, `/deployables.js`, `/map-store.js`, `/editor-board.js`, `/map-editor.js`, `/portals.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
 
 ## Geliştirme geçmişi
 
@@ -143,7 +148,7 @@ Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağ
 - [map-editor.js](map-editor.js) harita kitaplığını ve oyun alanına yerleştirmeyi, [editor-board.js](editor-board.js) çizim ve geri alma araçlarını, [map-store.js](map-store.js) eski kayıtları ve paylaşım kodlarını, [portals.js](portals.js) portal geçişlerini yönetir.
 - [index.html](index.html) oyun arayüzünü, CSS stillerini ve JavaScript kodunu içerir. Harita üretimi için `makeLayout()` ve `setup()`, oyun kuralları için `update()`, Canvas çizimi için `paint()` işlevlerine bak. Profil ve ayarlar `localStorage` içinde tutulur.
 - [bots.js](bots.js) içindeki `brain()` yön ve atlama kararlarını verir. [controls.js](controls.js) tuş seçimlerini yönetir. [round.js](round.js) hazır kuralları, eleme kayıtlarını, istatistikleri ve tekrarları yönetir.
-- [modes.js](modes.js) mod seçimini, takım kurallarını, enfeksiyonu, canları ve yeniden doğmayı yönetir. [objectives.js](objectives.js) Kral, Bomba ve Yarış’ı, [territory.js](territory.js) alan hesaplarını, [tournament.js](tournament.js) turnuva tablosunu içerir.
+- [modes.js](modes.js) mod seçimini, takım kurallarını, enfeksiyonu, canları ve yeniden doğmayı yönetir. [objectives.js](objectives.js) Kral, Bomba ve Yarış’ı, [challenges.js](challenges.js) Kristal Avı, Sıcak Bölge ve Eleme Ligi’ni, [territory.js](territory.js) alan hesaplarını, [tournament.js](tournament.js) turnuva tablosunu içerir.
 - [powers.js](powers.js) güç listesini, toplama ve envanter kurallarını, efektleri ve Zaman bükme geçmişini yönetir. [deployables.js](deployables.js) mayın, duvar ve klonların yerleşimini, süresini ve çizimini yönetir.
 - [server.py](server.py) isteğe bağlı Python ve aiohttp tabanlı WebSocket oda sunucusudur. Dört yerel tarayıcı oturumunda test edildi. Farklı ağlardan bağlantı henüz doğrulanmadı.
 

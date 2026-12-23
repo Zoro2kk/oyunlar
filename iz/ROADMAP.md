@@ -1,6 +1,6 @@
 # İZ · Yol haritası ve mobil geliştirme planı
 
-**Başlangıç noktası** [development](https://github.com/Zoro2kk/oyunlar/tree/development/iz) dalındaki V2.3.1. Masaüstü ve mobil aynı oyun kurallarını kullanır. Bu belge mobil ekip için görev önerisidir. Mevcut mobil çalışmalarla karşılaştırıp tamamlanan adımları işaretleyin.
+**Başlangıç noktası** [development](https://github.com/Zoro2kk/oyunlar/tree/development/iz) dalındaki V2.4. Masaüstü ve mobil aynı oyun kurallarını kullanır. Bu belge mobil ekip için görev önerisidir. Mevcut mobil çalışmalarla karşılaştırıp tamamlanan adımları işaretleyin.
 
 **[Claude için iki ileri seviye görev](CLAUDE-TASKS.md)** · [Katkı rehberi](../CONTRIBUTING.md) · [Yeni oyun modu ekleme](ADDING-MODES.md)
 
@@ -15,6 +15,7 @@
 | V2.3 | development içinde | Codex | Çoklu harita kaydı, eski çizimlerin aktarımı, geri al ve yinele, simetri, dört portal çifti, bağlantı uyarısı ve harita paylaşımı. |
 | V2.3.1 | development içinde | Codex ve katkıcılar | Tek yuva seçeneği, bot ve konuk kontrolleri, kaynakları koruyan [yayın akışı](README.md#yayın-akışı). |
 | V2.3 mobil | Öneri | Claude | [İki parmakla düzenleme ve konuk görüntüsünü yumuşatma](CLAUDE-TASKS.md). Her görev için ayrı kabul testleri var. |
+| V2.4 | development içinde | Codex | Kristal Avı, Sıcak Bölge ve Eleme Ligi. Zor ve Usta botlar alternatif yolları karşılaştırır, bölgeyi savunur ve hareketli duvarlardan kaçınır. |
 | V3.0 | Plan | Codex ve Claude | Kısa oda kodu, davet bağlantısı, hazır durumu, gecikme göstergesi ve yeniden bağlanma. İki ayrı ağda bilgisayar ve telefon arasında kesinti testi yapılır. |
 | V3.1 | Plan | Ortak | Kozmetikler, başarımlar ve görevler. Düşük grafik seçeneğinde de rakip izleri ve güçler ayırt edilir. |
 
@@ -22,7 +23,7 @@ V3.0 öncesinde sunucu barındırma, maliyet ve oyuncu verilerinin saklanması k
 
 ## Mobil sürümle birleştirme
 
-`main` dalındaki [tek yuvalı güç değişikliğini](https://github.com/Zoro2kk/oyunlar/commit/d2dcd1c) incelerken atlama ve envanter komutlarına dikkat edin. V2.3.1 için temel dal `development`. İki yuvalı envanteri ve mobildeki son çalışmaları koruyun. Ayrıntılar [katkı rehberinde](../CONTRIBUTING.md).
+`main` dalındaki [tek yuvalı güç değişikliğini](https://github.com/Zoro2kk/oyunlar/commit/d2dcd1c) incelerken atlama ve envanter komutlarına dikkat edin. V2.4 için temel dal `development`. İki yuvalı envanteri ve mobildeki son çalışmaları koruyun. Ayrıntılar [katkı rehberinde](../CONTRIBUTING.md).
 
 ## Claude için ilk işler
 
@@ -67,7 +68,7 @@ V3.0 öncesinde sunucu barındırma, maliyet ve oyuncu verilerinin saklanması k
 
 - [ ] `iz/tests/mobile.spec.js` içinde dokunma, çift tetiklenme, yön değiştirme, envanter ve pencere boyutu senaryolarını ekle.
 - [ ] Android Chrome ve iOS Safari’de en az birer gerçek cihaz denemesi yap. Cihaz, tarayıcı sürümü, ekran yönü, FPS ve gördüğün hataları PR’a yaz. Emülasyon sonuçlarını ayrı belirt.
-- [ ] Klasik, Alan Kapmaca, Takım Savaşı ve Turnuva’yı özellikle dene. Diğer modlarda başlatma ve tur geçişini kontrol et.
+- [ ] Klasik, Alan Kapmaca, Takım Savaşı ve Turnuva’yı özellikle dene. Kristal Avı, Sıcak Bölge ve Eleme Ligi’nde konuk ekranındaki hedefleri ve skorları ev sahibiyle karşılaştır. Diğer modlarda başlatma ve tur geçişini kontrol et.
 - [ ] Masaüstü klavye ve bot testlerinin de geçtiğini doğrula. PR’a yatay ve dikey ekran görüntüsü, denediğin commit ve açık kalan maddeleri ekle.
 
 ## Paylaşılan kod ve komutlar

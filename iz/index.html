@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.3.1</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.4.0</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171831'/%3E%3Cpath stroke='%2343faff' stroke-width='4' d='M0 21H15V11H22' fill='none'/%3E%3Cpath d='M20 5V17L30 11Z' fill='%23ccff5b'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#20204b,#090918 68%);min-height:100vh;color:#f4f5ff;font:14px system-ui;display:grid;place-items:center;color-scheme:dark}
@@ -7,7 +7,7 @@ nav,header,footer,#scores,.row{display:flex;align-items:center;gap:7px;flex-wrap
 button,select,input,textarea{font:600 13px system-ui;border:1px solid #424269;border-radius:9px;color:white;background:#20203e;padding:9px;min-width:0}button,select,label,input[type=color]{cursor:pointer}button:hover{border-color:#ada1ff}button:disabled{opacity:.5;cursor:default}.hot{background:#ccff5b;color:#111421;border:0;padding:11px 22px}#scores{margin:10px 0;flex-wrap:nowrap}article{background:#171833;flex:1;min-width:0;padding:8px 13px;border-bottom:2px solid;border-radius:10px;font-weight:bold;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}b{float:right;font:800 21px monospace}article small{display:block;margin-top:4px}section{position:relative;isolation:isolate}canvas{display:block;width:100%;border-radius:12px;outline:2px solid #52517a;background:#0c0d20}aside{position:absolute;inset:0;display:grid;place-content:center;text-align:center;justify-items:center;background:#09091838}h2{margin:0;font:italic 1000 clamp(26px,5vw,66px) Arial;letter-spacing:-.055em;text-shadow:0 4px #583bbc;overflow-wrap:anywhere}p,footer{color:#c7c8e4;line-height:1.55}aside p{background:#101128ea;padding:6px 12px;border-radius:9px}footer{margin-top:10px;font-size:12px}dialog{background:#171831;border:1px solid #535682;border-radius:18px;color:white;width:min(94vw,660px);padding:22px}dialog::backdrop{background:#060617c9}h3{font-size:22px;margin:0 0 14px}label{display:flex;align-items:center;gap:6px;background:#222343;border-radius:9px;padding:9px}input{accent-color:#ccff5b}input[type=color]{padding:2px;height:38px;width:40px}.row{margin:10px 0}.group{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:6px;margin:12px 0}textarea{width:100%;height:66px}#cup{font-size:54px;animation:win .65s infinite alternate} @keyframes win{to{transform:translateY(-10px) rotate(7deg)}}[hidden]{display:none!important}#msg{color:#ccff5b}#clock{font:700 13px monospace;color:#cbff56}#panel{max-width:95%}
 article small{white-space:normal;overflow-wrap:anywhere}article span{display:block;overflow:hidden;text-overflow:ellipsis}</style>
 <link rel="stylesheet" href="arena.css">
-<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.3.1</span></h1><nav>
+<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.4.0</span></h1><nav>
 <select id="count"><option value="2">2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select>
 <button id="games">Oyun modu</button><button id="profile">Profiller</button><button id="modes">Ayarlar</button><button id="loadout">Güçler</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="full" title="Tam ekran">⛶</button></nav></header>
 <div id="scores"></div>
@@ -35,6 +35,7 @@ article small{white-space:normal;overflow-wrap:anywhere}article span{display:blo
 <script src="powers.js"></script>
 <script src="modes.js"></script>
 <script src="tournament.js"></script>
+<script src="challenges.js"></script>
 <script src="objectives.js"></script>
 <script src="territory.js"></script>
 <script src="bots.js"></script>
@@ -215,7 +216,7 @@ function free(x,y){return !solid(x,y)&&!G.trail[key(x,y)]&&!G.mines.some(m=>m.x=
 function place(reserved){
  for(let j=0;j<150;j++){
  let x=G.r+2+rand(cols-2*G.r-4),y=G.r+2+rand(rows-2*G.r-4)
- if(!reserved?.has(key(x,y))&&free(x,y)&&!G.items.some(item=>Math.hypot(x-item.x,y-item.y)<4)&&!G.gates.some(([a,b])=>a===x&&b===y))return {x,y}
+ if(!reserved?.has(key(x,y))&&!challenges.protectedPoint(x,y)&&free(x,y)&&!G.items.some(item=>Math.hypot(x-item.x,y-item.y)<4)&&!G.gates.some(([a,b])=>a===x&&b===y))return {x,y}
  }
 }
 function spawn(reserved){
@@ -273,6 +274,12 @@ function steer(p,d){
  if(p.q.length<2&&d%2!==(p.q.length?p.q[p.q.length-1]:p.d)%2)p.q.push(d)
 }
 function freePath(x,y){return !solid(x,y)&&!G.trail[key(x,y)]&&!G.p.some(p=>p.live&&p.x===x&&p.y===y)}
+// Shared by the simulation and the bots' one-step wall forecast.
+function wallStep(b){
+ const canMove=v=>b.y+v>=3&&b.y+v+b.h<=rows-3&&!G.items.some(a=>a.x>=b.x&&a.x<b.x+b.w&&a.y>=b.y+v&&a.y<b.y+b.h+v)
+ const direction=canMove(b.v)?b.v:-b.v
+ return {direction,y:canMove(direction)?b.y+direction:b.y}
+}
 function update(){
  if(G.ready>0){if(G.ready%1000===0)tone(390);G.ready-=5;return}
  if(G.t%50===0)replay.capture(G)
@@ -281,9 +288,9 @@ function update(){
  if(!O.endless&&t%50===0)for(const k in G.trail)if(t-G.trail[k][1]>=30000)delete G.trail[k]
  if(O.shrink&&t%15000===0&&G.r<rows/2-10){G.r+=2;G.items=G.items.filter(a=>inside(a.x,a.y))}
  if(O.map===2&&t>2200&&t%320===0)for(const b of G.blocks)if(b.v){
- const canMove=v=>b.y+v>=3&&b.y+v+b.h<=rows-3&&!G.items.some(a=>a.x>=b.x&&a.x<b.x+b.w&&a.y>=b.y+v&&a.y<b.y+b.h+v)
- if(!canMove(b.v))b.v*=-1
- if(canMove(b.v))b.y+=b.v
+ const step=wallStep(b)
+ b.v=step.direction
+ b.y=step.y
  cache='' 
  }
  deployables.tick()
@@ -381,7 +388,8 @@ function paint(G,c,mode){
  }
  c.clearRect(0,0,W,H);c.drawImage(base,0,0)
  deployables.paint(G,c)
- if(G.obj&&G.obj.kind!=='territory')objectives.paint(G,c)
+ if(challenges.has(G.obj?.kind))challenges.paint(G,c)
+ else if(G.obj&&G.obj.kind!=='territory')objectives.paint(G,c)
  if(O.dark&&(mode==='run'||mode==='pause')){
  const m=mask.getContext('2d');mask.width=W;mask.height=H
  m.fillStyle='#050611fa';m.fillRect(0,0,W,H);m.globalCompositeOperation='destination-out'

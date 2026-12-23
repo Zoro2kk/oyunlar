@@ -1,6 +1,6 @@
 # İZ’e yeni bir oyun modu eklemek
 
-Bu rehberde **20 Saniye** adlı bir mod ekleyeceksin. Tur bittiğinde hayatta olan herkes bir puan alır. Tek kişi kalsa bile süre devam eder. Herkes elenirse tur hemen berabere biter. Bu örnek, mevcut dokuz modun kurallarını değiştirmeden yeni bir kuralı denemek için hazırlandı.
+Bu rehberde **20 Saniye** adlı bir mod ekleyeceksin. Tur bittiğinde hayatta olan herkes bir puan alır. Tek kişi kalsa bile süre devam eder. Herkes elenirse tur hemen berabere biter. Bu örnek, mevcut on iki modun kurallarını değiştirmeden yeni bir kuralı denemek için hazırlandı.
 
 [Katkı rehberindeki](../CONTRIBUTING.md) adımlarla güncel `development` dalından kendi dalını aç. Örneğin `feature/holdout` adını kullanabilirsin. Aşağıdaki tüm dosyalar `iz/` klasöründe.
 
@@ -67,10 +67,10 @@ Hareket sonrası mevcut `modeTick()` çağrısını koru. Böylece son adımda �
 
 ## 4. Menü, süre ve puanı test et
 
-Bu dalda dokuz mod var. Onuncu kartı ekleyince iki testi güncelle.
+Bu dalda on iki mod var. On üçüncü kartı ekleyince iki testi güncelle.
 
-- [tests/modes.spec.js](tests/modes.spec.js) içindeki `#gameGrid button` kontrolünü `toHaveCount(10)` yap.
-- [tests/map-network.spec.js](tests/map-network.spec.js) içindeki `expect(checked).toHaveLength(9)` satırında sayıyı 10 yap. Test adındaki “Dokuz” sözcüğünü de güncelle. Bu test `Object.keys(games)` ile yeni modu otomatik olarak özel haritada çalıştırır.
+- [tests/modes.spec.js](tests/modes.spec.js) içindeki `#gameGrid button` kontrolünü `toHaveCount(13)` yap.
+- [tests/map-network.spec.js](tests/map-network.spec.js) içindeki `expect(checked).toHaveLength(12)` satırında sayıyı 13 yap. Test adındaki “On iki” ifadesini de güncelle. Bu test `Object.keys(games)` ile yeni modu otomatik olarak özel haritada çalıştırır.
 
 `tests/holdout.spec.js` dosyasını oluştur. Aşağıdaki testte oyuncuların sonraki hareketini bitişin ötesine ayarlıyoruz. Böylece saatin hareket olmadan da turu bitirdiğini doğrudan sınayabilirsin.
 
@@ -129,7 +129,7 @@ npm run check
 | Tur başında nesne veya sayaç | `setupMode(previousResults)` içinde başlat. Harita önizlemesi bu işlevi atlar. `modeStatus(p)` oyuncu kartını, `modeHint()` alt çubuğu günceller. |
 | Yeniden doğma | `afterCrash(p)` içinde `p.returnAt` belirle. `modeTick()` zamanı gelenleri `revive(p)` ile döndürür. Bekleyen oyuncuları ve hiç boş yer kalmayan haritaları bitiş kuralında hesaba kat. [round.js](round.js) içindeki `elimination()` metnini denetle. |
 | Botun hedefe yönelmesi | `modeTarget(p)` içindeki ilk erken dönüşten önce yeni dalı ekle. Yaklaşmak için `{x,y}`, kaçmak için `{x,y,avoid:true}`, serbest hareket için `null` döndür. [bots.js](bots.js) içindeki `brain()` hedef seçimini denetle. |
-| Haritada görünen hedef | [objectives.js](objectives.js) içindeki `start()`, `tick()`, `target()`, `paint()`, `status()` ve `hint()` düzenini incele. Bu yolu kullanıyorsan yeni kimliği `setupMode()`, `modeTick()` ve `brain()` içindeki ilgili listelere ekle. |
+| Haritada görünen hedef | [objectives.js](objectives.js) içindeki `start()`, `tick()`, `target()`, `paint()`, `status()` ve `hint()` düzenini incele. Birden çok hedef veya hareketli bölge için [challenges.js](challenges.js) örneklerine bak. Bu yolu kullanıyorsan yeni kimliği `setupMode()`, `modeTick()` ve `brain()` içindeki ilgili listelere ekle. |
 | Ayrı bir JavaScript dosyası | [index.html](index.html) içine ana oyun betiğinden önce yükle. [server.py](server.py) dosyasındaki izinli dosyalara ekle. [pack.js](pack.js) küçük harf ve tire içeren `<script src="yeni-mod.js"></script>` biçimini tek dosyalı pakete alır. |
 
 **Çevrim içi oyun.** Kuralları ev sahibi çalıştırır. `broadcast()` her konuğa `G`, `score`, `O`, `mode` ve `count` gönderir. Ortak verileri küçük, JSON ile taşınabilir değerler olarak sakla. Konuk tarafında puan hesaplama veya yeni rastgele hedef seçme. Aynı sürümle iki oturum açıp turun bitişini ve sonraki turu karşılaştır. [Oda testi](tests/map-network.spec.js) ve [WebRTC testi](tests/online.spec.js) farklı bağlantı akışlarını gösterir.

@@ -32,7 +32,7 @@ const objectives = (() => {
   }
 
   // Search from the intended position outwards, preserving a gap between markers.
-  function marker(x, y, others = [], grid = null) {
+  function marker(x, y, others = [], grid = null, strict = false) {
     const r = G.r + 2
     x = Math.max(r, Math.min(cols - 1 - r, x))
     y = Math.max(r, Math.min(rows - 1 - r, y))
@@ -48,7 +48,7 @@ const objectives = (() => {
         }
       }
     }
-    return { x, y }
+    return strict ? null : { x, y }
   }
 
   function start() {
@@ -234,5 +234,5 @@ const objectives = (() => {
     ctx.restore()
   }
 
-  return { start, tick, target, status, hint, paint, reachable }
+  return { start, tick, target, status, hint, paint, reachable, marker, contact, winner }
 })()

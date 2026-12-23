@@ -12,7 +12,7 @@ async function choose(page, game) {
 
 test('Mod seçimi iptal edilebilir, kayıt kalıcıdır, sayılar ve kilitler değişir',async({page})=>{
   await page.click('#switchGame')
-  await expect(page.locator('#gameGrid button')).toHaveCount(9)
+  await expect(page.locator('#gameGrid button')).toHaveCount(12)
   await page.click('[data-game="tournament"]')
   await page.click('#close')
   expect(await page.evaluate(()=>O.game)).toBe('classic')

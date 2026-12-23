@@ -100,7 +100,7 @@ test('Aynı boyuttaki üç ve dört kişilik arenaların harita seçimleri birbi
   }
 })
 
-test('Dokuz modda da özel harita, portal çiftleri ve ilk 20 adım korunur', async ({page}) => {
+test('On iki modda da özel harita, portal çiftleri ve ilk 20 adım korunur', async ({page}) => {
   await page.goto('/iz/')
   const checked = await page.evaluate(gates => {
     for (const n of [2,3,4]) {
@@ -123,7 +123,7 @@ test('Dokuz modda da özel harita, portal çiftleri ve ilk 20 adım korunur', as
       return {game,n,name:G.mapName,wall:solid(12,12),gates:G.gates,safe}
     })
   },gates)
-  expect(checked).toHaveLength(9)
+  expect(checked).toHaveLength(12)
   for (const run of checked)
     expect(run,run.game).toMatchObject({name:'Parkur '+run.n,wall:true,gates,safe:true})
 })

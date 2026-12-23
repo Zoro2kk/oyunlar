@@ -17,6 +17,7 @@ const deployables = (() => {
         G.items.some(a => distance(a,x,y) < 2) ||
         G.gates.some(([u,v]) => Math.hypot(u-x,v-y) < 3)) return false
     const obj = G.obj
+    if (challenges.protectedPoint(x,y)) return false
     if (obj?.kind === 'king' && obj.holder < 0 && distance(obj.crown,x,y) < 3) return false
     if (obj?.kind === 'race' && obj.points.some(point => distance(point,x,y) < 3)) return false
     return true

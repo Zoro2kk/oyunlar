@@ -97,6 +97,7 @@ const brain = (() => {
     const exit = k => gates?.get(k) ?? k
     const land = G.obj?.kind === 'territory'
     const target = confused ? null : land ? territory.target(p)
+      : challenges.has(G.obj?.kind) ? challenges.target(p,skill.pursuit)
       : ['king', 'race', 'bomb'].includes(G.obj?.kind) ? objectives.target(p)
       : typeof modeTarget === 'function' ? modeTarget(p) : null
     const crossed = k => G.trail[k] && !(land && territory.canCross(p, k % cols, Math.floor(k / cols)))
@@ -110,6 +111,15 @@ const brain = (() => {
     const canJump = O.jump && !holding && p.cd <= G.t && !(p.emp > G.t)
     const ghost = p.ghost > G.t
     const period = p.period || 95
+    // Avoid a cell that will be swept before this bot can move again.
+    const nextWall = Math.max(2240,(Math.floor(G.t/320)+1)*320)
+    const swept = []
+    if (skill.pursuit && O.map===2 && nextWall-G.t<=period) {
+      for (const b of G.blocks) if (b.v) {
+        const {y} = wallStep(b)
+        if (y!==b.y) swept.push({x:b.x,y:y>b.y?y+b.h-1:y,w:b.w})
+      }
+    }
     const shrink = O.shrink && G.r < rows / 2 - 10 && 15000 - G.t % 15000 <= period * 4
     const full = O.inventory && p.inventory?.every(id => id != null)
     const items = target || full || confused || (!O.inventory && p.emp > G.t) ? [] : O.dark ? G.items.filter(a =>
@@ -117,16 +127,21 @@ const brain = (() => {
 
     // Work backwards from the scoring zone. Each legal first move can now
     // compare the same route around a bend, including a portal's remote exit.
-    if (target && !target.avoid && !land) {
+    const localOnly = skill === levels[0] && challenges.has(G.obj?.kind)
+    if (target && !target.avoid && !land && !localOnly) {
       route.fill(-1)
       let count = 0
-      for (let x = target.x - 2; x <= target.x + 2; ++x) {
-        for (let y = target.y - 2; y <= target.y + 2; ++y) {
-          if (!inside(x, y) || (x - target.x) ** 2 + (y - target.y) ** 2 > 4) continue
-          const k = key(x, y)
-          if (!free(k)) continue
-          queue[count++] = k
-          route[k] = 0
+      // Seed every scoring tile so a nearby but sealed gem cannot win
+      // over a reachable one on the other side of the arena.
+      for (const goal of target.goals || [target]) {
+        for (let x = goal.x - 2; x <= goal.x + 2; ++x) {
+          for (let y = goal.y - 2; y <= goal.y + 2; ++y) {
+            if (!inside(x, y) || (x - goal.x) ** 2 + (y - goal.y) ** 2 > 4) continue
+            const k = key(x, y)
+            if (!free(k) || route[k]===0) continue
+            queue[count++] = k
+            route[k] = 0
+          }
         }
       }
       const start = key(p.x, p.y)
@@ -146,6 +161,7 @@ const brain = (() => {
       const old = Math.hypot(p.x - target.x, p.y - target.y)
       const next = Math.hypot(x - target.x, y - target.y)
       if (target.avoid) return 6 * (Math.min(15, next) - Math.min(15, old))
+      if (localOnly) return 5 * Math.sign(old-next)
       if (land) return 22 * Math.sign(old - next)
       const from = route[key(p.x, p.y)], to = route[key(x, y)]
       if (to < 0 && from >= 0) return -22
@@ -188,6 +204,8 @@ const brain = (() => {
         const x = a.x + dx[d], y = a.y + dy[d]
         if (inside(x, y)) threats.add(exit(key(x, y)))
       }
+      // Teammates are collision hazards but never interception targets.
+      if (!botOpponent(p,a.i ?? a.owner)) continue
       for (let i = 1; i <= skill.pursuit; ++i) {
         const x = a.x + dx[a.d] * i, y = a.y + dy[a.d] * i
         if (!inside(x, y) || !free(key(x, y)) || exit(key(x, y)) !== key(x, y)) break
@@ -215,6 +233,11 @@ const brain = (() => {
       const x = end % cols, y = Math.floor(end / cols)
       let score = space(end) + (target ? guidance(x, y) : tactics(x, y)) + Math.random() * skill.noise
       if (threats.has(end)) score -= 160
+      if (swept.some(b=>y===b.y && x>=b.x && x<b.x+b.w)) score -= 200
+      if (G.obj?.kind==='zone' && G.obj.points.length && !confused) {
+        const center=G.obj.points[0]
+        if (challenges.inZone(center,{x,y})) score+=12
+      }
       if (shrink && !inside(x, y, G.r + 2)) score -= 80
       if (mine) score -= 45
       if (leap) score -= 5

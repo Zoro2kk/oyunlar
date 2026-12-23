@@ -83,7 +83,7 @@ function resolveDeaths(moves) {
 
 function elimination(event) {
   const name = G.p[event.victim].name
-  const returns=['king','race','territory','infection','lives'].includes(O.game)
+  const returns=challenges.has(O.game)||['king','race','territory','infection','lives'].includes(O.game)
   return event.killer == null ? name+(returns?' · ':' elendi · ')+event.reason
     : G.p[event.killer].name+' → '+name+' · '+event.reason
 }

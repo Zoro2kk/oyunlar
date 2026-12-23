@@ -170,3 +170,17 @@ dialog:has(#studio) h3{margin:0}
  #mapSide #mapSettings button{margin-top:0}
  #mapTools button{padding:6px 8px}
 }
+
+/* The 12 game cards fit in three rows on a desktop. */
+@media(min-width:960px) {
+ dialog:has(#gameGrid){width:min(94vw,940px)}
+ #gameGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+#gameGrid .newMode::before{content:'YENİ';position:absolute;top:15px;right:40px;color:var(--accent);font:700 10px monospace;letter-spacing:.09em}
+#gameGrid .newMode{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,#10112a),#10112a)}
+#gameGrid .newMode[aria-pressed=true]{border-color:var(--accent)}
+@media(max-width:640px){
+ #gameGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gameGrid button{padding:10px}
+ #gameGrid .newMode::before{right:32px;top:12px}
+}
