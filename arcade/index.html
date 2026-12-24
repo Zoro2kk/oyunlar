@@ -3,21 +3,36 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d0f14;color:#f6f7fa;font:15px "Segoe UI",sans-serif}main,header{width:min(1190px,91%);margin:auto}header,.row,nav,.tools{display:flex;align-items:center;gap:14px}header{height:89px}b.logo{font:bold italic 24px Arial;letter-spacing:-1.2px;display:flex;align-items:center;gap:9px}.logo svg{width:38px}nav{margin-left:48px;gap:32px}a{color:#babec8;text-decoration:none;font-weight:600}a:hover{color:white}button,input,select,textarea{font:inherit;color:inherit;border:none;border-radius:10px;background:#20232c;padding:12px 17px}button{cursor:pointer;font-weight:650;transition:.18s}button:hover{filter:brightness(1.17);transform:translateY(-2px)}.hot{background:#d2ff52;color:#101506}.push{margin-left:auto}#hero{position:relative;border-radius:24px;overflow:hidden;isolation:isolate;background:#151d2c;min-height:427px;display:flex;align-items:center;padding:50px 5% 77px}#hero>img,#hero:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}#hero>img{left:auto;width:79%}#hero:after{content:"";background:linear-gradient(90deg,#101926 15%,#101926ec 28%,#10192670 55%,transparent 85%),linear-gradient(0deg,#080e1bba,transparent 46%);z-index:-1}.tag{font-size:12px;font-weight:750;letter-spacing:2px;color:#d2ff52}h1{font:900 clamp(42px,6vw,80px)/1.1 Arial;letter-spacing:-.065em;margin:17px 0 10px;overflow-wrap:anywhere}p{max-width:435px;line-height:1.6;color:#dee2eb;font-size:16px;margin:0 0 26px;white-space:pre-line;overflow-wrap:anywhere}.control{position:absolute;bottom:24px;right:3%;left:5%;display:flex;align-items:center;gap:8px}.arrow{border:1px solid #ffffff55;background:#131927aa;border-radius:50%;font-size:22px;padding:0;width:40px;height:40px}.dot{padding:3px;width:9px;background:#ffffff63}.on{width:32px;background:#d2ff52}.tools{margin:36px 0 20px}h2{font-size:28px;letter-spacing:-1px;margin:0}small{color:#a7afbc;font-size:14px}input,textarea,select{border:1px solid #313640;background:#171a21;min-width:0}input:focus,textarea:focus{outline:1px solid #d2ff52}#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}.card{padding:0;text-align:left;overflow:hidden;background:#191c23;border-radius:17px;min-width:0}.card img{width:100%;aspect-ratio:2.34;object-fit:cover;display:block}.card div{padding:19px 21px}.card strong{font-size:22px;display:block;letter-spacing:-.6px;overflow-wrap:anywhere}.card small{display:block;margin-top:6px;font-weight:400}.pill{background:#ffffff0d;padding:6px 10px;border-radius:7px;font-size:12px;color:#c4cbd5}.live{background:#befe4814;color:#d2ff52}footer{margin-top:46px;padding:24px 0 42px;color:#9099a9;border-top:1px solid #232833;font-size:13px}dialog{background:#15181f;color:white;border:1px solid #343844;border-radius:20px;width:min(590px,95%);padding:26px}dialog::backdrop{background:#05070bd9;backdrop-filter:blur(6px)}dialog img{width:100%;border-radius:12px;margin:16px 0}form,label{display:grid;gap:8px;font-size:14px}form{gap:16px;margin-top:16px}.full{flex:1;min-width:0}dialog .row{flex-wrap:wrap}#info p{margin-top:12px;max-width:100%}#dots{display:flex;gap:6px}#download{padding:10px 14px;border-radius:10px}.close{padding:7px 13px;font-size:20px}#summary{max-width:70%}
 @media(max-width:740px){#grid{grid-template-columns:1fr}nav{display:none}header{gap:4px}.logo svg{width:26px}header a{font-size:12px}.tools{flex-wrap:wrap;gap:9px}.tools h2{width:100%}#search{flex:1;width:48%}#hero{min-height:425px;padding-top:90px}#hero>img{width:100%}#hero:after{background:linear-gradient(0deg,#0b1220 4%,#0e1625cb 61%,transparent)}#summary{max-width:100%}header{height:75px}b.logo{font-size:20px}button{padding:11px}p{font-size:14px}.pill{font-size:11px}.card div{padding:15px}}
+#info{width:min(850px,95%)}#hero,#photo{touch-action:pan-y}#photo{object-fit:contain;max-height:50vh;background:#090b10;display:block}.gallery{display:flex;align-items:center;gap:9px;margin:0 0 14px}.gallery button{padding:7px 13px}.gallery small{flex:1;text-align:center}#summary{max-width:min(510px,70%)}@media(max-width:740px){#summary{max-width:100%}#info{padding:14px}}
 </style>
-<header><b class="logo"><svg viewBox="0 0 40 36" fill="#d2ff52"><path d="M9 2H39L33 10H3ZM15 14H31L21 23H6ZM7 27H37L31 35H1Z"/></svg>ZORO ARCADE</b><nav><a href="#hero">Vitrin</a><a href="#library">Oyunlarım</a></nav><a class="hot push" style="padding:11px 15px;border-radius:10px" href="iz-dev.html">İZ oyna ↗</a></header>
+<header><b class="logo"><svg viewBox="0 0 40 36" fill="#d2ff52"><path d="M9 2H39L33 10H3ZM15 14H31L21 23H6ZM7 27H37L31 35H1Z"/></svg>ZORO ARCADE</b><nav><a href="#hero">Vitrin</a><a href="#library">Oyunlarım</a></nav><a class="hot push" style="padding:11px 15px;border-radius:10px" href="../iz/">İZ oyna ↗</a></header>
 <main><section id="hero"><img id="cover" alt=""><div id="summary"><span class="tag">✦　ÖNE ÇIKAN OYUN</span><h1 id="title"></h1><p id="intro"></p><button class="hot" id="openGame">Oyunu incele　↗</button></div><div class="control"><div id="dots"></div><button class="arrow push" id="prev" aria-label="Önceki oyun">←</button><button class="arrow" id="next" aria-label="Sonraki oyun">→</button></div></section>
 <section id="library"><div class="tools"><h2>Oyunlarım　<small id="count"></small></h2><input class="push" id="search" type="search" placeholder="Oyun ara…" aria-label="Oyun ara"><select id="filter" aria-label="Durum"><option value="">Tüm durumlar</option><option>Geliştiriliyor</option><option>Prototip</option><option>Tamamlandı</option></select></div><div id="grid"></div></section>
 <footer>ZORO ARCADE　 /　 Bağımsız oyunlar</footer></main>
-<dialog id="info"><div class="row"><h2 class="full" id="name"></h2><button class="close" aria-label="Kapat">×</button></div><img id="photo" alt=""><div class="row"><small id="meta"></small><button id="more" class="push">Sonraki görsel →</button></div><p id="description"></p><div class="row"><a id="play" href="iz-dev.html" class="hot" style="padding:10px 15px;border-radius:10px" hidden>▶ Oyna</a></div></dialog>
+<dialog id="info"><div class="row"><h2 class="full" id="name"></h2><button class="close" aria-label="Kapat">×</button></div><img id="photo" alt=""><div class="gallery"><button id="leftPic" aria-label="Önceki görsel">←</button><small id="pos" aria-live="polite"></small><button id="rightPic" aria-label="Sonraki görsel">→</button></div><div class="row"><small id="meta"></small></div><p id="description"></p><div class="row"><a id="play" href="../iz/" class="hot" style="padding:10px 15px;border-radius:10px" hidden>▶ Oyna</a></div></dialog>
 
 <script>
 const $=id=>document.getElementById(id)
 let games=[],current=0,selected,editing
+const art={iz:'iz-cover.jpg',snow:'snow-cover.jpg',hotel:'hotel-cover.jpg'}
+function swipe(el,fn){
+ let x,y
+ el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true})
+ el.addEventListener('touchend',e=>{let a=e.changedTouches[0],dx=a.clientX-x;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(a.clientY-y)*1.4)fn(dx<0?1:-1)},{passive:true})
+}
+let changePic
+swipe($('photo'),n=>changePic(n))
+swipe($('hero'),n=>slide(current+n))
+document.addEventListener('keydown',e=>{
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'||e.target.matches('input,textarea,select')||document.getElementById('editor')?.open)return
+ let n=e.key==='ArrowLeft'?-1:1
+ if($('info').open)changePic(n);else slide(current+n)
+})
 function slide(i){
  current=(i+games.length)%games.length
  const g=games[current]
  $('title').textContent=g.title;$('intro').textContent=g.desc.length>155?g.desc.slice(0,152)+'…':g.desc
- $('cover').src=g.pics[0];$('dots').replaceChildren(...games.slice(0,12).map((game,j)=>{
+ $('cover').src=art[g.id]||g.pics[0];$('dots').replaceChildren(...games.slice(0,12).map((game,j)=>{
  const b=document.createElement('button');b.className='dot '+(current===j?'on':'');b.ariaLabel=game.title;b.onclick=()=>slide(j);return b}))
 }
 function render(){
@@ -25,13 +40,16 @@ function render(){
  $('count').textContent=matches.length+' oyun'
  $('grid').replaceChildren(...matches.map(g=>{
  const card=document.createElement('button');card.className='card';card.innerHTML='<img alt=""><div class="row"><span class="full"><strong></strong><small></small></span><span class="pill"></span> ↗</div>'
- card.querySelector('img').src=g.pics[0];card.querySelector('strong').textContent=g.title;card.querySelector('small').textContent=g.genre+(g.file?'   ·   ZIP':'');let tag=card.querySelector('.pill');tag.textContent=g.status;if(g.status==='Geliştiriliyor')tag.classList.add('live')
+ card.querySelector('img').src=art[g.id]||g.pics[0];card.querySelector('strong').textContent=g.title;card.querySelector('small').textContent=g.genre+(g.file?'   ·   ZIP':'');let tag=card.querySelector('.pill');tag.textContent=g.status;if(g.status==='Geliştiriliyor')tag.classList.add('live')
  card.onclick=()=>details(g);return card}))
  if(!matches.length)$('grid').textContent='Bu aramayla eşleşen oyun yok.'
 }
 async function load(id){games=[{"id":"iz","title":"İZ • Neon Arena","genre":"2D Arcade · v2.4.0","status":"Geliştiriliyor","desc":"Neon izini bırak, rakiplerini köşeye sıkıştır. Aynı klavyede 2–4 kişiyle veya botlara karşı oyna.","pics":["iz-dev.png"]},{"id":"snow","title":"Snowpeak","genre":"Simülasyon","status":"Geliştiriliyor","desc":"Karlı zirvelerde kendi dağ otelini işlet. Telesiyeji onar, pistte hızını dene ve Çamlık’a doğru yola çık.","pics":["start.png","ski.png","drive.png"]},{"id":"hotel","title":"Zoro Hotel","genre":"Yönetim","status":"Prototip","desc":"İlk misafirini karşıla, odalarını yenile ve teras kafeni aç. Küçük bir oteli adım adım büyüt.","pics":["4-dekorlu-lobi.png","2-oyun.png"]}];slide(Math.max(0,games.findIndex(g=>g.id===id)));render()}
 function details(g){
- document.getElementById("play").hidden=g.id!=="iz";selected=g;let i=0;$('name').textContent=g.title;$('description').textContent=g.desc;$('photo').src=g.pics[0];$('meta').textContent=g.genre+'  ·  '+g.status;$('more').hidden=g.pics.length<2;$('more').onclick=()=>$('photo').src=g.pics[++i%g.pics.length]
+ document.getElementById("play").hidden=g.id!=="iz";selected=g;let i=0;$('name').textContent=g.title;$('description').textContent=g.desc;$('photo').src=art[g.id]||g.pics[0];$('meta').textContent=g.genre+'  ·  '+g.status;
+ const pics=art[g.id]?[art[g.id],...g.pics]:g.pics
+ changePic=n=>{i=(i+n+pics.length)%pics.length;$('photo').src=pics[i];$('photo').alt=g.title+' '+(i+1);$('pos').textContent=(art[g.id]&&!i?'Kapak çizimi':'Görsel')+'   ·   '+(i+1)+' / '+pics.length}
+ $('leftPic').onclick=()=>changePic(-1);$('rightPic').onclick=()=>changePic(1);changePic(0)
  $('info').showModal()
 }
 $('search').oninput=$('filter').onchange=render;
