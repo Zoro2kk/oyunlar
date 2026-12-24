@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/iz/')
 })
 
-test('Kral accumulates hold time, protects a transfer, drops the crown and awards the longest hold', async ({ page }) => {
+test('Kral accumulates hold time, protects a transfer, drops the crown and ends only at 60 accumulated seconds', async ({ page }) => {
   const result = await page.evaluate(() => {
     O.game = 'king'
     reset()
@@ -22,10 +22,13 @@ test('Kral accumulates hold time, protects a transfer, drops the crown and award
     die(b)
     step(5000)
     const dropped = obj.holder
-    const win = step(60000)
+    if(step(60000)!==null)throw Error('early win')
+    obj.holder=0
+    if(step(118495)!==null)throw Error('early win')
+    const win=step(118500)
     return { first, locked, stolen, dropped, held:obj.held, win }
   })
-  expect(result).toEqual({ first:0, locked:0, stolen:1, dropped:-1, held:[1500, 2500], win:[1] })
+  expect(result).toEqual({ first:0, locked:0, stolen:1, dropped:-1, held:[60000, 2500], win:[0] })
 })
 
 test('Yarış only counts numbered checkpoints in order and handles a simultaneous finish', async ({ page }) => {
@@ -67,47 +70,6 @@ test('Yarış checks an outright finish and the 90-second fallback', async ({ pa
     })
   })
   expect(results).toEqual([[1], [1]])
-})
-
-test('Bomba transfers without resetting the fuse, then eliminates the holder exactly once', async ({ page }) => {
-  const result = await page.evaluate(() => {
-    O.game = 'bomb'
-    by('count').value = '3'
-    reset()
-    const obj = G.obj, [a, b] = G.p
-    obj.holder = a.i
-    Object.assign(b, { x:a.x + 2, y:a.y })
-    G.t = 14000
-    objectives.tick()
-    G.t = 14995
-    objectives.tick()
-    const locked = obj.holder
-    G.t = 15000
-    const first = objectives.tick()
-    const survivor = G.p.find(p => p.live && p.i !== obj.holder)
-    G.t = 30000
-    const second = objectives.tick()
-    return { locked, first, second, survivor:survivor.i, kills:a.kills, deaths:G.deaths.map(e => e.reason) }
-  })
-  expect(result.locked).toBe(1)
-  expect(result.first).toBeNull()
-  expect(result.second).toEqual([result.survivor])
-  expect(result.kills).toBe(1)
-  expect(result.deaths).toEqual(['Bomba', 'Bomba'])
-})
-
-test('Bomba starts a new fuse after an early carrier death', async ({ page }) => {
-  const result = await page.evaluate(() => {
-    O.game = 'bomb'
-    by('count').value = '3'
-    reset()
-    const obj = G.obj
-    die(G.p[obj.holder])
-    G.t = 1500
-    const result = objectives.tick()
-    return [result, G.p[obj.holder].live, obj.deadline]
-  })
-  expect(result).toEqual([null, true, 16500])
 })
 
 test('a race bot follows a detour around a wall and reaches the checkpoint', async ({ page }) => {

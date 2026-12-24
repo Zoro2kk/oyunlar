@@ -1,10 +1,18 @@
 # İZ · Yol haritası ve mobil geliştirme planı
 
+## 3.0.0-beta.4 · 24 Aralık 2026
+
+[Bugünkü çalışmalar, ölçümler ve açık işler](GELISTIRME-2026-12-24.md) · [Canlı oyun](https://zoro2kk.github.io/oyunlar/iz/?v=3.0.0-beta.4)
+
+Her tur için hazır onayı, sohbetten oylama, moda özgü kapaklar, görünüm seçimi ve çevrimdışı açılış yayınlandı. Öncelik fiziksel cihazlarda bağlantı ve gecikme ölçümü.
+
+2.7 oda araçları, 2.8 menü ve maç sonu, 2.9 kariyer ile 3.0 hesap ve düello sunucusu pakette. [Kullanım ve testler](ARENA.md). Aşağıdaki ilk planın sürüm sıralaması değişti. Kariyer yerel çalışır. Ortak Arena sunucusunun barındırılması, kapasite testleri ve iki fiziksel cihazda farklı ağlarla doğrulama bekliyor.
+
 **Başlangıç noktası** [development](https://github.com/Zoro2kk/oyunlar/tree/development/iz) dalındaki V2.4. Masaüstü ve mobil aynı oyun kurallarını kullanır. Bu belge mobil ekip için görev önerisidir. Mevcut mobil çalışmalarla karşılaştırıp tamamlanan adımları işaretleyin.
 
 **[Claude için iki ileri seviye görev](CLAUDE-TASKS.md)** · [Katkı rehberi](../CONTRIBUTING.md) · [Yeni oyun modu ekleme](ADDING-MODES.md)
 
-## Sürüm sırası
+## İlk sürüm planı ve güncel durum
 
 | Sürüm | Durum | Sorumlu | Beklenen çıktı ve kontrol |
 |---|---|---|---|
@@ -16,10 +24,10 @@
 | V2.3.1 | development içinde | Codex ve katkıcılar | Tek yuva seçeneği, bot ve konuk kontrolleri, kaynakları koruyan [yayın akışı](README.md#yayın-akışı). |
 | V2.3 mobil | Öneri | Claude | [İki parmakla düzenleme ve konuk görüntüsünü yumuşatma](CLAUDE-TASKS.md). Her görev için ayrı kabul testleri var. |
 | V2.4 | development içinde | Codex | Kristal Avı, Sıcak Bölge ve Eleme Ligi. Zor ve Usta botlar alternatif yolları karşılaştırır, bölgeyi savunur ve hareketli duvarlardan kaçınır. |
-| V3.0 | Plan | Codex ve Claude | Kısa oda kodu, davet bağlantısı, hazır durumu, gecikme göstergesi ve yeniden bağlanma. İki ayrı ağda bilgisayar ve telefon arasında kesinti testi yapılır. |
-| V3.1 | Plan | Ortak | Kozmetikler, başarımlar ve görevler. Düşük grafik seçeneğinde de rakip izleri ve güçler ayırt edilir. |
+| V3.0 | Beta yayında, fiziksel cihaz testi açık | Codex ve Claude | Kısa oda kodu, davet bağlantısı, hazır durumu, gecikme göstergesi ve yeniden bağlanma. İki ayrı ağda bilgisayar ve telefon arasında kesinti testi yapılır. |
+| V3.1 | Kapsam güncellenecek | Ortak | Kozmetikler, başarımlar ve görevler 3.0 betasına alındı. Düşük grafik seçeneğinde de rakip izleri ve güçler ayırt edilir. |
 
-V3.0 öncesinde sunucu barındırma, maliyet ve oyuncu verilerinin saklanması konusunda repo sahibi karar verir. GitHub Pages yalnızca statik dosyaları sunar. Dört kişiden büyük arenalar, bağlantı yükü ve ekran okunabilirliği ölçüldükten sonra ele alınır.
+Ortak Arena hizmetini açmadan önce sunucu barındırma, maliyet ve oyuncu verilerinin saklanması konusunda repo sahibi karar verir. GitHub Pages yalnızca statik dosyaları sunar. Dört kişiden büyük arenalar, bağlantı yükü ve ekran okunabilirliği ölçüldükten sonra ele alınır.
 
 ## Mobil sürümle birleştirme
 

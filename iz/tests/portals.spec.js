@@ -58,6 +58,7 @@ test('a bot can turn and jump over a trail into the fourth portal pair', async (
     Object.assign(bot, { bot:true, level:3 })
     G.blocks = [{ x:20, y:19, w:2, h:1 }, { x:21, y:20, w:1, h:1 }]
     G.gates[2] = [31, 20]
+    O.botJump = true
     G.gates[6] = [20, 22]
     G.gates[7] = [49, 37]
     G.trail[key(20, 21)] = [1, 0, -1]

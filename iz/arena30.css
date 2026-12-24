@@ -1,0 +1,15 @@
+﻿#arenaPanel{display:grid;gap:15px}
+#arenaHead{color:#d3f599;line-height:1.6;background:#171e2e;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+#arenaList{display:grid;gap:10px;max-height:55vh;overflow:auto}
+#arenaList label{justify-content:space-between;flex-wrap:wrap;gap:8px}
+#arenaList input{flex:1;max-width:100%;min-height:44px}
+#arenaList h4,#arenaList p,#arenaNote{margin:0}
+#arenaPanel button{min-height:42px}
+#arenaTabs:empty,#arenaNote:empty{display:none}
+#arenaTabs [aria-pressed=true]{color:#ceff68;border-color:#97cc47}
+.arenaLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #2e354c}
+.arenaLine strong{flex:1;overflow-wrap:anywhere}
+.arenaLine span{font-size:13px;color:#b4bbd8}
+#arenaNote{color:#ffcb90}
+#arenaOnline{color:#87ecff}
+

@@ -29,7 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 -m pip install 'aiohttp>=3.10,<4'
+      - run: python3 -m pip install 'websockets>=15,<18'
+      - run: python3 tests/room_check.py --protocol-only
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check

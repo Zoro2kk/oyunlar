@@ -123,7 +123,7 @@ test('On iki modda da özel harita, portal çiftleri ve ilk 20 adım korunur', a
       return {game,n,name:G.mapName,wall:solid(12,12),gates:G.gates,safe}
     })
   },gates)
-  expect(checked).toHaveLength(12)
+  expect(checked).toHaveLength(10)
   for (const run of checked)
     expect(run,run.game).toMatchObject({name:'Parkur '+run.n,wall:true,gates,safe:true})
 })

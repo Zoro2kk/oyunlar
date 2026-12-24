@@ -1,0 +1,134 @@
+/* Neon Arena front page */
+body.lobby{
+ background:radial-gradient(ellipse at 11% 32%,#5d368e39,transparent 48%),
+ radial-gradient(ellipse at 90% 76%,#00809224,transparent 52%),#090b16;
+}
+.lobby main[class]{width:min(94vw,1180px);gap:18px;padding-block:26px}
+.lobby main>header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lobby main>header h1{font:bold italic 53px/.92 Arial,sans-serif;display:grid;align-items:center;grid-template-columns:auto auto;column-gap:13px;letter-spacing:-5px;color:#edffed;text-shadow:0 3px #51bf90}
+.lobby .izWordmark{grid-row:1/3}
+.lobby main>header h1 small{font:900 italic 13px/1.2 Arial;letter-spacing:.05em;text-shadow:none;color:#d3ff77;align-self:end}
+.lobby h1 .version{font:600 10px/1.5 monospace;grid-column:2;text-shadow:none;padding:0;align-self:start}
+.lobby main>header nav{justify-content:flex-end;flex:1;gap:5px}
+.lobby main>header button,.lobby footer button,.lobby #count{
+ padding:8px 10px;font:650 13px system-ui;background:#151827;color:#d3d6ea;
+ border:1px solid #ffffff12;border-radius:9px;min-height:39px;white-space:nowrap;
+}
+.lobby main button{transition:color .18s,background-color .18s,border-color .18s}
+.lobby main>header :is(#arenaOnline,#online,#career){font-weight:750}
+.lobby main #online{background:#0b303d;color:#7df8fa;border-color:#40ebfd55}
+.lobby main #arenaOnline{background:#282040;color:#d2b1ff;border-color:#b184fb58}
+.lobby main #career{color:#ffda84;background:#342736;border-color:#ffc57940}
+.lobby main #online::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px;box-shadow:0 0 9px #44e3fb}
+.lobby section{
+ grid-template-columns:minmax(0,1.64fr) minmax(340px,1fr);border-radius:24px;
+ box-shadow:0 24px 75px #0006,0 0 60px #674aab1f;border-color:#51577977;background:#101423;
+}
+.lobby #poster{background:#0a0c22;min-height:clamp(392px,36vw,450px)}
+.lobby #poster:after{background:linear-gradient(180deg,#06091955 0,transparent 26%,transparent 48%,#0b0d25a8 66%,#0a0c20 97%),linear-gradient(70deg,#080a2080,transparent 49%)}
+.lobby .scene{pointer-events:none}
+@media(prefers-reduced-motion:no-preference) and (min-width:800px){
+ .lobby .izPulse{animation:izSignal 7s linear infinite}
+ @keyframes izSignal{to{stroke-dashoffset:-444}}
+}
+.lobby #posterBar{padding:22px 28px}
+.lobby #posterBar button,.lobby #modeNumber{background:#10142fcb;border:1px solid #d5d6ff40}
+.lobby #posterBar button{border-radius:50%;width:44px;min-height:44px}
+.lobby #posterBar button+button{margin-left:4px}
+.lobby #modeNumber{border-radius:8px;letter-spacing:.12em}
+.lobby #modeNumber:before{content:"";display:inline-block;width:6px;height:10px;background:var(--accent);transform:skew(-17deg);margin-right:9px}
+.lobby #caption{padding:30px 36px 31px}
+.lobby #modeTitle{font-size:clamp(37px,4.7vw,62px);text-shadow:0 3px 12px #0b0d28;letter-spacing:-.055em;gap:.26em}
+.lobby #modeTitle.long{font-size:clamp(30px,3.9vw,53px)}
+.lobby #modeTitle svg{width:.85em;height:.85em}
+.lobby #rule{max-width:58ch;font:500 15px/1.5 system-ui;color:#d6d9f1;margin-top:11px}
+#izPages{display:flex;gap:5px;margin-top:20px}
+#izPages i{height:4px;width:12px;border-radius:3px;background:#464766}
+#izPages .on{width:31px;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent),transparent 50%)}
+.lobby aside{
+ display:flex;align-items:center;text-align:left;padding:clamp(24px,3.1vw,42px);border-left:1px solid #646da133;
+ background:radial-gradient(ellipse at 98% -40%,#49507969,transparent 70%),linear-gradient(140deg,#191d31,#111527);
+}
+.lobby #stage{font:800 11px/1.5 monospace;letter-spacing:.18em;color:#bafa79}
+.lobby h2{font:800 clamp(29px,3.1vw,42px)/1.12 system-ui;letter-spacing:-.055em}
+.lobby #hint{margin:8px 0 25px;color:#aeb4d0}
+.lobby #identity label{font-size:12px;letter-spacing:.03em;color:#c3c8df}
+.lobby #identity div{background:#0a0f20;border:1px solid #3e4763;border-radius:11px}
+.lobby #identity div:focus-within{border-color:#60e3f3;box-shadow:0 0 0 3px #40dce624}
+.lobby #identity input{outline:none;min-height:52px}
+.lobby #emblem{font-size:22px}
+.lobby .actions{gap:10px;margin-top:17px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lobby .actions button{background:#21283f;border-color:#37405d;font-weight:650;color:#e2e9ff}
+.lobby #play{
+ color:#112115;background:linear-gradient(135deg,#dcff80,#98f673);font:1000 italic 21px Arial;
+ letter-spacing:.1em;min-height:60px;box-shadow:inset 0 -3px #203c241f,0 7px 28px #a8fc7617;
+}
+.lobby main #scores article{padding:12px 17px;background:#131728;border:1px solid #ffffff16;border-left:3px solid currentColor;border-radius:13px;line-height:1.35}
+.lobby #scores article small{color:#aeb3cc;letter-spacing:.04em}
+.lobby footer button{background:transparent;color:#bfc4d9;min-height:36px}
+.lobby #clock{color:#abb2c9}
+
+/* Results stay inside the arena so the controls remain available on phones. */
+#panel:has(#izMvp){max-height:100%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#1d2142fe,#0d1026fe);border:1px solid #55557c;border-radius:18px;padding:18px 24px}
+aside:has(#izMvp){grid-template-rows:minmax(0,1fr);padding:8px;background:#09091a88}
+#panel:has(#izMvp) #cup{display:none}
+#izMvp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 15px;align-items:center;text-align:left;padding:13px 19px;border:1px solid #f8d17844;border-radius:12px;margin:0 auto 15px;background:linear-gradient(110deg,#f19a2424,#ffca4f05)}
+#izMvp span{grid-row:span 2;font:1000 italic 23px/1 Arial;color:#ffdc88;letter-spacing:-1px}
+#izMvp strong{color:var(--izWinner);font-size:17px;overflow-wrap:anywhere}
+#izMvp small{color:#e8e0ce;letter-spacing:0}
+@media(max-width:1110px){
+ .lobby main>header nav{flex-basis:100%;justify-content:flex-start}
+ .lobby main>header h1{display:flex;gap:14px;align-items:center;font-size:40px}
+ .lobby main>header h1 small,.lobby main>header h1 .version{align-self:center}
+ .lobby main>header button,.lobby #count{font-size:12px;padding:7px 9px}
+}
+@media(max-width:790px){
+ .lobby main[class]{padding:13px 0;gap:10px}
+ .lobby main>header nav{order:2;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#464d70 transparent}
+ .lobby main>header nav>*{flex:none}
+ .lobby main>header :is(#online,#arenaOnline,#career){order:-2;min-height:43px}
+ .lobby main>header :is(#count,#games){order:-1}
+ .lobby section{grid-template-columns:minmax(0,1fr);border-radius:19px}
+ .lobby #poster{min-height:clamp(255px,56vw,320px)}
+ .lobby #posterBar{padding:12px 15px}
+ .lobby #modeNumber{padding:8px 11px;font-size:11px}
+ .lobby #caption{padding:12px 17px 16px}
+ .lobby #modeTitle{font-size:clamp(28px,7.2vw,41px)}
+ .lobby #modeTitle.long{font-size:clamp(24px,6.2vw,35px)}
+ .lobby #rule{font-size:13px;line-height:1.4;margin-top:6px}
+ #izPages{margin-top:11px}
+ .lobby aside{padding:16px 19px;border:0;border-top:1px solid #595c7d44}
+ .lobby #hint{margin-bottom:9px}
+ .lobby #identity input{min-height:45px;padding:8px 0}
+ .lobby #identity label{margin-bottom:5px}
+ .lobby .actions{margin-top:12px;gap:8px}
+ .lobby #play{min-height:52px;font-size:19px}
+ .lobby main #scores article{padding:9px 11px}
+ .lobby footer{justify-content:center}
+}
+@media(max-width:560px),(max-height:550px){
+ aside #panel:has(#izMvp){padding:10px 12px}
+ #panel:has(#izMvp) #result{font-size:12px;line-height:1.4;margin-bottom:6px;padding:5px}
+ #panel:has(#izMvp) #stage{margin:0 0 2px}
+ #panel:has(#izMvp) h2{font-size:22px}
+ #izMvp{padding:6px 10px;gap:2px 10px;margin:4px 0 8px}
+ #izMvp strong{font-size:14px}
+ #izMvp span{font-size:18px}
+}
+@media(max-width:560px) and (orientation:portrait){
+ main section:has(#izMvp){display:grid;align-items:center}
+ main section:has(#izMvp) #game,aside:has(#izMvp){grid-area:1/1}
+ aside:has(#izMvp){position:relative;grid-template-rows:auto;overflow:visible;padding:4px 0}
+ aside #panel:has(#izMvp){max-height:none;overflow:visible;width:96%}
+ #panel:has(#izMvp) button{min-height:44px}
+}
+
+.lobby #poster.izPoster .scene{animation:izReveal .3s ease-out both}
+.lobby #poster.izPoster:after{background:linear-gradient(180deg,#0609192e,transparent 24%,transparent 46%,#0b0d258a 61%,#0a0c20 93%)}
+@keyframes izReveal{from{opacity:.4;transform:scale(1.03)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lobby #poster.izPoster .scene{animation:none}}
+@media(max-width:790px){
+ .lobby #poster.izPoster{min-height:0}
+ .lobby #poster.izPoster .scene{height:clamp(222px,69vw,435px);object-position:top}
+ .lobby #poster.izPoster #caption{margin-top:clamp(70px,calc(44vw - 77px),210px);background:linear-gradient(transparent,#0a0c20de 40%,#0a0c20)}
+}

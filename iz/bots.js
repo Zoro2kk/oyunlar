@@ -20,12 +20,12 @@ function useBotInventory(p) {
     const [x, y] = portals.exit(entryX, entryY)
     if (solid(x, y) || mined(x, y) || G.p.some(a => a.live && a.x === x && a.y === y)) continue
     const trail = G.trail[key(x, y)]
-    if (!trail || p.ghost > G.t || (O.game === 'territory' && trail[0] === p.i)) clear++
+    if (!trail || p.ghost > G.t || O.game === 'territory') clear++
     else {
       trails++
       if (trail[0] === p.i) own++
       const u = entryX + dx[d], v = entryY + dy[d]
-      if (O.jump && !O.singleSlot && p.cd <= G.t && G.trail[key(entryX, entryY)] && freePath(u, v)) {
+      if (jumpReady(p) && jumpableTrail(p,key(entryX,entryY)) && freePath(u, v)) {
         const [a, b] = portals.exit(u, v)
         if (freePath(a, b) && !mined(a, b)) clear++
       }
@@ -93,12 +93,12 @@ const brain = (() => {
     const confused = p.reverse > G.t
     const skill = confused ? levels[0] : levels[p.level] || levels[1]
     prepare(p)
-    const gates = portals.routes(G)
+    const gates = portals.routes(G,true)
     const exit = k => gates?.get(k) ?? k
     const land = G.obj?.kind === 'territory'
     const target = confused ? null : land ? territory.target(p)
       : challenges.has(G.obj?.kind) ? challenges.target(p,skill.pursuit)
-      : ['king', 'race', 'bomb'].includes(G.obj?.kind) ? objectives.target(p)
+      : ['king', 'race'].includes(G.obj?.kind) ? objectives.target(p)
       : typeof modeTarget === 'function' ? modeTarget(p) : null
     const crossed = k => G.trail[k] && !(land && territory.canCross(p, k % cols, Math.floor(k / cols)))
     const free = k => !walls[k] && !crossed(k)
@@ -107,8 +107,7 @@ const brain = (() => {
     for (const clone of G.clones || []) {
       if (clone.until > G.t && botOpponent(p, clone.owner)) rivals.push(clone)
     }
-    const holding = O.power && O.inventory && O.singleSlot && p.inventory[0] != null
-    const canJump = O.jump && !holding && p.cd <= G.t && !(p.emp > G.t)
+    const canJump = jumpReady(p)
     const ghost = p.ghost > G.t
     const period = p.period || 95
     // Avoid a cell that will be swept before this bot can move again.
@@ -260,7 +259,7 @@ const brain = (() => {
       if (!inside(x, y)) continue
       consider(d, k, false)
       // A turn and a jump can be made on the same tick, including at a portal.
-      if (canJump && crossed(k) && walls[k] !== 1 && inside(x + dx[d], y + dy[d])) {
+      if (canJump && crossed(k) && jumpableTrail(p,k) && walls[k] !== 1 && inside(x + dx[d], y + dy[d])) {
         const landing = key(x + dx[d], y + dy[d])
         if (free(landing)) consider(d, landing, true)
       }

@@ -12,6 +12,7 @@ test('WebRTC yerel bağlantı kurar veya ICE adresi bulunmazsa oda bağlantısı
       })
       await p.goto('/iz/')
       await p.click('#online')
+      await p.click('#net summary')
     }
     await host.click('#offer')
     await host.waitForFunction(()=>by('output').value || by('report').textContent.includes('bulamadı'))

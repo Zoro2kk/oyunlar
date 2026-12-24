@@ -12,13 +12,10 @@ async function choose(page, game) {
 
 test('Mod seçimi iptal edilebilir, kayıt kalıcıdır, sayılar ve kilitler değişir',async({page})=>{
   await page.click('#switchGame')
-  await expect(page.locator('#gameGrid button')).toHaveCount(12)
+  await expect(page.locator('#gameGrid button')).toHaveCount(10)
   await page.click('[data-game="tournament"]')
   await page.click('#close')
   expect(await page.evaluate(()=>O.game)).toBe('classic')
-  await choose(page,'infection')
-  await expect(page.locator('#count')).toHaveValue('3')
-  await expect(page.locator('#count option[value="2"]')).toBeDisabled()
   await choose(page,'teams')
   await page.reload()
   await expect(page.locator('#count')).toBeDisabled()
@@ -73,40 +70,6 @@ test('Takım puanı elenen ortağa da yazılır, takım arkadaşı eleme sayılm
   })
   expect(data).toEqual([[0,2],[1,0,1,0],0,'end','Takım arkadaşı',[1,0,1,0]])
   await expect(page.locator('h2')).toContainText('Takım A')
-})
-
-test('Enfekte oyuncu temasla bulaştırır, dönüşte taşıyıcı olur ve yayılma puanı belirler',async({page})=>{
-  await choose(page,'infection')
-  const data = await page.evaluate(()=>{
-    mode='run'
-    G.ready=0
-    const a=G.p[G.source], [b,c]=G.p.filter(p=>p!==a)
-    for(const p of G.p)p.next=8000
-    Object.assign(b,{x:a.x+2,y:a.y})
-    update()
-    const first=[b.infected,b.live,mode]
-    for(let i=0;i<240;i++)update()
-    const second=[b.infected,b.live]
-    Object.assign(c,{x:b.x+1,y:b.y})
-    update()
-    return [first,second,mode,G.winner===G.source,a.kills,b.kills]
-  })
-  expect(data).toEqual([[true,false,'run'],[true,true],'round',true,1,1])
-})
-
-test('Enfeksiyonda süre dolunca sağlıklılar puan alır, yalnızca hedefe ulaşan şampiyon olur',async({page})=>{
-  await choose(page,'infection')
-  const result = await page.evaluate(()=>{
-    mode='run'
-    G.ready=0
-    G.t=59995
-    const [a,b]=G.p.filter(p=>!p.infected)
-    score[b.i]=O.goal-1
-    G.p.forEach(p=>p.next=70000)
-    update()
-    return [score[a.i],score[b.i],score[G.source],G.champions[0]===b.i,G.champions.length,mode]
-  })
-  expect(result).toEqual([1,5,0,true,1,'end'])
 })
 
 test('Turnuva berabere eşleşmeyi tekrarlar, yalnızca finalistler oynar ve rövanş tabloyu temizler',async({page})=>{

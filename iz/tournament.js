@@ -8,7 +8,7 @@ const tournament = {
     const pair = round < 2 ? [2*round, 2*round+1] : results.slice()
     G.bracket = {round, pair, results}
     const slots = G.p.slice(0,2).map(({x,y,d}) => ({x,y,d}))
-    G.trail = {}
+    G.trail = createTrail()
     for (const p of G.p) {
       const index = pair.indexOf(p.i)
       p.waiting = index < 0

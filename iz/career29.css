@@ -1,0 +1,60 @@
+dialog:has(#careerView){
+  background:radial-gradient(ellipse 90% 360px at 100% -10%,#2a3854,transparent),#101122;
+  border-color:#414862;
+  box-shadow:0 20px 90px #0009;
+  width:min(94vw,570px)
+}
+#careerView{--accent:#cdff60;--ice:#68f7ec;--muted:#b6bbd3}
+#careerView h4{font-size:15px;letter-spacing:-.01em;margin:20px 0 10px}
+#careerView p{font-size:13px;line-height:1.5;color:var(--muted)}
+#careerView progress{
+  height:6px;display:block;border:none;border-radius:9px;background:#343750;
+  accent-color:var(--accent);overflow:hidden;width:100%
+}
+#careerView progress::-webkit-progress-bar{background:#343750}
+#careerView progress::-webkit-progress-value{background:var(--accent);border-radius:9px}
+#careerView progress::-moz-progress-bar{background:var(--accent);border-radius:9px}
+.crHead{display:flex;justify-content:space-between;align-items:center;gap:15px;overflow-wrap:anywhere}
+#crProfile{max-width:45%;text-overflow:ellipsis}
+#crOwner{color:var(--ice)}
+#careerView #crLevel{font:900 30px/1.1 system-ui;letter-spacing:-.045em;margin:4px 0 12px}
+#careerView #crResult{margin:8px 0 20px;color:var(--accent)}
+#crTabs,.crGrid,.crStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#careerView button{background:#20243a;color:var(--muted);border:1px solid #343852;min-height:44px;padding:6px 2px}
+#careerView button:hover:enabled{border-color:var(--ice)}
+#careerView button[aria-pressed=true]{background:#23383b;border-color:var(--ice);color:var(--ice)}
+#crTabs button[aria-pressed=true]{color:#10162c;background:var(--accent);border-color:var(--accent)}
+#careerView span,#careerView em{font:500 12px/1.5 system-ui;color:var(--muted);display:block}
+.crTask{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;padding:13px;background:#1b1e34;border-radius:11px;margin:6px 0}
+#careerView .crTask progress{grid-column:1/-1;height:3px;--accent:var(--ice)}
+#careerView .crTask.isDone progress{--accent:#cdff60}
+#careerView .isDone em{color:var(--accent)}
+#careerView em{font-family:ui-monospace,monospace;font-weight:700;color:var(--ice)}
+.crGrid svg{display:block;width:45px;height:36px;margin:6px auto 9px}
+.crGrid strong{display:block;line-height:1.6}
+#careerView .crGrid button{padding:6px 2px 10px}
+#careerView .crGrid button:disabled{opacity:.7}
+.crStats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.crStats div{display:grid;align-content:space-between;padding:12px;border-radius:9px;background:#1d2035}
+.crStats strong{color:var(--ice);font-size:17px}
+#careerView #crNote{padding-top:12px;border-top:1px solid #333853;margin:15px 0 0;font-size:12px}
+@media(max-width:490px){
+ dialog:has(#careerView){padding:16px}
+ #crTabs{grid-template-columns:1fr 1fr}
+ .crStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #careerView .crGrid strong,#careerView .crGrid span{font-size:11px}
+ .crTask{padding:10px}
+}
+@media(max-width:355px){.crGrid{grid-template-columns:1fr 1fr}}
+
+#skinPicker{display:inline-flex;align-items:center;gap:6px;color:#78ebff;background:#123044;border:1px solid #296078;padding:6px 12px;margin-bottom:6px}
+#skinPicker:before{content:"";background:currentColor;width:16px;height:13px;clip-path:polygon(0 0,100% 50%,0 100%,23% 50%)}
+#skinPreview{width:100%;display:block;margin:12px auto 0;background:radial-gradient(ellipse at 50% 0,#2f2765,transparent 80%),#090d21}
+#crContent .crGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#crContent .crGrid strong{font-size:12px}
+#crContent .crGrid span{font-size:11px}
+@media(max-width:530px){
+ #crContent .crGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #careerView .crGrid button{padding:4px}
+ #crContent .crGrid svg{height:26px;margin:3px auto}
+}

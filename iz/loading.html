@@ -1,0 +1,47 @@
+<style>
+#izBoot{position:fixed;z-index:10000;inset:0;display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse at center,#171d3c,#080914 74%);color:white;font:14px system-ui;text-align:center}
+#izBoot svg{width:min(94vw,460px);height:auto;filter:drop-shadow(0 0 7px #49ffe368)}
+#izBoot path{stroke-dasharray:65 35;animation:izTrace 2.2s linear infinite}
+#izBoot b{font:italic 1000 64px Arial;color:#ccff5b;letter-spacing:-.09em;margin-right:13px}
+#izBoot strong{font:900 16px system-ui;letter-spacing:.16em}
+#izBoot p{margin:0 12px;color:#c9ceee}
+#izBoot button{background:#ccff5b;color:#111326;padding:10px 20px;border-radius:9px;font:bold 14px system-ui;cursor:pointer;margin-top:16px}
+@keyframes izTrace{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){#izBoot path{animation:none}}
+</style>
+<div id="izBoot">
+ <div><b>İZ</b><strong>// NEON ARENA</strong></div>
+ <svg viewBox="0 0 460 85" fill="none" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
+  <path pathLength="100" d="M12 26h112l32 32h84l30-30h178" stroke="#42ffe1"/>
+  <path pathLength="100" d="M448 60H300l-40-40h-70l-40 40H12" stroke="#ccff5b"/>
+ </svg>
+ <p role="status">Arena yükleniyor…</p>
+ <button hidden type="button" onclick="location.reload()">Tekrar dene</button>
+ <noscript>Oyunu açmak için JavaScript’i etkinleştir.</noscript>
+</div>
+<script>
+(()=>{
+ const screen=document.getElementById('izBoot')
+ const message=screen.querySelector('p')
+ const again=screen.querySelector('button')
+ const slow=setTimeout(()=>{
+   message.textContent='Yükleme sürüyor. Bağlantını kontrol edebilirsin.'
+   again.hidden=false
+ },12000)
+ function fail(){
+   clearTimeout(slow)
+   message.textContent='Oyun açılamadı. Bağlantını kontrol edip tekrar dene.'
+   again.hidden=false
+ }
+ window.addEventListener('load',()=>{
+   if(screen.isConnected)return fail()
+   if('serviceWorker' in navigator)
+     navigator.serviceWorker.register('./iz-sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+ },{once:true})
+ window.addEventListener('iz-mounted',()=>{
+   clearTimeout(slow)
+   screen.remove()
+   document.querySelector('main').inert=false
+ },{once:true})
+})()
+</script>

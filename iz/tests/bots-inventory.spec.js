@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test')
 test.beforeEach(async ({ page }) => {
   await page.goto('/iz/')
   await page.evaluate(() => {
-    Object.assign(O, { power:true, inventory:true, countdown:false, sound:false, jump:true })
+    Object.assign(O, { power:true, inventory:true, countdown:false, sound:false, jump:true, botJump:true })
     reset()
     G.t = 90
     G.trail = {}

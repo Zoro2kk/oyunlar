@@ -1,5 +1,75 @@
 'use strict'
 
+function setupTouchControls(){
+ const pad=by('touchPad'), jump=by('jumpTouch'), slots=[by('slotOne'),by('slotTwo')]
+ const coarse=matchMedia('(any-pointer: coarse)')
+ let swipe=null
+ const clear=()=>{swipe=null}
+ const active=()=>!pad.hidden && !dialog.open && mode==='run' && !G.ready &&
+   G.p[guest||0]?.live && !G.p[guest||0].bot
+ canvas.addEventListener('pointerdown',e=>{
+   if(!active() || e.pointerType!=='touch' || swipe)return
+   swipe={x:e.clientX,y:e.clientY,id:e.pointerId}
+   if(e.isTrusted)canvas.setPointerCapture(e.pointerId)
+ })
+ const move=e=>{
+   if(!swipe || swipe.id!==e.pointerId)return
+   const x=e.clientX-swipe.x,y=e.clientY-swipe.y
+   if(Math.max(Math.abs(x),Math.abs(y))<14)return
+   clear()
+   if(active())sendAction(0,Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?1:3))
+ }
+ canvas.addEventListener('pointermove',move)
+ for(const name of ['pointerup','pointercancel','lostpointercapture']){
+   canvas.addEventListener(name,e=>{
+     if(name==='pointerup')move(e)
+     if(swipe?.id===e.pointerId)clear()
+   })
+ }
+ for(const name of ['blur','resize','orientationchange'])window.addEventListener(name,clear)
+ document.addEventListener('visibilitychange',clear)
+ ;[jump,...slots].forEach((button,i)=>{
+   // Secondary fingers may not produce a compatibility click.
+   button.onpointerdown=e=>{
+     if(e.pointerType==='touch'&&!button.disabled&&active())sendAction(0,4+i)
+   }
+   button.onclick=e=>{if(e.pointerType!=='touch'&&active())sendAction(0,4+i)}
+ })
+ by('pauseTouch').onclick=()=>{if(!guest && mode==='run')pause()}
+ by('guestRoom').onclick=()=>by('online').click()
+ function refresh(){
+   const p=G.p[guest||0]
+   const touch=coarse.matches||navigator.maxTouchPoints>0
+   by('solo').hidden=lobbyRoom.active||mode!=='menu'||!!guest||!!Object.keys(peers).length
+   pad.hidden=mode!=='run'||!touch
+   canvas.classList.toggle('swipe',!pad.hidden)
+   if(!active())clear()
+   if(pad.hidden||!p)return
+   const locked=!active()||p.emp>G.t
+   const inventory=O.power&&O.inventory
+   const single=inventory&&O.singleSlot
+   const label=(el,value)=>{if(el.textContent!==value)el.textContent=value}
+   const hint=O.fps&&guest&&by('fps').textContent||'Yön için sahada kaydır'
+   label(by('swipeHint'),p.reverse>G.t?'Ters yön':p.emp>G.t?'EMP · '+Math.ceil((p.emp-G.t)/1000)+' sn':hint)
+   const id=single?p.inventory[0]:null
+   jump.hidden=!O.jump&&id==null
+   jump.disabled=locked||(id==null&&p.cd>G.t)
+   label(jump,id!=null?icons[id]+' '+powers[id]:p.cd>G.t?'Atla '+Math.ceil((p.cd-G.t)/1000)+' sn':'Atla')
+   slots.forEach((button,i)=>{
+     const power=p.inventory[i]
+     button.hidden=!inventory||!!single
+     button.disabled=locked||power==null
+     label(button,power==null?'Boş '+(i+1):icons[power]+' '+powers[power])
+   })
+   by('pauseTouch').hidden=!!guest
+   by('guestRoom').hidden=!guest
+   const target=modeHint().split(' · ')[0]
+   label(by('touchGoal'),[modeStatus(p),O.game==='king'?'':target].filter(Boolean).join(' · '))
+ }
+ coarse.addEventListener('change',refresh)
+ return refresh
+}
+
 const keyNames={
  ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',
  ShiftLeft:'Sol Shift',ShiftRight:'Sağ Shift',Comma:',',Period:'.'

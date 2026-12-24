@@ -90,6 +90,14 @@ const territory = (() => {
     }
   }
 
+  // Remap the original owners in one pass so simultaneous cuts never cascade.
+  function transfer(cuts) {
+    if (!cuts.size) return
+    const owners = G.p.map(p => (cuts.get(p.i) ?? p.i) + 1)
+    for (let k=0;k<board.length;k++) if(board[k]) board[k]=owners[board[k]-1]
+    publish()
+  }
+
   function tick() {
     const claims = []
     for (const p of G.p) {
@@ -168,8 +176,12 @@ const territory = (() => {
   }
 
   return {
-    start, tick, paint, target,
-    canCross: (p,x,y) => G.trail[key(x,y)]?.[0] === p.i,
+    start, tick, paint, target, transfer,
+    canCross(p,x,y) {
+      const owner=G.trail[key(x,y)]?.[0]
+      if(owner==null)return false
+      return owner===p.i || G.p[owner].x!==x || G.p[owner].y!==y
+    },
     snapshot: state => state.obj,
     status: p => G.obj.counts[p.i]+' kare',
     hint: () => Math.max(0,Math.ceil((G.obj.end-G.t)/1000))+' sn · Kendi izine dön, alanı kap'

@@ -1,12 +1,16 @@
 # İZ • Neon Arena
 
-[GitHub Pages’teki yayımlanmış sürümü oyna](https://zoro2kk.github.io/oyunlar/iz/)
+[3.0.0-beta.4 sürümünü oyna](https://zoro2kk.github.io/oyunlar/iz/?v=3.0.0-beta.4) · [24 Aralık geliştirme günlüğü ve test sonuçları](GELISTIRME-2026-12-24.md) · [Oyun kütüphanesi](https://zoro2kk.github.io/oyunlar/arcade/)
 
 İZ, 2–4 oyuncunun sürekli ilerleyerek neon izler bıraktığı bir tarayıcı oyunudur. İstersen tek klavyede oyna, istersen rakipleri bot yap veya arkadaşlarını çevrim içi davet et.
 
 **[Katkı rehberi](../CONTRIBUTING.md)** · **[Yeni oyun modu ekle](ADDING-MODES.md)** · [Yol haritası](ROADMAP.md) · [Claude’un iki mobil görevi](CLAUDE-TASKS.md) · [Testler](#her-sürümde-denetim)
 
-## V2.4 nasıl denenir?
+## İZ 3.0.0-beta.4 nasıl denenir?
+
+[Oda daveti, Kariyer, Arena ve sunucu kurulumu](ARENA.md)
+
+Yerel paketi açmak için **dist/iz-3.0.0-beta.4.html** dosyasına çift tıkla. Oyun için yerel kurulum gerekmez. İnternet odaları için [Online](#online) bölümüne bak.
 
 1. GitHub’da [İZ sürüm denetimi](https://github.com/Zoro2kk/oyunlar/actions/workflows/iz.yml?query=branch%3Adevelopment) sayfasını aç. `development` dalındaki yeşil onay işaretli çalışmayı seç.
 2. GitHub hesabınla giriş yaptıktan sonra sayfanın altındaki **Artifacts** bölümünden **iz-neon-arena** arşivini indir. ZIP’i çıkar ve içindeki HTML dosyasını güncel bir tarayıcıda aç.
@@ -64,11 +68,9 @@ Kesikli başlangıç bölgeleri ilk 20 adımı korur. Yola denk gelen soluk duva
 | Mod | Oyuncu | Tur nasıl kazanılır? |
 |---|---|---|
 | Klasik | 2–4 | Duvarlara ve kendi izin dahil tüm izlere çarpmadan son kalan ol. |
-| Kral | 2–4 | Taca veya taşıyana en fazla 2 kare yaklaş. 60 saniyede tacı toplamda en uzun süre tut. |
-| Yarış | 2–4 | 1’den 5’e kadar her kapıya sırayla 2 kare yaklaş. İlk bitiren kazanır. 90 saniye dolarsa geçilen kapı sayısı belirleyicidir. |
-| Alan Kapmaca | 2–4 | Kendi kesintisiz izine dönerek kapalı alan çiz. İçindeki boş kareler ve rakip alanları senin olur, izin temizlenir. 60 saniye sonunda en çok kareyi al. |
-| Bomba | 2–4 | 15 saniye dolmadan rakibe 2 kare yaklaşarak bombayı devret. Devir süreyi sıfırlamaz. Patlamada taşıyan elenir. Son kalan kazanır. |
-| Enfeksiyon | 3–4 | Bir oyuncu enfekte başlar. Çarpan veya taşıyana 2 kare yaklaşan oyuncular enfekte olarak döner. 60 saniye sağlıklı kalanların her biri puan alır. Herkes enfekte olursa ilk taşıyan kazanır. |
+| Kral | 2–4 | Taca veya taşıyana en fazla 2 kare yaklaş. Tacı toplam 60 saniye taşıyan ilk oyuncu kazanır. |
+| Yarış | 2–4 | 1’den 5’e kadar her kapıya sırayla 2 kare yaklaş. Parkur her tur rastgele belirlenir. Ortak ekranda her yerel oyuncunun yalnızca sıradaki kapısı kendi rengiyle işaretlenir. İlk bitiren kazanır. 90 saniye dolarsa geçilen kapı sayısı belirleyicidir. |
+| Alan Kapmaca | 2–4 | Rakibinin kuyruğuna dokunursan tüm alanını alırsın, rakip geçici olarak elenir. Kendi kesintisiz izine dönerek kapalı alan çiz. İçindeki boş kareler ve rakip alanları senin olur, izin temizlenir. 60 saniye sonunda en çok kareyi al. |
 | Takım Savaşı | 4 | 1 ve 3, 2 ve 4’e karşı oynar. Tüm izler tehlikelidir. Rakip takım elenince iki takım arkadaşı da puan alır. |
 | Üç Can | 2–4 | Çarpınca bir can kaybedersin. Son canı kalan oyuncu kazanır. |
 | Kristal Avı | 2–4 | Kristale 2 kare yaklaş. Aynı anda birden fazla oyuncu ulaşırsa en yakındaki alır. İlk 7 kristali toplayan veya 60 saniye sonunda en çok kristali olan kazanır. |
@@ -76,7 +78,7 @@ Kesikli başlangıç bölgeleri ilk 20 adımı korur. Yola denk gelen soluk duva
 | Eleme Ligi | 2–4 | Rakiplerini eleyerek 5 elemeye ulaş veya 60 saniye sonunda en çok elemeyi yap. Kesik pembe halka liderleri gösterir. Kendi izine çarpmak ve kafa kafaya çarpışmak eleme kazandırmaz. |
 | Turnuva | 4 | İlk yarı finalde 1 ve 2, ikincide 3 ve 4 karşılaşır. Yarı final galipleri finalde oynar. Beraberlikte aynı eşleşme tekrarlanır. |
 
-Turnuva dışında galibiyet başına bir puan alırsın. **Ayarlar** menüsünden 1, 3, 5, 10 veya 15 puanlık maç seçebilirsin. Eşitlikte tur puanı verilmez. Kral ve Bomba’da devirden sonra 1,5 saniyelik koruma vardır. Kral, Yarış, Alan Kapmaca, Enfeksiyon, Kristal Avı, Sıcak Bölge, Eleme Ligi ve canın kaldığı sürece Üç Can’da çarpışmadan 1,2 saniye sonra boş bir yolda yeniden başlarsın. Yol yoksa oyun tekrar dener. Üç Can’da herkes 5 saniye boyunca arenaya dönemezse tur berabere biter.
+Turnuva dışında galibiyet başına bir puan alırsın. **Ayarlar** menüsünden 1, 3, 5, 10 veya 15 puanlık maç seçebilirsin. Eşitlikte tur puanı verilmez. Kral’da devirden sonra 1,5 saniyelik koruma vardır. Kral, Yarış, Alan Kapmaca, Kristal Avı, Sıcak Bölge, Eleme Ligi ve canın kaldığı sürece Üç Can’da çarpışmadan 1,2 saniye sonra boş bir yolda yeniden başlarsın. Yol yoksa oyun tekrar dener. Üç Can’da herkes 5 saniye boyunca arenaya dönemezse tur berabere biter.
 
 ## Bot ve maç ayarları
 
@@ -91,7 +93,7 @@ Turnuva dışında galibiyet başına bir puan alırsın. **Ayarlar** menüsünd
 
 Kristal Avı’nda Kolay bot en yakın kristale yönelir. Normal bot o kristale giden yolu arar. Zor ve Usta botlar tüm kristallere giden yolları portalları da hesaba katarak karşılaştırır. Sıcak Bölge’de çemberin içinde dönmeye, Eleme Ligi’nde öndeki rakibin yolunu kesmeye çalışırlar. Hareketli duvarların bir sonraki konumunu da hesaba katarlar.
 
-Tüm seviyelerde botlar oyuncularla aynı hareket hızı, güç ve atlama kurallarını kullanır. Tarama alanı, bir yönü değerlendirirken bakılan erişilebilir kare sayısıdır. Daha yüksek seviye her turu kazanmayı garanti etmez.
+Botlar varsayılan olarak yalnızca kendi izlerinin üzerinden atlayabilir. Eski davranış için Maç ayarları bölümünde **Botlar rakip izini atlayabilir** seçeneğini aç. **İz atlama** kapalıysa kimse atlayamaz. Özel güçler açıksa Kalkan tek iz çarpışmasını engeller, Hayalet etkisi boyunca izlerden geçilebilir. Alan Kapmaca’da rakip kuyruğunu kesme kuralı devam eder. Tarama alanı, bir yönü değerlendirirken bakılan erişilebilir kare sayısıdır. Daha yüksek seviye her turu kazanmayı garanti etmez.
 
 - **Ayarlar** menüsünde Klasik, Yıldırım veya Kaos’u seç. Kayıttan önce kuralları değiştirebilirsin. Yıldırım’da oyun hızlanır ve arena daralır. Kaos’ta güçler, rastgele başlangıç ve engeller açılır. Seçili harita ve ses ayarları korunur.
 - **Tuşlar** menüsünde bir eylemi seçip yeni tuşa bas. Kaydettiğinde aynı cihazda sonraki maçlar da bu tuşları kullanır. Boşluk ayrılmıştır.
@@ -122,20 +124,63 @@ Boşluk başlatır ve duraklatır. İz üzerinden atlamak için çarpmadan hemen
 
 ## Online
 
-Herkes aynı sürümü açmalı. Ev sahibi oyuncu sayısını, profilleri ve modları seçer. Her konuk için ayrı davet oluşturur. Konuk Online kısmına kodu yapıştırıp yanıt oluşturur. Ev sahibi bu yanıtı yapıştırıp bağlantıyı tamamlar. Konuklar kendi cihazlarındaki 1. oyuncu tuşlarıyla oynar. Varsayılan yön ve atlama tuşları WASD ve E, envanter tuşları F ve G’dir. Maçı ev sahibi yönetir ve sonuçlar onun tarayıcısına kaydedilir.
+Oda ekranında mod ve haritayı seçip **Sohbette öner** düğmesine bas. Önerdiğin seçeneğe otomatik olarak oy vermiş olursun. Diğer oyuncular karttan **Oy ver** seçeneğiyle katılabilir. Her oyuncunun son seçimi sayılır. Ev sahibi sonucu maçtan önce veya maç bitince uygulayabilir.
 
-Davetleri yalnız güvenilir arkadaşlarla paylaş. WebRTC, Google STUN kullanır. Ağ adresleri karşı tarafa görünebilir. TURN hizmeti dahil değildir. Bazı ağlarda doğrudan bağlantı kurulamayabilir.
+### Odada hazır olma
 
-## İsteğe bağlı oda sunucusu
+İnternet ve yerel sunucu odalarında her konuk başlangıçta **Hazır değil** olarak görünür. **Hazırım** ile katılmayı onayla. Maç başlamadan **Hazırlığı geri al** ile fikrini değiştirebilirsin. Oda penceresini kapatırsan **Odaya dön** düğmesiyle listeyi açabilirsin. En az bir konuk bağlı olmalı. Boş koltuklar, yerel oyuncular ve botlar hazır vermek zorunda değildir.
 
-Python 3.11 veya daha yeni bir sürümle bu dizinde çalıştır.
+Her tur sonunda **Hazır mısınız?** ekranı açılır. Konuklar yeniden onay verdikten sonra ev sahibi **Sonraki tur** veya **Rövanşı başlat** ile devam eder. Aynı tur içindeki molada onaylar korunur. Oyun sırasında yeni biri katılırsa maç duraklar. Yeni katılan kişi kendisi hazır vermelidir. Rövanş veya yeni maç için herkesin tekrar onay vermesi gerekir.
 
-```
-python -m pip install "aiohttp>=3.10,<4"
+### Konuk görüntüsü ve ağ ölçümü
+
+İZ 2.6.0-beta.5 internet odalarında saniyede yaklaşık 30 güncelleme hedefler. Konuğun adımı gerçekleştiğinde veya bir komut alındığında ev sahibi bir sonraki çizim döngüsünde güncelleme gönderir. PeerJS bağlantısında ilk paket ve atlanan bir gönderimden sonraki ilk paket tam durum içerir. Aradaki paketlerde yalnızca değişen alanlar, oyuncu özellikleri, yeni ve silinen izler iletilir. Yerel sunucu ve eski bağlantı seçenekleri tam paket kullanır.
+
+Konuk geçerli bir dönüşü tuşa bastıktan sonraki ilk çizimde görür. Oda sahibi hareketi onaylayana kadar bu yalnızca görsel bir tahmindir. Oyuncu sonraki kareye erken geçmez. Hatalı tahmin düzeltilir. Çarpışma ve puan kararları oda sahibindedir. Rakipler en fazla sekiz güncellemenin tutulduğu bir geçmişten çizilir. Görüntü saati paketlerin gelişine göre hızlanıp yavaşlar. Dalgalı bağlantılarda yumuşatma, rakip görüntüsünü son bilinen durumdan en fazla 125 ms geriden gösterebilir. Sıçrama, yeniden doğuş veya portal geçişinde aradaki yol çizilmez.
+
+Oda sahibi maç ayarlarında **FPS göster** seçeneğini açabilir. Konuk ekranında **Paket** ortalama güncelleme aralığını, **Komut** ise son yön komutunun gönderilmesinden oda sahibinin alındı bilgisinin gelmesine kadar geçen süreyi gösterir. Komut süresi tarayıcıda sırada beklemeyi de içerir. Telefonda değerler kaydırma ipucunun yerinde görünür.
+
+- node tests/pages-smoke.cjs ile paket indirme hatası, bekleme ekranı, ilk ve ikinci giriş, davet bağlantısı, çevrimdışı oyun ve sürüm geçişini denetle. Yerel sunucu paket indirmesine 220 ms gecikme ekler.
+- node tests/trail-perf.cjs ile 1.200 iz hücresinde 900 güncellemenin aynı paketleri ürettiğini denetle. Ev sahibinin iz değişikliklerini kaydetmesi için oyun sırasında hücreleri writeTrail ile değiştir.
+- node tests/netplay.cjs ile düzensiz akış, dönüş tahmini ve onayı, bekleme, sıçramalar ve kaçırılan güncellemelerin telafisini denetle.
+- node pack.js ve node tests/offline-smoke.cjs ile aynı dört botlu 30 saniyelik Sıcak Bölge maçında 20 tam paket/sn ile 30 artımlı paket/sn için toplam UTF-8 gövde boyutlarını karşılaştır. 2.6.0-beta.4 sürümünde 900 artımlı paket 1.800.918 bayttı. Taşıma katmanı üst bilgileri ölçüme dahil değildir. Çizim testi 1.200 iz parçası bulunan sahnede 120 kez çizim yapar.
+- tests/room_check.py --internet, üç konukla PeerJS üzerinden dönüş önizlemesini, 80 ms yapay gecikmeyi, onayı, kalkan kullanımını ve eleme puanının eşleşmesini denetler.
+
+Uygulama notları için [düzensiz güncellemelerin yumuşatılması](https://gafferongames.com/post/snapshot_interpolation/), [istemci tahmini ve doğrulama](https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html) ve [Canvas çizimi](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas) kaynaklarına bakabilirsin.
+
+### GitHub Pages ve tek HTML
+
+**Pages paketi** için `node pack.js` çalıştır. `dist/pages/` içinden index.html, iz-sw.js ve derlemenin yazdırdığı iz-…js dosyasını aynı sürümde birlikte sun. Oyun için ayrı bir dizin kullan. Kaynak index.html dosyasını değiştirme. Yerel dosya olarak açmak için tek HTML paketini kullan.
+
+İlk girişte menü açıldıktan sonra tarayıcı oyun dosyasını saklar. HTTPS veya localhost üzerinde Service Worker kullanılabiliyorsa sonraki girişlerde küçük başlangıç sayfası güncellemeyi denetler. Bağlantı kurulamazsa veya iki saniye içinde yanıt gelmezse kayıtlı sürümü kullanır. Önbellek silinirse veya tarayıcı kayıt izni vermezse ilk giriş için tekrar bağlantı gerekir. Oda bağlantıları, sohbet, hesaplar ve puanlar bu önbelleğe girmez. İnternet odası açıldığında PeerJS ayrıca yüklenir.
+
+1. Aynı sürümü açın.
+2. Ev sahibi **Online → Oda kur** seçer. İnternet seçeneği otomatik gelir. Kurulum veya adres girişi gerekmez.
+3. Konuk **Online** bölümünde altı haneli kodu baştaki sıfırlarla birlikte girip **Kodla katıl** seçer. Konuk **Hazırım** düğmesine basar. Her bağlı konuk hazır olduğunda ev sahibi **Maçı başlat** düğmesine basabilir.
+
+İnternet odası yalnızca düğmeye basıldığında [PeerJS](https://peerjs.com/docs/) 1.5.5 tarayıcı kütüphanesini cdnjs üzerinden yükler ve dosya bütünlüğünü denetler. Eşleştirmeyi PeerJS Cloud yapar. Oyun WebRTC veri kanallarını kullanır. Ev sahibi sekmesi açık kalmalı. Kodu yalnız arkadaşlarınla paylaş. Ağ adresleri oyunculara görünebilir. Ağ kısıtlamaları veya hizmet kesintileri bağlantıyı engelleyebilir. Bağlantı kurulamazsa yerel sunucu veya özel sunucu seçilebilir.
+
+### Aynı Wi-Fi veya özel sunucu
+
+Python üzerinden açılan oyun kendi sunucusunu otomatik seçer. İnternet odasına katılmak için bunun yerine **İnternet · Otomatik** seçin. Oda türü her oyuncuda aynı olmalıdır.
+
+1. Windows'ta Python 3.14 ve websockets hazırsa **Oda-Baslat.cmd** dosyasını çalıştır. İlk seçenek yalnız bu bilgisayardan erişim sağlar. Arkadaşın aynı Wi-Fi'daysa listeden ağ adresini seç ve açılan adresi onunla paylaş. Sunucu penceresi açık kalsın.
+2. Ev sahibi oyun modunu seçsin. **Online → Oda kur** ile 2–4 kişilik odayı açsın. Oluşan altı haneli kodu yalnız arkadaşlarına göndersin. Takım Savaşı ve Turnuva dört kişiliktir.
+3. Konuklar aynı adresi açıp menüde adlarını yazsın. **Online** bölümüne kodu baştaki sıfırlarla birlikte girip **Kodla katıl** seçsin. Her konuk **Hazırım** düğmesine bassın. Herkes hazır olduğunda ev sahibi **Maçı başlat** düğmesine bassın. Boş koltuklar mevcut bot veya yerel oyuncu ayarını kullanır.
+4. Her konuk kendi cihazında birinci oyuncunun tuşlarını veya dokunmatik kontrolleri kullanır. Ev sahibi simülasyonu yönetir. Bir konuk ayrılırsa maç duraklar. Aynı kodla tekrar giren kişi ilk boş koltuğa oturur. Geçici bağlantı kesintisinde aynı sekme boşsa eski koltuğu geri almaya çalışır. Ev sahibi çıkarsa oda kapanır.
+
+Sunucu komut satırından da başlatılabilir. Python 3.11+ ve websockets 15–17 gerekir. Varsayılan adres http://127.0.0.1:8765/ olur.
+
+~~~sh
 python server.py
-```
+python tests/room_check.py --protocol-only
+~~~
 
-Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağlantı bölümünden oda oluştur. Her konuk için ayrı kod kullan. Uzak erişim için kendi HTTPS sunucunda `/`, `/arena.css`, `/bots.js`, `/controls.js`, `/round.js`, `/modes.js`, `/tournament.js`, `/objectives.js`, `/challenges.js`, `/territory.js`, `/powers.js`, `/deployables.js`, `/map-store.js`, `/editor-board.js`, `/map-editor.js`, `/portals.js` ve `/room` yollarını bu yerel servise yönlendir ve WebSocket yükseltmesini etkinleştir. Tüm oyuncular aynı HTTPS adresini özel oda alanına girer. Oda kodunu gizli tut. Sunucu oyun verilerini aktarır ve dosyaya kaydetmez. Oturum sınırı 4 saattir. GitHub Pages yalnızca HTML sürümünü sunar, Python çalıştırmaz.
+Yerel Chrome testi için son komuttan --protocol-only seçeneğini kaldır. CHROMIUM_PATH ile tarayıcı yolu belirtilebilir. node pack.js sonrasında --internet seçeneği ile statik paketi, --file ile çift tıklanarak açılan dosyayı test edebilirsin. Bu iki test dış hizmetlere bağlanır.
+
+**Özel sunucuyu farklı ağlara açmak** için ortak bir HTTPS adresi gerekir. Uygulamayı TLS sağlayan ters vekilin arkasında çalıştır, oyun dosyalarını ve /lobby ile /room WebSocket yollarını aynı işleme yönlendir. Odalar tek sunucu işleminin belleğinde yaşar ve en fazla 4 saat açık kalır. Sunucuya doğrudan bağlanan her adres için dakikada 30 kurma veya katılma denemesi sınırı vardır. Ters vekil arkasında aynı IP paylaşıldığından dışarıya açmadan önce sınırı vekil katmanında düzenle. Kısa kod, oyuncu kimliği doğrulamaz. İnternet barındırması bu paketle birlikte gelmez.
+
+**Diğer bağlantı seçenekleri** altında eski tek konuklu oda ve doğrudan WebRTC daveti korunuyor. WebRTC ile her konuk kendi davet ve yanıt kodunu kullanır. Google STUN kullanılır ve ağ adresleri karşı tarafa görünebilir. TURN hizmeti yoktur. Bazı ağlarda doğrudan bağlantı kurulamayabilir.
 
 ## Geliştirme geçmişi
 
@@ -148,16 +193,16 @@ Aynı bilgisayarda http://127.0.0.1:8765 aç. Online menüsünde Alternatif bağ
 - [map-editor.js](map-editor.js) harita kitaplığını ve oyun alanına yerleştirmeyi, [editor-board.js](editor-board.js) çizim ve geri alma araçlarını, [map-store.js](map-store.js) eski kayıtları ve paylaşım kodlarını, [portals.js](portals.js) portal geçişlerini yönetir.
 - [index.html](index.html) oyun arayüzünü, CSS stillerini ve JavaScript kodunu içerir. Harita üretimi için `makeLayout()` ve `setup()`, oyun kuralları için `update()`, Canvas çizimi için `paint()` işlevlerine bak. Profil ve ayarlar `localStorage` içinde tutulur.
 - [bots.js](bots.js) içindeki `brain()` yön ve atlama kararlarını verir. [controls.js](controls.js) tuş seçimlerini yönetir. [round.js](round.js) hazır kuralları, eleme kayıtlarını, istatistikleri ve tekrarları yönetir.
-- [modes.js](modes.js) mod seçimini, takım kurallarını, enfeksiyonu, canları ve yeniden doğmayı yönetir. [objectives.js](objectives.js) Kral, Bomba ve Yarış’ı, [challenges.js](challenges.js) Kristal Avı, Sıcak Bölge ve Eleme Ligi’ni, [territory.js](territory.js) alan hesaplarını, [tournament.js](tournament.js) turnuva tablosunu içerir.
+- [modes.js](modes.js) mod seçimini, takım kurallarını, canları ve yeniden doğmayı yönetir. [objectives.js](objectives.js) Kral ve Yarış’ı, [challenges.js](challenges.js) Kristal Avı, Sıcak Bölge ve Eleme Ligi’ni, [territory.js](territory.js) alan hesaplarını, [tournament.js](tournament.js) turnuva tablosunu içerir.
 - [powers.js](powers.js) güç listesini, toplama ve envanter kurallarını, efektleri ve Zaman bükme geçmişini yönetir. [deployables.js](deployables.js) mayın, duvar ve klonların yerleşimini, süresini ve çizimini yönetir.
-- [server.py](server.py) isteğe bağlı Python ve aiohttp tabanlı WebSocket oda sunucusudur. Dört yerel tarayıcı oturumunda test edildi. Farklı ağlardan bağlantı henüz doğrulanmadı.
+- [server.py](server.py) Python ve websockets ile oyun dosyalarını ve oda bağlantılarını sunar. [lobby.js](lobby.js) altı haneli kodları, koltukları ve bağlantı durumlarını yönetir.
 
 ## Her sürümde denetim
 
 Node.js 22 ve Python 3.11 veya daha yeni bir Python sürümüyle `iz/` klasöründe çalıştır.
 
 ```sh
-python3 -m pip install "aiohttp>=3.10,<4"
+python3 -m pip install "websockets>=15,<18"
 npm ci
 npx playwright install chromium
 npm run check
@@ -172,9 +217,9 @@ npm run check
 ## Yayın akışı
 
 1. `development` üzerinde sürümü `package.json`, `package-lock.json` ve `iz/index.html` içinde güncelle. `npm run check` hem web sayfasını hem tek dosyalı sürümü test eder. Başlık, sürüm etiketi ve paket numarası eşleşmelidir.
-2. [Yayın farkını incele](https://github.com/Zoro2kk/oyunlar/compare/main...development). PR açarken hedef `main`, kaynak `development` olmalı. Kaynak dosyalarını, testleri, belgeleri ve iş akışını koru. Son denetim geçince repo sahibi normal bir birleştirme commit’i ile yayınlayabilir.
-3. GitHub Pages, `main` kökünden [oyun sayfasını](https://zoro2kk.github.io/oyunlar/iz/) ve sayfanın kullandığı JS ve CSS dosyalarını sunar. [Pages yapılandırması](../_config.yml) testleri, araçları ve belgeleri web çıktısından ayırır. Diğer kök HTML sayfaları yerinde kalır.
-4. [Pages dağıtımı](https://github.com/Zoro2kk/oyunlar/actions/workflows/pages/pages-build-deployment) tamamlanınca canlıdaki sürüm etiketini ve güç menüsünü kontrol et. Hatalı yayında ilgili birleştirmeyi geri alan bir PR aç.
+2. Kaynakları ve testleri development dalında tut. Yayın paketini oluşturmak için İZ dizininde **node pack.js** çalıştır. **node tests/pages-smoke.cjs** ile sürüm değişimini ve çevrimdışı açılışı denetle.
+3. Yayın için main dalının güncel içeriğinden başla. dist/pages içindeki başlangıç sayfası, Service Worker ve son derlemenin belirttiği JS dosyasını iz/ altında birlikte güncelle. arcade/index.html içindeki İZ sürümünü ve iki bağlantıyı kontrol et. Diğer oyunların değişikliklerini koru.
+4. [Pages dağıtımı](https://github.com/Zoro2kk/oyunlar/actions/workflows/pages/pages-build-deployment) tamamlanınca canlı dosyaları derlemeyle karşılaştır. Temiz tarayıcıda ilk girişi, çevrimdışı açılışı ve davet bağlantısını dene.
 5. Çevrim dışı dağıtım için Actions içindeki `iz-neon-arena` arşivini veya `npm run build` ile üretilen `iz/dist/iz-<sürüm>.html` dosyasını paylaş. Bu dosyayı `iz/index.html` üzerine kopyalama. `dist/` Git dışında kalır.
 
 ### Yayın öncesi kontrol listesi

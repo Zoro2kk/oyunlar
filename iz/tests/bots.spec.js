@@ -7,6 +7,7 @@ test.beforeEach(async ({ page }) => {
     G.t = 90
     G.trail = {}
     O.jump = true
+    O.botJump = true
     Object.assign(G.p[1], { x: 20, y: 20, d: 0, bot: true, level: 3 })
     G.p.forEach(p => mark(p))
     Math.random = () => 0.5

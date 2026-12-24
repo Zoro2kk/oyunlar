@@ -44,7 +44,7 @@ git switch --no-track -c fix/tus-uyarisi origin/development
 
 ```sh
 cd iz
-python3 -m pip install "aiohttp>=3.10,<4"
+python3 -m pip install "websockets>=15,<18"
 npm ci
 npx playwright install chromium
 npm run check

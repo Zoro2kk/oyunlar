@@ -1,7 +1,7 @@
 'use strict'
 
 const objectives = (() => {
-  const duration = { king: 60000, race: 90000, bomb: 15000 }
+  const duration = { king: 60000, race: 90000 }
   const distance = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2
   const near = (a, b) => distance(a, b) <= 4
 
@@ -58,11 +58,11 @@ const objectives = (() => {
       G.obj = { kind, holder:-1, crown:marker(cols / 2, rows / 2, [], reachable()), held:blank(), lock:0, last:0 }
     } else if (kind === 'race') {
       const points = [], grid = reachable()
-      for (const [u, v] of [[.5,.25], [.78,.28], [.75,.72], [.25,.72], [.22,.28]])
-        points.push(marker(Math.round(cols * u), Math.round(rows * v), points, grid))
+      for (let i=0;i<5;i++){
+        const x=rand(cols),y=rand(rows)
+        points.push(marker(x,y,[...points,...G.p],grid,true) || marker(x,y,points,grid))
+      }
       G.obj = { kind, points, progress:blank() }
-    } else if (kind === 'bomb') {
-      G.obj = { kind, holder:rand(G.p.length), deadline:duration.bomb, lock:0, passer:null }
     }
   }
 
@@ -89,9 +89,9 @@ const objectives = (() => {
     if (!obj) return null
     const holder = G.p[obj.holder]
     if (obj.kind === 'king') {
-      if (holder) obj.held[holder.i] += Math.min(G.t, duration.king) - obj.last
+      if (holder) obj.held[holder.i] = Math.min(duration.king,obj.held[holder.i]+G.t-obj.last)
       obj.last = G.t
-      if (G.t >= duration.king) return winner(obj.held)
+      if (holder && obj.held[holder.i] >= duration.king) return [holder.i]
       if (holder && !holder.live) {
         obj.crown = marker(holder.x, holder.y)
         obj.holder = -1
@@ -122,29 +122,6 @@ const objectives = (() => {
         tone(440 + n * 80)
       }
       if (G.t >= duration.race || obj.progress.includes(obj.points.length)) return winner(obj.progress)
-    } else if (obj.kind === 'bomb') {
-      if (holder.live && G.t >= obj.deadline) crash(holder, 'Bomba', obj.passer)
-      const live = G.p.filter(p => p.live)
-      if (live.length <= 1) {
-        obj.holder = -1
-        return live.map(p => p.i)
-      }
-      if (!holder.live) {
-        obj.holder = live[rand(live.length)].i
-        obj.passer = null
-        obj.deadline = G.t + duration.bomb
-        obj.lock = G.t + 1500
-        note('Yeni bomba · ' + G.p[obj.holder].name)
-      } else if (G.t >= obj.lock) {
-        const next = contact(holder, live)
-        if (next) {
-          obj.passer = holder.i
-          obj.holder = next.i
-          obj.lock = G.t + 1500
-          note(holder.name + ' → ' + next.name + ' · Bomba')
-          tone(280)
-        }
-      }
     }
     return null
   }
@@ -154,28 +131,27 @@ const objectives = (() => {
     if (obj.kind === 'race') return obj.points[obj.progress[p.i]]
     const holder = G.p[obj.holder]
     if (!holder) return obj.crown
-    if (p !== holder) return { x:holder.x, y:holder.y, avoid:obj.kind === 'bomb' }
+    if (p !== holder) return { x:holder.x, y:holder.y }
     const nearest = G.p.filter(a => a.live && a !== p).sort((a, b) => distance(p, a) - distance(p, b))[0]
-    return nearest && { x:nearest.x, y:nearest.y, avoid:obj.kind === 'king' }
+    return nearest && { x:nearest.x, y:nearest.y, avoid:true }
   }
 
   function status(p) {
     const obj = G.obj
     if (obj?.kind === 'king')
-      return (p.i === obj.holder ? 'Taç · ' : '') + (obj.held[p.i] / 1000).toFixed(1).replace('.', ',') + ' sn'
-    if (obj?.kind === 'race') return obj.progress[p.i] + '/' + obj.points.length + ' kapı'
-    if (obj?.kind === 'bomb' && obj.holder === p.i) return 'Bomba'
+      return (p.i === obj.holder ? 'Taç · ' : '') + (obj.held[p.i] / 1000).toFixed(1).replace('.', ',') + ' / 60 sn'
+    if (obj?.kind === 'race') return obj.progress[p.i] + '/' + obj.points.length + ' kapı' +
+      (obj.progress[p.i]<obj.points.length?' · Sıradaki '+(obj.progress[p.i]+1):'')
     return ''
   }
 
   function hint() {
     const obj = G.obj
     if (!obj) return ''
-    const left = Math.max(0, Math.ceil(((obj.deadline || duration[obj.kind]) - G.t) / 1000))
+    const left = Math.max(0, Math.ceil((duration[obj.kind] - G.t) / 1000))
     const name = G.p[obj.holder]?.name
-    if (obj.kind === 'king') return left + ' sn · ' + (name ? 'Taç · ' + name : 'Tacı kap')
+    if (obj.kind === 'king') return name ? 'Taç · '+name+' · '+Math.ceil((duration.king-obj.held[obj.holder])/1000)+' sn kaldı' : 'Tacı kap · Hedef 60 sn'
     if (obj.kind === 'race') return left + ' sn · Kapıları sırayla geç'
-    if (obj.kind === 'bomb' && name) return left + ' sn · Bomba · ' + name
     return ''
   }
 
@@ -194,21 +170,24 @@ const objectives = (() => {
       ctx.stroke()
     }
     if (obj.kind === 'race') {
+      ctx.font='900 22px system-ui'
       obj.points.forEach((point, i) => {
-        const active = state.p.filter(p => obj.progress[p.i] === i)
-        arc(point, 17, active.length ? '#fff6bb' : '#9096be')
-        ctx.fillStyle = '#141529cc'
+        const active = state.p.filter(p => obj.progress[p.i] === i &&
+          (guest ? p.i===guest : !p.bot && !peers[p.i]))
+        if (!active.length) return
+        arc(point, 18, '#fff6bb')
+        ctx.fillStyle = '#faffd5'
         ctx.fill()
-        ctx.fillStyle = active.length ? '#fff6bb' : '#bdc2e8'
+        ctx.fillStyle = '#121525'
         ctx.fillText(i + 1, point.x * 10 + 5, point.y * 10 + 5)
         ctx.lineWidth = 4
         const angle = Math.PI * 2 / Math.max(1, active.length)
         active.forEach((p, j) => arc(point, 22, p.color, j * angle, (j + 1) * angle - 0.06))
         ctx.lineWidth = 2
       })
-    } else if (obj.kind === 'king' || (obj.kind === 'bomb' && obj.holder >= 0)) {
-      const king = obj.kind === 'king', holder = state.p[obj.holder], point = holder || obj.crown
-      const color = king ? '#ffdc56' : '#ff606a'
+    } else if (obj.kind === 'king') {
+      const holder = state.p[obj.holder], point = holder || obj.crown
+      const color = '#ffdc56'
       arc(point, 20, color)
       const x = Math.max(14, Math.min(ctx.canvas.width - 14, point.x * 10 + 5))
       const y = point.y * 10 + 5
@@ -217,19 +196,11 @@ const objectives = (() => {
       ctx.fillStyle = color
       ctx.lineWidth = 3
       ctx.beginPath()
-      if (king) {
-        ctx.moveTo(-10, 8); ctx.lineTo(-13, -7); ctx.lineTo(-5, 0)
-        ctx.lineTo(0, -10); ctx.lineTo(5, 0); ctx.lineTo(13, -7); ctx.lineTo(10, 8)
-      } else {
-        ctx.arc(0, 0, 13, 0, Math.PI * 2)
-      }
+      ctx.moveTo(-10, 8); ctx.lineTo(-13, -7); ctx.lineTo(-5, 0)
+      ctx.lineTo(0, -10); ctx.lineTo(5, 0); ctx.lineTo(13, -7); ctx.lineTo(10, 8)
       ctx.closePath()
       ctx.stroke()
       ctx.fill()
-      if (!king) {
-        ctx.fillStyle = '#210b17'
-        ctx.fillText(Math.max(0, Math.ceil((obj.deadline - state.t) / 1000)), 0, 0)
-      }
     }
     ctx.restore()
   }

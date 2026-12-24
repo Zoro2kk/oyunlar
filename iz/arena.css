@@ -184,3 +184,106 @@ dialog:has(#studio) h3{margin:0}
  #gameGrid button{padding:10px}
  #gameGrid .newMode::before{right:32px;top:12px}
 }
+#game.swipe,#touchPad button{touch-action:none;user-select:none}
+#touchPad{margin:10px 0;gap:5px;justify-content:center}
+#touchPad button{min-width:44px;min-height:48px;padding:6px;flex:1;font-size:13px;overflow-wrap:anywhere}
+#swipeHint{width:100%;text-align:center;color:#ccff5b;font-weight:600}
+#touchGoal{display:none}
+@media(orientation:landscape) and (max-height:550px){
+ #touchGoal:not(:empty){display:block;font-size:12px;text-align:center;overflow-wrap:anywhere}
+ main:has(#game.swipe){min-width:0;width:98vw;display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:8px;padding:2px}
+ main:has(#game.swipe) :is(header,footer,#scores small,#scores .slots){display:none}
+ main:has(#game.swipe) #scores{grid-column:1;margin:0;font-size:11px}
+ main:has(#game.swipe) article{padding:2px 5px}
+ main:has(#game.swipe) article b{font-size:13px}
+ main:has(#game.swipe) section{align-self:center}
+ #game.swipe{max-height:calc(98dvh - 34px);width:auto;max-width:100%;margin:auto}
+ #touchPad{grid-column:2;grid-row:1/3;flex-direction:column;margin:0;align-self:center}
+ #touchPad button{width:100%}
+}
+/* Lobby */
+#poster,#identity{display:none}
+body.lobby{background:radial-gradient(ellipse at 18% 28%,#24145588,transparent 56%),radial-gradient(ellipse at 92% 82%,#0e494a40,transparent 50%),#080913}
+.lobby main[class]{width:min(94vw,1040px);min-width:0;display:flex;flex-direction:column;gap:16px;padding:22px 0}
+.lobby main>header{gap:12px}
+.lobby h1{font:italic 1000 45px Arial;letter-spacing:-4px;color:#ccff5b}
+.lobby h1 small{font:800 11px system-ui;letter-spacing:2px;color:white}
+.lobby .version{color:#a9a7bf;border:0}
+.lobby main>header button,.lobby footer button,.lobby #count{background:#141521;border:1px solid #303144;border-radius:10px;padding:10px;color:#dbddea}
+.lobby #online{color:#60eeff;border-color:#246475}
+.lobby main button:hover{border-color:#ad9bff;filter:brightness(1.19)}
+.lobby main button:active{transform:translateY(1px)}
+.lobby section{order:1;display:grid;grid-template-columns:1.55fr 1fr;box-shadow:0 24px 80px #0005;border:1px solid #393958;border-radius:24px;overflow:hidden;background:#131421}
+.lobby #game{display:none}
+.lobby #poster{display:flex;flex-direction:column;justify-content:space-between;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 60% 10%,#372779,#13122d 75%)}
+.scene,#poster:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#poster:after{content:"";background:linear-gradient(transparent 34%,#0b0c20aa 60%,#0b0c1f 92%);z-index:-1}
+#posterBar{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;gap:6px}
+#posterBar button,#modeNumber{border:1px solid #ffffff35;background:#0c0e23d9;border-radius:12px;color:white}
+#posterBar button{font:22px Arial;min-width:44px;height:44px;padding:0}
+#modeNumber{padding:10px 14px;letter-spacing:2px;font:700 12px monospace}
+#caption{padding:40px 34px 32px}
+#modeTitle{display:flex;align-items:center;gap:15px;font:italic 1000 clamp(33px,4.1vw,55px)/1 Arial;letter-spacing:-.045em;text-transform:uppercase;overflow-wrap:anywhere}
+#modeTitle svg{width:1em;height:1em;color:var(--accent);filter:drop-shadow(0 0 12px var(--accent));flex:none}
+#rule{margin:14px 0 0;max-width:54ch;color:#d9daee;font-size:15px;font-weight:500}
+.lobby aside{display:block;position:static;background:linear-gradient(130deg,#1d1d32,#131421);padding:32px;text-align:left;overflow:visible}
+.lobby #panel{max-width:none;width:100%;display:flex;flex-direction:column}
+.lobby #stage{color:#ccff5b;margin:0 0 10px}
+.lobby h2{font:800 32px system-ui;text-shadow:none;letter-spacing:-1.4px}
+.lobby #hint{padding:0;background:none;margin:6px 0 18px;font-size:13px}
+.lobby #identity{display:block}
+#identity label{padding:0;background:none;margin-bottom:7px;font-weight:600;color:#aaaaca;font-size:13px}
+#identity div{display:flex;align-items:center;background:#0c0d19;border:1px solid #393957;border-radius:12px;padding:0 14px;gap:10px}
+#identity input{min-width:0;width:100%;font-size:17px;background:none;border:0;color:white;padding:13px 0}
+.lobby .actions{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;gap:9px}
+.lobby .actions button{min-height:46px;border-radius:12px}
+.lobby #play{grid-column:1/-1;grid-row:1;min-height:58px;font:900 19px system-ui;box-shadow:0 8px 26px #afff3514;text-transform:uppercase;letter-spacing:1.5px}
+.lobby #scores{order:2;margin:0;gap:10px}
+.lobby #scores article{background:#17182a;border:1px solid #34354d;border-left:4px solid currentColor;padding:12px 16px}
+.lobby #scores b{display:none}
+.lobby footer{order:3;margin:0}
+.lobby #clock{color:#a7aac6}
+@media(max-width:790px){
+ .lobby main[class]{padding:12px 0;gap:10px}
+ .lobby section{grid-template-columns:1fr}
+ .lobby #poster{min-height:220px}
+ .lobby aside{padding:18px}
+ .lobby #caption{padding:22px 18px 16px}
+ .lobby #rule{font-size:13px;margin:8px 0 0}
+ .lobby #posterBar{padding:12px 16px}
+ .lobby h2,.lobby #stage{display:none}
+ .lobby #hint{margin:0 0 10px}
+ .lobby #scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lobby main>header nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px}
+ .lobby main>header button{white-space:nowrap}
+}
+dialog:has(#shortRoom){width:min(94vw,510px);padding:24px;background:linear-gradient(155deg,#20213d,#101123);box-shadow:0 25px 100px #0009}
+#shortRoom .codeRow{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;margin:12px 0}
+#shortRoom :is(input,select,button){min-height:46px;min-width:0;border-radius:11px}
+#shortRoom .codeRow>*{width:100%}
+#roomInput,#roomCode{font:800 clamp(19px,5vw,29px) monospace;letter-spacing:.13em;text-align:center;color:#ccff5b}
+#roomInput{background:#090c1d;padding:4px;letter-spacing:.09em}
+#roomJoin{color:#65f5ff;border-color:#388496}
+#shortRoom .roomUrl{display:grid;background:none;color:#bcc0dc;font-size:12px;padding:6px 0}
+#roomServer{background:#101226;color:#eee;min-width:0;width:100%;font:14px monospace}
+#roomMembers{padding:0;list-style:none}
+#roomMembers li{padding:11px 14px;background:#111327;margin:5px 0;border-radius:10px;font-weight:700;color:#b8b7da;overflow-wrap:anywhere}
+#roomMembers li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#roomMembers .roomBadge{flex:none;font-size:12px;letter-spacing:.02em;border-radius:20px;padding:5px 10px}
+#roomMembers .owner{background:#25274e;color:#c6caff}
+#roomMembers .ready{background:#0e3832;color:#6ffcd7}
+#roomMembers .waiting{background:#3b2e22;color:#ffd090}
+#roomReady[aria-pressed=true]{background:#192438;color:#8fffd6;border:1px solid #417e71;box-shadow:none}
+#shortRoom nav button{flex:1}
+@media(max-width:480px),(max-height:550px){
+ dialog:has(#shortRoom){padding:14px}
+ #roomMembers li{padding:7px 10px}
+ #shortRoom p{font-size:13px;margin:8px 0}
+ #shortRoom h3{margin:5px 0}
+}
+#roomStatus{font-size:14px;color:#fff1ab}
+#roomStatus:empty{display:none}
+#net summary{cursor:pointer;padding:14px 0;color:#bed6ef;font-weight:600}
+#net{border-top:1px solid #393d5a;margin-top:16px}
+#roomNotice{position:fixed;inset:auto 5% 5%;text-align:center;background:#25213c;padding:16px;border-radius:12px;color:#fff1ab;z-index:5}
+@media(max-width:790px){.lobby #online{order:-1}}

@@ -10,21 +10,26 @@ const portals = (() => {
     return a && b && inside(a[0], a[1], state.r) && inside(b[0], b[1], state.r)
   }
 
+  // An occupied entrance is a regular collision cell, never a shortcut.
+  function occupied(state,x,y) {
+    return !!state.trail[key(x,y)] || state.p.some(p=>p.live && p.x===x && p.y===y)
+  }
+
   function exit(x, y) {
     const i = G.gates.findIndex(([u, v]) => x === u && y === v)
-    if (i < 0 || !active(G, i - i % 2)) return [x, y]
+    if (i < 0 || !active(G, i - i % 2) || occupied(G,x,y)) return [x, y]
     return G.gates[i ^ 1]
   }
 
   // Pathfinding queries many cells per move. Build the two-way lookup once.
-  function routes(state) {
+  function routes(state, checkOccupancy=false) {
     if (!state.gates.length) return null
     const links = new Map()
     for (let i = 0; i < state.gates.length; i += 2) {
       if (!active(state, i)) continue
       const a = key(...state.gates[i]), b = key(...state.gates[i + 1])
-      links.set(a, b)
-      links.set(b, a)
+      if (!checkOccupancy || !occupied(state,...state.gates[i])) links.set(a, b)
+      if (!checkOccupancy || !occupied(state,...state.gates[i+1])) links.set(b, a)
     }
     return links
   }

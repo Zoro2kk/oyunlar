@@ -84,7 +84,7 @@ function power(p,id) {
       const pos=rewindPoint(p)
       if (!pos) return false
       for (const [k,entry] of Object.entries(G.trail))
-        if (entry[0]===p.i && entry[1]>t-2000) delete G.trail[k]
+        if (entry[0]===p.i && entry[1]>t-2000) writeTrail(G.trail,k)
       Object.assign(p,{x:pos.x,y:pos.y,d:pos.d,q:[],jump:false})
       mark(p)
       break

@@ -2,11 +2,9 @@
 
 const games = {
   classic:['Klasik','Son kalan kazanır','İzlerden ve duvarlardan kaç. Rakiplerini sıkıştır ve hayatta kal.','#47e8ff','M3 17h7V7h9m-4-4 4 4-4 4'],
-  king:['Kral','Tacı elinde tut','Taca veya taşıyana 2 kare yaklaş. 60 saniyede tacı en uzun süre tutan kazanır.','#ffd762','M3 6l5 5 4-8 4 8 5-5-2 11H5L3 6Zm3 15h12'],
-  race:['Yarış','5 kontrol noktası','Numaralı hedeflere sırayla yaklaş. İlk bitiren kazanır. 90 saniye dolarsa en fazla hedefe ulaşan kazanır.','#8effbb','M5 21V3l7 2 7-2v11l-7 2-7-2m7-9v11M5 9l7 2 7-2'],
-  territory:['Alan Kapmaca','En geniş alanı kapla','Kendi izine dönüp kapalı bir şekil çiz. İçeride kalan kareleri kazan. Rakibin alanını da alabilirsin. 60 saniye sonunda en çok kareyi kaplayan kazanır.','#b69aff','M4 4h16v16H4zM4 11l7-7m-7 14L18 4m-5 16 7-7'],
-  bomb:['Bomba','Patlamadan önce devret','15 saniyen var. Bombayı aktarmak için rakibe 2 kare yaklaş. Sayaç sıfırlandığında taşıyan elenir. Son kalan kazanır.','#ff9978','M17 11a7 7 0 1 1-4-4l2-2 4 4-2 2ZM17 7l2-2m2-2 1-1m-5 1V1m4 6h2'],
-  infection:['Enfeksiyon','Salgından kaç','Bir kişi enfekte başlar. Enfekte oyuncuya 2 kare yaklaşan veya çarpan oyuncu enfekte olarak döner. 60 saniye dayananlar kazanır. Herkes enfekte olursa ilk taşıyan kazanır.','#acfa64','M12 5a7 7 0 1 1 0 14 7 7 0 1 1 0-14ZM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M9 11h1m4 3h1'],
+  king:['Kral','Tacı elinde tut','Taca veya taşıyana 2 kare yaklaş. Tacı toplam 60 saniye taşıyan ilk oyuncu kazanır. Taç el değiştirince biriken süre korunur.','#ffd762','M3 6l5 5 4-8 4 8 5-5-2 11H5L3 6Zm3 15h12'],
+  race:['Yarış','5 kontrol noktası','1’den 5’e sırayla ilerle. Her tur yeni parkur. Yalnızca sıradaki hedefin kendi renginde görünür. İlk bitiren kazanır. 90 saniye dolarsa en fazla hedefe ulaşan kazanır.','#8effbb','M5 21V3l7 2 7-2v11l-7 2-7-2m7-9v11M5 9l7 2 7-2'],
+  territory:['Alan Kapmaca','En geniş alanı kapla','Kendi izine dönüp kapalı bir şekil çiz. İçeride kalan kareleri kazan. Rakibin kuyruğunu kes, tüm alanını al. 60 saniye sonunda en çok kareyi kaplayan kazanır.','#b69aff','M4 4h16v16H4zM4 11l7-7m-7 14L18 4m-5 16 7-7'],
   teams:['Takım Savaşı','2’ye 2 mücadele','Takım A (1 ve 3), Takım B’ye (2 ve 4) karşı. Tüm izler tehlikeli. Rakiplerin elenince ikiniz de puan alırsınız.','#75baff','M3 5l8-2v10l-4 5-4-5V5Zm10 4 8-2v10l-4 5-4-5V9Z'],
   lives:['Üç Can','Üç şansın var','Çarpınca bir can kaybedersin. Canın varsa tekrar arenaya dönersin. Son canını koruyan kazanır.','#ff7da3','M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z'],
   crystals:['Kristal Avı','7 kristal topla','Kristallere 2 kare yaklaş. İlk 7 kristali toplayan veya 60 saniye sonunda en çok kristali olan kazanır. Çarpınca 1,2 saniye sonra dönersin.','#6ff6ff','M12 2 3 9l9 13 9-13-9-7ZM3 9h18M12 2 8 9l4 13 4-13-4-7'],
@@ -19,13 +17,13 @@ function gameIcon(id) {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+games[id][4]+'"/></svg>'
 }
 function minPlayers(id) {
-  return id==='teams'||id==='tournament' ? 4 : id==='infection' ? 3 : 2
+  return id==='teams'||id==='tournament' ? 4 : 2
 }
 function setRoster() {
   const select = by('count'), min = minPlayers(O.game)
   for (const option of select.options) option.disabled = +option.value < min
   if (+select.value < min) select.value = min
-  select.disabled = !!guest || min===4 || Object.keys(peers).length>0
+  select.disabled = lobbyRoom.active || !!guest || min===4 || Object.keys(peers).length>0
 }
 function chooseGame() {
   if (guest) return
@@ -60,22 +58,18 @@ function chooseGame() {
 function setupMode(previousResults) {
   if (O.game==='tournament') tournament.start(previousResults)
   if (O.game==='lives') for (const p of G.p) p.lives = 3
-  if (O.game==='infection') {
-    G.source = rand(count)
-    for (const p of G.p) p.infected = p.i===G.source
-  }
   if (O.game==='territory') territory.start()
-  if (['king','race','bomb'].includes(O.game)) objectives.start()
+  if (['king','race'].includes(O.game)) objectives.start()
   if (challenges.has(O.game)) challenges.start()
 }
 
 function modeTarget(p) {
-  if (O.game!=='infection' && O.game!=='teams') return null
+  if (O.game!=='teams') return null
   const distance = a => Math.abs(p.x-a.x)+Math.abs(p.y-a.y)
-  const rivals = G.p.filter(a=>a.live && (O.game==='teams' ? a.i%2!==p.i%2 : a.infected!==p.infected))
+  const rivals = G.p.filter(a=>a.live && a.i%2!==p.i%2)
   const rival = rivals.sort((a,b)=>distance(a)-distance(b))[0]
   if (!rival) return null
-  return {x:rival.x,y:rival.y,avoid:O.game==='infection'&&!p.infected}
+  return {x:rival.x,y:rival.y}
 }
 
 function crash(p,reason,killer) {
@@ -88,9 +82,8 @@ function crash(p,reason,killer) {
 }
 
 function afterCrash(p) {
-  if (O.game==='infection') p.infected = true
   if (O.game==='lives') p.lives--
-  if (p.lives>0 || challenges.has(O.game) || ['king','race','territory','infection'].includes(O.game)) p.returnAt = G.t+1200
+  if (p.lives>0 || challenges.has(O.game) || ['king','race','territory'].includes(O.game)) p.returnAt = G.t+1200
 }
 
 // Prefer a clear runway away from other players. Never spawn on a trail or a wall.
@@ -113,18 +106,6 @@ function revive(p) {
   p.returnAt = G.t+200
 }
 
-function infectionTick() {
-  const sick = G.p.filter(p=>p.live&&p.infected)
-  for (const p of G.p) if (p.live&&!p.infected) {
-    const source = sick.find(a=>Math.hypot(a.x-p.x,a.y-p.y)<=2)
-    if (source) crash(p,'Enfeksiyon',source.i)
-  }
-  const healthy = G.p.filter(p=>!p.infected)
-  if (!healthy.length) return [G.source]
-  if (G.t>=60000) return healthy.map(p=>p.i)
-  return null
-}
-
 function modeTick() {
   for (const p of G.p) if (p.returnAt && p.returnAt<=G.t) revive(p)
   let winners = null
@@ -132,14 +113,15 @@ function modeTick() {
     case 'crystals': case 'zone': case 'knockout':
       winners = challenges.tick()
       break
-    case 'king': case 'race': case 'bomb':
+    case 'king': case 'race':
       winners = objectives.tick()
+      if(O.game==='king' && winners===null && G.p.every(p=>!p.live && G.t-p.out>=5000)){
+        note('Dönüş için boş yol kalmadı.')
+        winners=[]
+      }
       break
     case 'territory':
       winners = territory.tick()
-      break
-    case 'infection':
-      winners = infectionTick()
       break
     case 'teams': {
       const teams = new Set(G.p.filter(p=>p.live).map(p=>p.i%2))
@@ -168,7 +150,6 @@ function modeStatus(p) {
   if (challenges.has(G.obj?.kind)) return challenges.status(p)
   if (G.obj) return objectives.status(p)
   if (O.game==='lives') return '♥ '+p.lives
-  if (O.game==='infection') return p.infected?'Enfekte':'Sağlıklı'
   if (O.game==='teams') return p.i%2?'Takım B':'Takım A'
   return ''
 }
@@ -177,7 +158,6 @@ function modeHint() {
   if (challenges.has(G.obj?.kind)) return challenges.hint()
   if (G.obj) return objectives.hint()
   if (G.bracket) return tournament.hint()
-  if (O.game==='infection') return Math.ceil((60000-G.t)/1000)+' sn · '+G.p.filter(p=>!p.infected).length+' sağlıklı'
   if (O.game==='teams') return 'Takım A  '+score[0]+' – '+score[1]+'  Takım B'
   if (O.game==='lives') return 'Son canını koru'
   return ''

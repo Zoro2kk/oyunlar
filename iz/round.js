@@ -13,7 +13,7 @@ function setupPresets() {
     const button = document.createElement('button')
     button.innerHTML = name+'<small>'+description+'</small>'
     button.onclick = () => {
-      for (const key of ['jump','power','chaos','shuffle','blocks','dark','endless','shrink','fast'])
+      for (const key of ['jump','botJump','power','chaos','shuffle','blocks','dark','endless','shrink','fast'])
         by('o'+key).checked = enabled.includes(key)
       if (!enabled.includes('power')) by('oinventory').checked=false
       by('interval').value = interval
@@ -73,6 +73,22 @@ function resolveDeaths(moves) {
     }
     events.push({t:G.t, victim:p.i, killer, reason, x, y})
   }
+  if(O.game==='territory'){
+    const down=new Set(events.map(e=>e.victim)),cut=new Map()
+    for(const {p,x,y} of moves){
+      if(down.has(p.i))continue
+      const owner=G.trail[key(x,y)]?.[0]
+      if(owner==null||owner===p.i||down.has(owner)||cut.has(owner))continue
+      const victim=G.p[owner]
+      if(!victim.live||(victim.x===x&&victim.y===y))continue
+      cut.set(owner,p.i)
+      const gained=G.obj.counts[owner]
+      if(gained)note(p.name+' · +'+gained+' kare')
+      events.push({t:G.t,victim:owner,killer:p.i,reason:'Kuyruk kesildi',x:victim.x,y:victim.y})
+      p.kills++
+    }
+    territory.transfer(cut)
+  }
   if (events.length) {
     G.deaths.push(...events)
     replay.capture(G, events, moves)
@@ -83,7 +99,7 @@ function resolveDeaths(moves) {
 
 function elimination(event) {
   const name = G.p[event.victim].name
-  const returns=challenges.has(O.game)||['king','race','territory','infection','lives'].includes(O.game)
+  const returns=challenges.has(O.game)||['king','race','territory','lives'].includes(O.game)
   return event.killer == null ? name+(returns?' · ':' elendi · ')+event.reason
     : G.p[event.killer].name+' → '+name+' · '+event.reason
 }
@@ -94,7 +110,7 @@ function roundPanel() {
   by('details').hidden = !ended || !G.totals
   by('result').hidden = !ended || (!recent.length && !G.obj)
   by('replay').hidden = !ended || !replay.clips.length
-  const summary = ended && G.obj && O.game!=='bomb'
+  const summary = ended && G.obj
     ? G.p.map(p=>p.name+' · '+modeStatus(p)).join('   /   ') : ''
   text('result',summary || recent.slice(-3).map(elimination).join('\n'))
   text('feed', recent.filter(e => G.t-e.t < 3200).map(elimination).join('\n'))
@@ -132,7 +148,7 @@ const replay = {
     this.state = state
     if (dialog.open && (by('film') || by('events'))) dialog.close()
   },
-  capture(state, events = [], moves = []) {
+  capture(state, events = [], moves = [], received = false) {
     if (state !== this.state) return
     // Trail entries, items and gates are immutable. Only the collections change.
     const frame = {
@@ -140,7 +156,8 @@ const replay = {
       mines:state.mines?.slice(), clones:state.clones?.slice(),
       t:state.t, r:state.r, gates:state.gates, gateIds:state.gateIds, items:state.items.slice(),
       blocks:O.map === 2 ? state.blocks.map(b=>({...b})) : state.blocks,
-      trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice(), inventory:p.inventory?.slice()}))
+      // Guest snapshots use copy-on-write. Only the host mutates its trail.
+      trail:received?state.trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice(), inventory:p.inventory?.slice()}))
     }
     // At impact the live positions still belong to the previous step.
     for (const {p,x,y} of moves) {
@@ -161,7 +178,7 @@ const replay = {
     if (!this.state || this.state.serial !== state.serial || this.state.t > state.t) this.start(state)
     const old = this.state.deaths.length
     this.state = state
-    if (state.t !== this.frames.at(-1)?.t) this.capture(state, state.deaths.slice(old))
+    if (state.t !== this.frames.at(-1)?.t) this.capture(state, state.deaths.slice(old),[],true)
   }
 }
 
