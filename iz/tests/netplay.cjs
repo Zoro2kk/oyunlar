@@ -23,7 +23,7 @@ function motionTest(gaps){
     const frame=m.sample(state.p[0],state,false,now)
     const t=frame?.t??state.t
     assert(t<=state.t&&t>=last)
-    assert(own.t>=state.t&&own.t<=state.p[0].next)
+    assert(Number.isFinite(own.x)&&Number.isFinite(own.y)&&own.t<=state.t+3*state.p[0].period)
     maxDelay=Math.max(maxDelay,state.t-t)
     if(state.t===old)stale++
     if(t===last)smoothed++
@@ -190,3 +190,52 @@ for(let n=0;n<600;n++){
   cursor=copy
 }
 console.log('PASS trail changes, replacement boards, erasure and link resync')
+
+// Rendering a late packet is never a simulation tick.
+const network=vm.runInThisContext('({selectedLink,createGuestLink})')
+const mOwn=createGuestMotion()
+const initial=sample(0)
+Object.assign(initial.p[0],{q:[],inventory:[null,null],jumps:0})
+initial.trail={1:[1,0,-1]}
+initial.items=[{x:2,y:0,type:1}]
+const untouched=JSON.stringify(initial)
+mOwn.push(initial,'run',0,0)
+let view
+for(let ms=0;ms<=600;ms+=10)view=mOwn.sample(initial.p[0],initial,true,ms)
+assert(Math.abs(view.x-3)<.02&&view.y===0)
+assert.equal(view.t,285)
+assert.equal(JSON.stringify(initial),untouched)
+const heal=createGuestMotion()
+const start=sample(0)
+heal.push(start,'run',0,200)
+for(let t=0;t<=110;t+=10) view=heal.sample(start.p[0],start,true,t)
+const correction=sample(95,0,1,1)
+heal.push(correction,'run',115,200)
+let fixed=heal.sample(correction.p[0],correction,true,120)
+assert(fixed.x>0&&fixed.x<view.x&&fixed.y>0)
+for(let t=130;t<=800;t+=10)fixed=heal.sample(correction.p[0],correction,true,t)
+assert(Math.abs(fixed.x)<.01&&Math.abs(fixed.y-4)<.01)
+const dead=sample(190)
+dead.p[0].live=false
+heal.push(dead,'run',200,200)
+assert.equal(heal.sample(dead.p[0],dead,true,205),null)
+const rejoin=sample(230,50,24)
+heal.push(rejoin,'run',245,0)
+assert(heal.sample(rejoin.p[0],rejoin,true,245).x>=50)
+const portal=sample(250,2,5)
+heal.push(portal,'run',260,0)
+assert(heal.sample(portal.p[0],portal,true,260).x<3)
+heal.push(sample(300),'pause',310)
+assert.equal(heal.sample(portal.p[0],portal,true,320),null)
+const report=(a,b)=>new Map([
+  ['t',{type:'transport',selectedCandidatePairId:'selected'}],
+  ['wrong',{type:'candidate-pair',state:'succeeded',nominated:true,localCandidateId:'relay'}],
+  ['selected',{type:'candidate-pair',state:'succeeded',localCandidateId:'a',remoteCandidateId:'b',currentRoundTripTime:.052}],
+  ['a',{candidateType:a}],['b',{candidateType:b}],['relay',{candidateType:'relay'}]
+])
+assert.deepEqual(network.selectedLink(report('srflx','host')),{route:'Doğrudan',ping:52})
+assert.equal(network.selectedLink(report('relay','host')).route,'TURN')
+assert.equal(network.selectedLink(report('host','relay')).route,'TURN')
+assert.equal(network.selectedLink(report('host',undefined)).route,undefined)
+assert.equal(network.selectedLink(new Map()).route,undefined)
+console.log('PASS capped prediction, visual correction, unchanged powers/trails, death, respawn and ICE routes')

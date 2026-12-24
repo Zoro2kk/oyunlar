@@ -1,16 +1,16 @@
 # İZ • Neon Arena
 
-[3.0.0-beta.4 sürümünü oyna](https://zoro2kk.github.io/oyunlar/iz/?v=3.0.0-beta.4) · [24 Aralık geliştirme günlüğü ve test sonuçları](GELISTIRME-2026-12-24.md) · [Oyun kütüphanesi](https://zoro2kk.github.io/oyunlar/arcade/)
+[Canlı oyunu aç](https://zoro2kk.github.io/oyunlar/iz/) · [Konuk hareketi ölçümleri](KONUK-HAREKETI.md) · [24 Aralık geliştirme günlüğü ve test sonuçları](GELISTIRME-2026-12-24.md) · [Oyun kütüphanesi](https://zoro2kk.github.io/oyunlar/arcade/)
 
 İZ, 2–4 oyuncunun sürekli ilerleyerek neon izler bıraktığı bir tarayıcı oyunudur. İstersen tek klavyede oyna, istersen rakipleri bot yap veya arkadaşlarını çevrim içi davet et.
 
 **[Katkı rehberi](../CONTRIBUTING.md)** · **[Yeni oyun modu ekle](ADDING-MODES.md)** · [Yol haritası](ROADMAP.md) · [Claude’un iki mobil görevi](CLAUDE-TASKS.md) · [Testler](#her-sürümde-denetim)
 
-## İZ 3.0.0-beta.4 nasıl denenir?
+## İZ 3.0.0-beta.5 nasıl denenir?
 
 [Oda daveti, Kariyer, Arena ve sunucu kurulumu](ARENA.md)
 
-Yerel paketi açmak için **dist/iz-3.0.0-beta.4.html** dosyasına çift tıkla. Oyun için yerel kurulum gerekmez. İnternet odaları için [Online](#online) bölümüne bak.
+Yerel paketi açmak için **dist/iz-3.0.0-beta.5.html** dosyasına çift tıkla. Oyun için yerel kurulum gerekmez. İnternet odaları için [Online](#online) bölümüne bak.
 
 1. GitHub’da [İZ sürüm denetimi](https://github.com/Zoro2kk/oyunlar/actions/workflows/iz.yml?query=branch%3Adevelopment) sayfasını aç. `development` dalındaki yeşil onay işaretli çalışmayı seç.
 2. GitHub hesabınla giriş yaptıktan sonra sayfanın altındaki **Artifacts** bölümünden **iz-neon-arena** arşivini indir. ZIP’i çıkar ve içindeki HTML dosyasını güncel bir tarayıcıda aç.
@@ -134,11 +134,11 @@ Her tur sonunda **Hazır mısınız?** ekranı açılır. Konuklar yeniden onay 
 
 ### Konuk görüntüsü ve ağ ölçümü
 
-İZ 2.6.0-beta.5 internet odalarında saniyede yaklaşık 30 güncelleme hedefler. Konuğun adımı gerçekleştiğinde veya bir komut alındığında ev sahibi bir sonraki çizim döngüsünde güncelleme gönderir. PeerJS bağlantısında ilk paket ve atlanan bir gönderimden sonraki ilk paket tam durum içerir. Aradaki paketlerde yalnızca değişen alanlar, oyuncu özellikleri, yeni ve silinen izler iletilir. Yerel sunucu ve eski bağlantı seçenekleri tam paket kullanır.
+İZ internet odalarında saniyede yaklaşık 30 güncelleme hedefler. Konuğun adımı gerçekleştiğinde veya bir komut alındığında ev sahibi bir sonraki çizim döngüsünde güncelleme gönderir. PeerJS bağlantısında ilk paket ve atlanan bir gönderimden sonraki ilk paket tam durum içerir. Aradaki paketlerde yalnızca değişen alanlar, oyuncu özellikleri, yeni ve silinen izler iletilir. Yerel sunucu ve eski bağlantı seçenekleri tam paket kullanır.
 
-Konuk geçerli bir dönüşü tuşa bastıktan sonraki ilk çizimde görür. Oda sahibi hareketi onaylayana kadar bu yalnızca görsel bir tahmindir. Oyuncu sonraki kareye erken geçmez. Hatalı tahmin düzeltilir. Çarpışma ve puan kararları oda sahibindedir. Rakipler en fazla sekiz güncellemenin tutulduğu bir geçmişten çizilir. Görüntü saati paketlerin gelişine göre hızlanıp yavaşlar. Dalgalı bağlantılarda yumuşatma, rakip görüntüsünü son bilinen durumdan en fazla 125 ms geriden gösterebilir. Sıçrama, yeniden doğuş veya portal geçişinde aradaki yol çizilmez.
+Konuğun gemisi görüntüde en çok üç adım veya 300 ms ilerletilir. Yön komutu hemen işaretlenir. Oda sahibinden yeni veri geldikçe küçük konum farkları kademeli olarak kapanır. Çarpışma, ölüm, iz, puan ve güç toplama kararları oda sahibindedir. Rakipler en fazla sekiz güncellemenin tutulduğu bir geçmişten çizilir. Görüntü saati paketlerin gelişine göre hızlanıp yavaşlar. Dalgalı bağlantılarda yumuşatma, rakip görüntüsünü son bilinen durumdan en fazla 125 ms geriden gösterebilir. Sıçrama, yeniden doğuş veya portal geçişinde aradaki yol çizilmez.
 
-Oda sahibi maç ayarlarında **FPS göster** seçeneğini açabilir. Konuk ekranında **Paket** ortalama güncelleme aralığını, **Komut** ise son yön komutunun gönderilmesinden oda sahibinin alındı bilgisinin gelmesine kadar geçen süreyi gösterir. Komut süresi tarayıcıda sırada beklemeyi de içerir. Telefonda değerler kaydırma ipucunun yerinde görünür.
+Oda sahibi maç ayarlarında **FPS göster** seçeneğini açabilir. Konuk ekranında **Ping** gidiş dönüş süresini, **Jitter** paket aralığındaki dalgalanmayı gösterir. Seçilen bağlantı yolu Doğrudan veya TURN olarak görünür. Tarayıcı yeterli bilgi vermezse Bilinmiyor yazar. **Paket** ortalama güncelleme aralığını, **Komut** ise son yön komutunun gönderilmesinden oda sahibinin alındı bilgisinin gelmesine kadar geçen süreyi gösterir. Komut süresi tarayıcıda sırada beklemeyi de içerir. Telefonda değerler kaydırma ipucunun yerinde görünür.
 
 - node tests/pages-smoke.cjs ile paket indirme hatası, bekleme ekranı, ilk ve ikinci giriş, davet bağlantısı, çevrimdışı oyun ve sürüm geçişini denetle. Yerel sunucu paket indirmesine 220 ms gecikme ekler.
 - node tests/trail-perf.cjs ile 1.200 iz hücresinde 900 güncellemenin aynı paketleri ürettiğini denetle. Ev sahibinin iz değişikliklerini kaydetmesi için oyun sırasında hücreleri writeTrail ile değiştir.

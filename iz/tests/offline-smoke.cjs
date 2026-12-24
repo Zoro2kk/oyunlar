@@ -329,6 +329,21 @@ function smoke(){
  const predicted=angles[1]===Math.PI/2
  verify(sentTurns===1&&!G.p[1].q.length&&G.p[1].d===0,'preview is render only')
  guestMotion.clear()
+ {
+   const seat=G.p[1],before=JSON.stringify(G),translate=c.translate
+   const expected=Math.min(canvas.width-5,(seat.x+3+45/95)*10+5)
+   let rendered=false
+   c.translate=function(x,y){
+     if(Math.abs(x-expected)<.01&&Math.abs(y-(seat.y*10+5))<.01)rendered=true
+     return translate.call(this,x,y)
+   }
+   guestMotion.push(G,mode,performance.now()-250,100)
+   paint(G,c,mode)
+   c.translate=translate
+   verify(rendered&&JSON.stringify(G)===before,'predicted ship reaches canvas without simulation writes')
+   report.projected=rendered
+ }
+ guestMotion.clear()
  calls=0
  cache=''
  const start=performance.now()

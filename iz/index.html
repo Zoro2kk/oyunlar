@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v3.0.0-beta.4</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v3.0.0-beta.5</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171831'/%3E%3Cpath stroke='%2343faff' stroke-width='4' d='M0 21H15V11H22' fill='none'/%3E%3Cpath d='M20 5V17L30 11Z' fill='%23ccff5b'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#20204b,#090918 68%);min-height:100vh;color:#f4f5ff;font:14px system-ui;display:grid;place-items:center;color-scheme:dark}
@@ -12,7 +12,7 @@ article small{white-space:normal;overflow-wrap:anywhere}article span{display:blo
 <link rel="stylesheet" href="career29.css">
 <link rel="stylesheet" href="arena30.css">
 <div hidden role="status" id="roomNotice"></div>
-<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v3.0.0-beta.4</span></h1><nav>
+<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v3.0.0-beta.5</span></h1><nav>
 <select id="count"><option value="2">2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select>
 <button id="games">Oyun modu</button><button id="profile">Profiller</button><button id="career">Kariyer</button><button id="modes">Ayarlar</button><button id="loadout">Güçler</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="arenaOnline">Arena</button><button id="full" title="Tam ekran">⛶</button></nav></header>
 <div id="scores"></div>
@@ -500,12 +500,20 @@ function paint(G,c,mode){
  const heading=sample?.d??(p.q.length?p.q[0]:p.d)
  // Do not show an uncommitted step through a trail before the bot turns.
  if(p.bot&&sample?.d==null&&G.trail[key(p.x+dx[heading],p.y+dy[heading])]&&p.ghost<=t&&G.obj?.kind!=='territory')f=0
- const x=(p.x+dx[heading]*f)*10+5,y=(p.y+dy[heading]*f)*10+5
- if(!p.pattern&&f>0){
- c.save();c.beginPath();c.moveTo(p.x*10+5,p.y*10+5);c.lineTo(x,y);c.strokeStyle=p.color;c.lineWidth=6;c.lineCap='round';c.stroke();c.restore()
+ const x=sample?.x!=null?Math.max(5,Math.min(W-5,sample.x*10+5)):(p.x+dx[heading]*f)*10+5
+ const y=sample?.y!=null?Math.max(5,Math.min(H-5,sample.y*10+5)):(p.y+dy[heading]*f)*10+5
+ if(!p.pattern&&(f>0||sample?.x!=null)){
+ c.save();c.beginPath();c.moveTo(p.x*10+5,p.y*10+5)
+ if(sample?.bends)for(const [u,v] of sample.bends)c.lineTo(u*10+5,v*10+5)
+ c.lineTo(x,y);c.strokeStyle=p.color;c.lineWidth=6;c.lineCap='round';c.stroke();c.restore()
  }
  c.save();c.translate(x,y);c.fillStyle=p.color
  paintEffects(p,c,t)
+ if(sample?.intent!=null&&sample.intent!==heading){
+   // Show the queued turn immediately, even while the next grid step is pending.
+   c.save();c.rotate(sample.intent*Math.PI/2);c.beginPath()
+   c.moveTo(10,-3);c.lineTo(14,0);c.lineTo(10,3);c.strokeStyle=p.color;c.lineWidth=2;c.stroke();c.restore()
+ }
  if(O.game==='teams'){
    c.strokeStyle=p.i%2?'#ff85bb':'#6accff'
    c.lineWidth=2
@@ -669,9 +677,12 @@ function loop(now){
  }
  if(now-fpsAt>=1000){
    const speed=Math.round(frames*1000/(now-fpsAt))+' FPS'
+   if(guest&&O.fps)guestLink.poll(now)
+   const ping=lobbyRoom.ping??guestLink.ping
+   const link=guest?' · Ping '+(ping==null?'—':ping+' ms')+' · Jitter '+guestMotion.jitter+' ms · '+guestLink.route:''
    const network=guest&&guestMotion.interval?' · Paket '+guestMotion.interval+' ms':''
    const ack=guest&&guestMotion.ackMs?' · Komut '+guestMotion.ackMs+' ms':''
-   text('fps',O.fps&&mode==='run'?speed+network+ack:'')
+   text('fps',O.fps&&mode==='run'?speed+link+network+ack:'')
    frames=0;fpsAt=now
  }
  requestAnimationFrame(loop)
@@ -700,6 +711,8 @@ function connect(pc,ch,index,host){
  else{
  // A late connection must not discard a new local drawing.
  if(dialog.open&&by('studio')){pending=null;ch.close();return}
+ guestLink.reset(pc||ch.room?.ws.peerConnection,ch.room?.internet||pc?'Bilinmiyor':'Sunucu')
+ guestLink.poll(performance.now())
  guestMotion.clear();guest=index;channel=ch;replay.start(null);particles=[]
  for(let id of ['count','profile','maps','modes','loadout','reset'])by(id).disabled=true
  }
@@ -736,7 +749,7 @@ function connect(pc,ch,index,host){
  ;({G,score,O,mode}=data)
  if(!O.game)O.game='classic'
  if(G.deaths)replay.receive(G)
- guestMotion.push(G,mode,performance.now())
+ guestMotion.push(G,mode,performance.now(),lobbyRoom.ping??guestLink.ping)
  if(!reuse)cache=''
  // Multiple arrivals in one display frame need just one paint.
  if(!continuous)render()

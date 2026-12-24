@@ -28,6 +28,7 @@ function internetRoom(){
   const fail=reason=>emit('error '+reason)
   const socket={
     readyState:0,bufferedAmount:0,
+    get peerConnection(){return upstream?.peerConnection},
     close(){
       if(closed)return
       closed=true

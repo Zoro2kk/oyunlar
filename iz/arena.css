@@ -287,3 +287,6 @@ dialog:has(#shortRoom){width:min(94vw,510px);padding:24px;background:linear-grad
 #net{border-top:1px solid #393d5a;margin-top:16px}
 #roomNotice{position:fixed;inset:auto 5% 5%;text-align:center;background:#25213c;padding:16px;border-radius:12px;color:#fff1ab;z-index:5}
 @media(max-width:790px){.lobby #online{order:-1}}
+
+#fps,#swipeHint{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media(orientation:landscape) and (max-height:550px){#swipeHint{font-size:11px;line-height:1.15}}

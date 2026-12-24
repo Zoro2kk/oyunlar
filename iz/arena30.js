@@ -56,6 +56,7 @@ const arenaOnline=(()=>{
       guest=1
       channel={readyState:'open',send:d=>tell('move',{d:Number(d)})}
       text('online','Düello')
+      guestLink.reset(null,'Arena')
       guestMotion.clear()
       particles=[]
       replay.start(null)

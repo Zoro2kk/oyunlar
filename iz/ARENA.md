@@ -1,8 +1,8 @@
-﻿# İZ 3.0.0-beta.4 • Oyun ve sunucu rehberi
+﻿# İZ 3.0.0-beta.5 • Oyun ve sunucu rehberi
 
 ## Hemen oyna
 
-**dist/iz-3.0.0-beta.4.html** dosyasını aç. Tek cihazda oynamak, botlara karşı yarışmak veya Kariyer ekranını kullanmak için hesap gerekmez. Kodlu internet odaları PeerJS kullanır. Oyun dosyası iki oyuncuda da aynı sürüm olmalı.
+**dist/iz-3.0.0-beta.5.html** dosyasını aç. Tek cihazda oynamak, botlara karşı yarışmak veya Kariyer ekranını kullanmak için hesap gerekmez. Kodlu internet odaları PeerJS kullanır. Oyun dosyası iki oyuncuda da aynı sürüm olmalı.
 
 - **Online** altında oda açıp kodu paylaş. HTTP veya HTTPS sayfasında Davet linki de var. Bağlantı kodu doldurur. Davet edilen oyuncu **Kodla katıl** düğmesine basar.
 - Oyuncular sohbet edebilir, sohbete mod ve harita önerisi gönderebilir, karttan oy verebilir. En çok oy alan ikiliyi ev sahibi uygular. Beraberlikte önce ev sahibinin, sonra küçük koltuk numarasının oyu geçerlidir. Oy değişikliği uygulandığında yeniden hazır verilir.

@@ -208,6 +208,7 @@ const lobbyRoom=(()=>{
           if(room.sent&&Date.now()-room.sent>11000)return retry(room)
           if(room.sent)return
           room.sent=Date.now()
+          room.probeAt=performance.now()
           ws.send('ping '+room.sent)
         }
       }
@@ -216,7 +217,8 @@ const lobbyRoom=(()=>{
       probe()
       refresh()
     }else if(room.seat&&room.sent&&msg==='pong '+room.sent){
-      const ms=Math.max(0,Date.now()-room.sent)
+      const ms=Math.max(0,Math.round(performance.now()-room.probeAt))
+      room.pingMs=ms
       room.sent=0
       ws.send('social '+JSON.stringify(['ping',ms]))
     }else if(room.seat&&msg.startsWith('!')){
@@ -299,6 +301,7 @@ const lobbyRoom=(()=>{
     room.retrying=true
     room.synced=false
     room.sent=0
+    room.pingMs=undefined
     room.members=null
     clearTimeout(room.timer)
     clearInterval(room.pinger)
@@ -410,5 +413,6 @@ const lobbyRoom=(()=>{
     create:(n=2,internet=true,server)=>enter(true,n,internet,server),
     join:(code,internet=true,server)=>enter(false,code,internet,server),
     get code(){return current?.code},get active(){return !!current},
+    get ping(){return current?.pingMs},
     get socket(){return current?.host?current.ws:null}}
 })()

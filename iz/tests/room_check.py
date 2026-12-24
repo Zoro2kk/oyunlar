@@ -215,7 +215,7 @@ async function run(){
   if(!owner.eval("mode==='pause'"))throw Error('withdraw bypass')
   guests[1]('roomReady').click()
   await wait(()=>!host('roomPlay').disabled,'all ready')
-  owner.eval("O.inventory=O.power=true; G.p[2].inventory=[2,null]; window.commands=[]; const steerBefore=steer; steer=(p,d)=>{if(p.i===2)commands.push(d);return steerBefore(p,d)}")
+  owner.eval("O.fps=O.inventory=O.power=true; G.p[2].inventory=[2,null]; window.commands=[]; const steerBefore=steer; steer=(p,d)=>{if(p.i===2)commands.push(d);return steerBefore(p,d)}")
   const remote=guests[1]('online').ownerDocument.defaultView
   remote.eval("window.incremental=0; const decodeBefore=unpackSnapshot; unpackSnapshot=(d,p)=>{if(d.base!=null)incremental++;return decodeBefore(d,p)}")
   host('roomPlay').click()
@@ -225,11 +225,11 @@ async function run(){
   // snapshots while the host still has the old direction.
   remote.eval("window.sendNow=channel.send.bind(channel); channel.send=v=>setTimeout(()=>window.sendNow(v),80)")
   remote.dispatchEvent(new remote.KeyboardEvent('keydown',{code:'KeyW'}))
-  if(!remote.eval('guestMotion.sample(G.p[guest],G,true,performance.now())?.d===3 && !G.p[guest].q.length'))
+  if(!remote.eval('((f)=>f?.intent===3||f?.d===3)(guestMotion.sample(G.p[guest],G,true,performance.now())) && !G.p[guest].q.length'))
     throw Error('local preview before network response')
   remote.dispatchEvent(new remote.KeyboardEvent('keydown',{code:'KeyF'}))
   await new Promise(resolve=>setTimeout(resolve,45))
-  if(!remote.eval('guestMotion.sample(G.p[guest],G,true,performance.now())?.d===3'))throw Error('lost turn preview')
+  if(!remote.eval('((f)=>f?.intent===3||f?.d===3)(guestMotion.sample(G.p[guest],G,true,performance.now()))'))throw Error('lost turn preview')
   await wait(()=>host('game').ownerDocument.defaultView.eval('G.p[2].d===3'),'input at host')
   await wait(()=>guests[0]('game').ownerDocument.defaultView.eval('G.p[2].d===3'),'input at peer')
   await wait(()=>guests.slice(0,3).every(el=>el('game').ownerDocument.defaultView.eval(
@@ -239,6 +239,11 @@ async function run(){
   if(!remote.eval('guestMotion.ackMs>=70'))throw Error('turn ACK '+remote.eval('guestMotion.ackMs'))
   remote.eval("channel.send=window.sendNow")
   if('EXPECTED_ROUTE'==='internet'&&!(remote.incremental>0))throw Error('no delta frames')
+  const expectedPath='EXPECTED_ROUTE'==='internet'?/Doğrudan|TURN/:/Sunucu/
+  await wait(()=>{
+    const hud=remote.document.getElementById('fps').textContent
+    return /Ping [0-9]+ ms/.test(hud)&&/Jitter [0-9]+ ms/.test(hud)&&expectedPath.test(hud)
+  },'guest network HUD')
   // Force the host's bot into a guest's trail with both turns blocked.
   owner.eval(`
     G.p.forEach(p=>p.next=G.t+5000)
@@ -369,7 +374,7 @@ async def main(browser_test=BROWSER):
                 elif browser_test is not BROWSER:
                     print("PASS Chrome integration")
                 else:
-                    print("PeerJS" if cloud else "LAN", "PASS Chrome: invite, chat proposals, ping, vote, round ready guard, bots, reconnect, 3 guests, overflow, ready, withdraw, play/space guard, 80 ms + ACK, trail kill, pause, rejoin, rematch guard, kick, close")
+                    print("PeerJS" if cloud else "LAN", "PASS Chrome: invite, chat proposals, ping, vote, round ready guard, network HUD, bots, reconnect, 3 guests, overflow, ready, withdraw, play/space guard, 80 ms + ACK, trail kill, pause, rejoin, rematch guard, kick, close")
             finally:
                 if browser.returncode is None:
                     browser.terminate()
