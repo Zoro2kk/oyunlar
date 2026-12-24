@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.6.0-beta.4</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.6.0-beta.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171831'/%3E%3Cpath stroke='%2343faff' stroke-width='4' d='M0 21H15V11H22' fill='none'/%3E%3Cpath d='M20 5V17L30 11Z' fill='%23ccff5b'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#20204b,#090918 68%);min-height:100vh;color:#f4f5ff;font:14px system-ui;display:grid;place-items:center;color-scheme:dark}
@@ -276,6 +276,19 @@ dialog:has(#shortRoom){width:min(94vw,510px);padding:24px;background:linear-grad
 #roomServer{background:#101226;color:#eee;min-width:0;width:100%;font:14px monospace}
 #roomMembers{padding:0;list-style:none}
 #roomMembers li{padding:11px 14px;background:#111327;margin:5px 0;border-radius:10px;font-weight:700;color:#b8b7da;overflow-wrap:anywhere}
+#roomMembers li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#roomMembers .roomBadge{flex:none;font-size:12px;letter-spacing:.02em;border-radius:20px;padding:5px 10px}
+#roomMembers .owner{background:#25274e;color:#c6caff}
+#roomMembers .ready{background:#0e3832;color:#6ffcd7}
+#roomMembers .waiting{background:#3b2e22;color:#ffd090}
+#roomReady[aria-pressed=true]{background:#192438;color:#8fffd6;border:1px solid #417e71;box-shadow:none}
+#shortRoom nav button{flex:1}
+@media(max-width:480px),(max-height:550px){
+ dialog:has(#shortRoom){padding:14px}
+ #roomMembers li{padding:7px 10px}
+ #shortRoom p{font-size:13px;margin:8px 0}
+ #shortRoom h3{margin:5px 0}
+}
 #roomStatus{font-size:14px;color:#fff1ab}
 #roomStatus:empty{display:none}
 #net summary{cursor:pointer;padding:14px 0;color:#bed6ef;font-weight:600}
@@ -284,7 +297,7 @@ dialog:has(#shortRoom){width:min(94vw,510px);padding:24px;background:linear-grad
 @media(max-width:790px){.lobby #online{order:-1}}
 </style>
 <div hidden role="status" id="roomNotice"></div>
-<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.6.0-beta.4</span></h1><nav>
+<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.6.0-beta.6</span></h1><nav>
 <select id="count"><option value="2">2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select>
 <button id="games">Oyun modu</button><button id="profile">Profiller</button><button id="modes">Ayarlar</button><button id="loadout">Güçler</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="full" title="Tam ekran">⛶</button></nav></header>
 <div id="scores"></div>
@@ -326,6 +339,7 @@ dialog:has(#shortRoom){width:min(94vw,510px);padding:24px;background:linear-grad
    <button id="switchGame">Mod değiştir</button>
    <button id="replay" hidden>↶ Tekrar izle</button>
    <button class="hot" id="play">Oyna ▸</button>
+   <button class="hot" id="roomReturn" hidden>Odaya dön</button>
    <button id="solo" hidden>Botlara karşı oyna</button>
    <button id="details" hidden>İstatistikler</button>
   </nav>
@@ -2692,37 +2706,50 @@ const brain = (() => {
   }
 })()
 </script>
-<script>'use strict'
+<script>﻿'use strict'
 
-// Reliable, ordered PeerJS links share an encoder. A link that skipped a send
-// must restart with a full snapshot. Older clients always receive full frames.
+// Each ordered PeerJS stream starts with a complete state. Keep signatures,
+// not references: the host mutates players, queues and objectives in place.
 function createSnapshotEncoder(){
-  let sequence=0, serial, trail, fixed
+  let sequence=0, serial, trail, board, actors, settings, seats
+  function diff(obj,last,skip){
+    const keys=Object.create(null), put={}, drop=[]
+    for(const k of Object.keys(obj)){
+      if(skip?.has(k)||obj[k]===undefined)continue
+      const v=obj[k]
+      keys[k]=typeof v==='object'?JSON.stringify(v):v
+      if(last&&last[k]!==keys[k])put[k]=v
+    }
+    if(last)for(const k in last)if(!(k in keys))drop.push(k)
+    return {keys,put,drop}
+  }
+  const excluded=new Set(['p','trail','serial'])
   return state=>{
-    const {G,score,O,mode,count}=state
+    const {G,count}=state
     const base=sequence++
-    const same=serial===G.serial
-    const nextFixed=JSON.stringify([G.blocks,G.gates,G.gateIds,O])
+    const same=serial===G.serial&&seats===count&&!!trail&&actors.length===G.p.length
+    const fields=diff(G,board,excluded)
+    const players=G.p.map((p,i)=>diff(p,actors?.[i]))
+    const meta=diff({score:state.score,mode:state.mode,O:state.O},settings)
     let full,patch
-    const complete=()=>full??=JSON.stringify({...state,sequence})
     if(same){
-      const put={},drop=[]
-      // Entries are immutable (also relied upon by replay.capture).
+      const put={},drop=[],changes=[]
       for(const k in G.trail)if(G.trail[k]!==trail[k])put[k]=G.trail[k]
       for(const k in trail)if(!G.trail[k])drop.push(+k)
-      const changed=nextFixed!==fixed
-      const fields={...G,trail:undefined}
-      if(!changed){
-        delete fields.blocks
-        delete fields.gates
-        delete fields.gateIds
-      }
-      patch=JSON.stringify({sequence,base,put,drop,G:fields,score,O:changed?O:undefined,mode,count})
+      players.forEach(({put,drop},i)=>{
+        if(drop.length||Object.keys(put).length)changes.push(drop.length?[i,put,drop]:[i,put])
+      })
+      patch=JSON.stringify({sequence,base,G:{serial,...fields.put},...meta.put,
+        unset:fields.drop.length?fields.drop:undefined,actors:changes,
+        put:Object.keys(put).length?put:undefined,drop:drop.length?drop:undefined})
     }
+    actors=players.map(a=>a.keys)
+    board=fields.keys
+    settings=meta.keys
+    seats=count
     trail={...G.trail}
     serial=G.serial
-    fixed=nextFixed
-    return {sequence,forLink:previous=>previous===base&&patch?patch:complete()}
+    return {sequence,forLink:previous=>previous===base&&patch?patch:(full??=JSON.stringify({...state,sequence}))}
   }
 }
 
@@ -2730,63 +2757,115 @@ function unpackSnapshot(data,previous){
   if(data.base==null)return data
   if(!previous||previous.sequence!==data.base||previous.G.serial!==data.G.serial)
     throw Error('Eksik oyun güncellemesi')
-  const G=data.G
-  if(!data.O){
-    data.O=previous.O
-    G.blocks=previous.G.blocks
-    G.gates=previous.G.gates
-    if(previous.G.gateIds)G.gateIds=previous.G.gateIds
+  const old=previous.G
+  const G={...old,...data.G}
+  for(const k of data.unset||[])delete G[k]
+  if(data.actors?.length){
+    G.p=old.p.slice()
+    for(const [i,values,unset] of data.actors){
+      const p=G.p[i]={...old.p[i],...values}
+      for(const k of unset||[])delete p[k]
+    }
   }
-  G.trail=previous.G.trail
-  if(data.drop.length||Object.keys(data.put).length){
-    G.trail={...G.trail,...data.put}
-    for(const k of data.drop)delete G.trail[k]
+  if(data.drop?.length||data.put&&Object.keys(data.put).length){
+    G.trail={...old.trail,...data.put}
+    for(const k of data.drop||[])delete G.trail[k]
   }
-  return data
+  return {G,sequence:data.sequence,score:data.score??previous.score,O:data.O??previous.O,
+    count:data.count??previous.count,mode:data.mode??previous.mode}
 }
 
-// Only the renderer uses this pair of samples. No local simulation or input queue.
+// Only the renderer uses this clock. New packets adjust its rate gently instead
+// of restarting a timer on every arrival. Never interpolate deaths or jumps.
 function createGuestMotion(){
-  let before,latest,received,interval=0
+  let history=[],latest,received,interval=0,jitter=0,spacing=0,clock=0,rate=1
+  let pending=[],selfTime=0,ackMs=0,cuts=[]
   function clear(){
-    before=latest=null
-    interval=0
+    latest=null
+    history=[]
+    cuts=[]
+    pending=[]
+    selfTime=ackMs=interval=jitter=spacing=0
+    rate=1
+  }
+  function time(now){
+    return Math.min(latest.t,clock+Math.max(0,now-received)*rate)
+  }
+  function turn(p,d,now){
+    if(!latest||latest.p[p.i]!==p||!p.live||p.bot||d>3)return
+    const n=Math.max(p.turnAck||0,pending.at(-1)?.n||0)+1
+    pending.push({i:p.i,n,d,now})
+    if(pending.length>16)pending.shift()
   }
   function push(state,mode,now){
     if(mode!=='run'||state.ready){clear();return}
-    if(latest&&(latest.serial!==state.serial||now-received>240||state.t-latest.t>200))clear()
-    if(latest&&state.t<=latest.t)return
-    if(latest){
-      const gap=now-received
-      interval=interval?interval*.8+gap*.2:gap
+    if(latest&&(latest.serial!==state.serial||now-received>250||state.t-latest.t>200||state.t<latest.t))clear()
+    if(pending.length){
+      pending=pending.filter(a=>{
+        const p=state.p[a.i]
+        if(!p?.live||p.bot||now-a.now>400)return false
+        if((p.turnAck||0)<a.n)return true
+        ackMs=Math.round(now-a.now)
+        return false
+      })
     }
-    before=latest
+    if(latest&&state.t===latest.t){
+      history[history.length-1]=latest=state
+      return
+    }
+    if(latest){
+      for(const p of state.p){
+        const prev=latest.p[p.i]
+        const dist=prev?Math.abs(prev.x-p.x)+Math.abs(prev.y-p.y):Infinity
+        if(!prev?.live||!p.live||prev.absent!==p.absent||dist>1||
+           (dist===1?p.next-p.period!==prev.next:p.next!==prev.next))cuts[p.i]=state.t
+      }
+      const gap=Math.max(0,now-received),step=state.t-latest.t
+      interval=interval?interval*.85+gap*.15:gap
+      spacing=spacing?spacing*.85+step*.15:step
+      jitter=jitter*.84+Math.abs(gap-step)*.16
+      const delay=Math.min(90,Math.max(34,spacing+6+jitter*1.8))
+      clock=Math.max(time(now),state.t-125)
+      rate=1+Math.max(-.15,Math.min(.2,(state.t-clock-delay)/150))
+    }else clock=state.t
     latest=state
     received=now
+    history.push(state)
+    while(history.length>8||history.length>2&&history[1].t<state.t-150)history.shift()
   }
   function sample(p,state,self,now){
     if(latest!==state)return null
-    const age=Math.max(0,now-received)
-    // The local actor is never delayed. Animate only within its current step.
-    if(self)return {p,t:Math.max(state.t,Math.min(p.next,state.t+Math.min(age,50)))}
-    if(!before)return null
-    const prev=before.p[p.i]
-    if(!prev?.live||!p.live||prev.absent!==p.absent)return null
-    const dist=Math.abs(prev.x-p.x)+Math.abs(prev.y-p.y)
-    if(dist>1||prev.next>p.next||state.deaths.length!==before.deaths.length)return null
-    const delay=Math.min(34,state.t-before.t)
-    const t=Math.min(state.t,state.t-delay+age)
-    if(dist===0)return prev.next===p.next?{p,t}:null
-    const step=p.next-p.period
+    if(self){
+      // A turn is visual until acknowledged. The host owns every grid step,
+      // collision and pickup. A second turn never replaces a queued first one.
+      let d=p.q?.[0]
+      if(d==null)for(const a of pending){
+        if(a.i!==p.i||now-a.now>220)continue
+        const heading=p.reverse>state.t?(a.d+2)%4:a.d
+        if(heading%2!==p.d%2){d=heading;break}
+      }
+      selfTime=Math.min(p.next,Math.max(selfTime,state.t+Math.max(0,Math.min(now-received,80))))
+      return {p,t:selfTime,d}
+    }
+    if(history.length<2)return null
+    if(cuts[p.i]===state.t)return null
+    const t=Math.max(time(now),cuts[p.i]||0)
+    let k=history.length-1
+    while(k>1&&history[k-1].t>t)k--
+    const a=history[k-1],b=history[k]
+    const prev=a.p[p.i],actor=b.p[p.i]
+    if(!prev?.live||!actor?.live||!p.live||prev.absent!==p.absent)return null
+    if(prev.x===actor.x&&prev.y===actor.y)return prev.next===actor.next?{p:actor,t}:null
+    const step=actor.next-actor.period
     if(step!==prev.next)return null
-    if(t>=step)return {p,t}
-    // Follow the incoming segment up to the corner, then the outgoing one.
-    const d=p.x>prev.x?0:p.y>prev.y?1:p.x<prev.x?2:3
+    if(t>=step)return {p:actor,t}
+    const d=actor.x>prev.x?0:actor.y>prev.y?1:actor.x<prev.x?2:3
     return {p:prev,t,d}
   }
-  return {clear,push,sample,get interval(){return Math.round(interval)},get size(){return +!!before + +!!latest}}
+  return {clear,turn,push,sample,get interval(){return Math.round(interval)},get ackMs(){return ackMs},get size(){return history.length}}
 }
 const guestMotion=createGuestMotion()
+
 </script>
 <script>'use strict'
 
@@ -2857,8 +2936,9 @@ function internetRoom(){
     link.on('error',leave)
     link.on('close',leave)
     link.on('data',data=>{
-      if(members.get(seat)===link&&typeof data==='string'&&/^[0-6]$/.test(data))
-        emit('key '+seat+' '+data)
+      if(members.get(seat)!==link||typeof data!=='string')return
+      if(/^[0-6]$/.test(data))emit('key '+seat+' '+data)
+      else if(/^ready [01]$/.test(data))emit('ready '+seat+' '+data.at(-1))
     })
     link.on('open',()=>{
       const {name,version}=link.metadata||{}
@@ -2985,11 +3065,25 @@ const lobbyRoom=(()=>{
     if(!peer)return
     const p=G.p[i]
     delete p.remote
+    delete p.roomReady
     p.name=profiles[i].name
     p.bot=!!profiles[i].bot
     p.q=[]
     p.jump=false
     peer.onclose()
+  }
+  function clearReady(){
+    if(!current?.host)return
+    for(const [i,peer] of Object.entries(peers)){
+      if(peer.room!==current)continue
+      peer.ready=false
+      G.p[i].roomReady=false
+    }
+  }
+  function canStart(){
+    if(!current)return true
+    const members=Object.values(peers).filter(peer=>peer.room===current)
+    return !!(current.host&&current.code&&members.length&&members.every(peer=>peer.ready))
   }
   function refresh(){
     const room=current
@@ -2999,20 +3093,38 @@ const lobbyRoom=(()=>{
     if(!by('roomMembers'))return onlineView()
     const list=by('roomMembers')
     list.replaceChildren()
+    let joined=0,ready=0
     for(let i=0;i<count;i++){
       const row=document.createElement('li')
       const connected=!i||G.p[i].remote||peers[i]
-      row.textContent=(i+1)+'  ·  '+(connected?G.p[i].name:'Katılım bekleniyor')
+      const name=document.createElement('span')
+      name.textContent=(i+1)+'  ·  '+(connected?G.p[i].name:'Boş koltuk')
+      row.append(name)
       if(connected)row.style.color=G.p[i].color
-      if(!i)row.append('  ·  Ev sahibi')
-      else if(i===room.seat)row.append('  ·  Sen')
+      if(i===room.seat)name.append('  ·  Sen')
+      if(connected){
+        const badge=document.createElement('span')
+        const yes=!!G.p[i].roomReady
+        if(i){joined++;if(yes)ready++}
+        badge.className='roomBadge '+(!i?'owner':yes?'ready':'waiting')
+        badge.textContent=!i?'Ev sahibi':yes?'✓ Hazır':'Hazır değil'
+        row.append(badge)
+      }
       list.append(row)
     }
-    if(!room.seat){
-      const filled=Object.keys(peers).length+1
-      text('roomStatus',filled+' / '+count+' oyuncu bağlı'+(filled<count?' · Boş koltuklar yerel profil ayarlarını kullanır.':''))
-      by('roomPlay').disabled=filled<2
-      text('roomPlay',mode==='pause'?'Devam et':'Maçı başlat')
+    const summary=(joined+1)+' / '+count+' oyuncu bağlı'
+    text('roomStatus',summary+(joined?' · '+ready+' / '+joined+' konuk hazır':' · Konuk bekleniyor')+
+      (room.seat&&joined&&ready===joined?' · Ev sahibi bekleniyor.':''))
+    if(room.host){
+      by('roomPlay').disabled=!canStart()
+      text('roomPlay',mode==='pause'?'Devam et':mode==='round'?'Sonraki tur':mode==='end'?'Rövanşı başlat':'Maçı başlat')
+    }else{
+      const p=G.p[room.seat],yes=!!p?.roomReady
+      const button=by('roomReady')
+      button.hidden=mode==='run'
+      button.disabled=!room.synced||!p?.remote||mode==='run'
+      button.setAttribute('aria-pressed',String(yes))
+      text('roomReady',yes?'Hazırlığı geri al':'Hazırım')
     }
   }
   function receive(room,msg){
@@ -3028,16 +3140,26 @@ const lobbyRoom=(()=>{
         refresh()
         return
       }
-      const [,action,slot,value]=/^(add|key|left) ([123])(?: (.*))?$/.exec(msg)||[]
+      const [,action,slot,value]=/^(add|key|left|ready) ([123])(?: (.*))?$/.exec(msg)||[]
       const i=Number(slot)
       if(!room.code||!G.p[i])return
       if(action==='key')return peers[i]?.onmessage({data:value})
+      if(action==='ready'){
+        const peer=peers[i]
+        if(mode==='run'||peer?.room!==room||!['0','1'].includes(value))return
+        peer.ready=G.p[i].roomReady=value==='1'
+        refresh()
+        broadcast()
+        return
+      }
       if(action==='left')remove(i)
       if(action==='add'){
+        if(mode==='run')pause()
         const name=G.p.some(p=>p.i!==i&&p.name===value)?value+' ('+(i+1)+')':value
-        const ch={room,name,readyState:'open',close:()=>cleanup(room)}
+        const ch={room,name,ready:false,readyState:'open',close:()=>cleanup(room)}
         G.p[i].name=name
         G.p[i].remote=true
+        G.p[i].roomReady=false
         G.p[i].q=[]
         G.p[i].jump=false
         connect(null,ch,i,true)
@@ -3055,9 +3177,13 @@ const lobbyRoom=(()=>{
       ch.onopen()
       refresh()
     }else if(room.seat&&msg.startsWith('!')){
+      const wasPlaying=mode==='run'
       channel.onmessage({data:msg})
+      if(current!==room)return
+      room.synced=true
+      if(!wasPlaying&&mode==='run'&&dialog.open&&by('shortRoom'))dialog.close()
       if(dialog.open&&by('roomMembers')){
-        const names=JSON.stringify(G.p.map(p=>[p.name,p.remote]))
+        const names=JSON.stringify([mode,G.p.map(p=>[p.name,p.remote,p.roomReady])])
         if(names!==room.members){room.members=names;refresh()}
       }
     }
@@ -3106,9 +3232,10 @@ const lobbyRoom=(()=>{
     const local=!!document.querySelector('meta[name=iz-relay]')
     const markup=connected?
       '<p>Oda kodu · '+games[O.game][0]+'</p><div class="codeRow"><strong id="roomCode">'+room.code+'</strong><button id="roomCopy">Kopyala</button></div>'+
-      (room.internet?'<p>İnternet odası · Arkadaşın aynı sürümde İnternet seçeneğini açıp kodu girsin. Kodu yalnızca arkadaşlarınla paylaş.</p>':'<p>Sunucu odası · Arkadaşların aynı sunucuyu kullanmalı. Kodu yalnızca arkadaşlarınla paylaş.</p>')+
-      '<ol id="roomMembers"></ol><nav><button id="roomPlay" class="hot" '+(room.seat?'hidden':'')+'>Maçı başlat</button>'+
-      '<button id="roomExit">'+(room.seat?'Odadan ayrıl':'Odayı kapat')+'</button></nav>':
+      '<p>'+(room.internet?'İnternet':'Yerel veya özel sunucu')+' · Kodu yalnızca arkadaşlarınla paylaş.</p>'+
+      '<nav><button id="roomPlay" class="hot" '+(room.seat?'hidden':'')+'>Maçı başlat</button>'+
+      '<button id="roomReady" class="hot" disabled '+(room.host?'hidden':'')+'>Hazırım</button>'+
+      '<button id="roomExit">'+(room.seat?'Odadan ayrıl':'Odayı kapat')+'</button></nav><ol id="roomMembers"></ol>':
       '<p>'+games[O.game][0]+' · Ev sahibi maçı yönetir. Tüm arkadaşların aynı kodla katılabilir.</p>'+
       '<div class="codeRow"><select id="roomSize" aria-label="Oda kapasitesi"></select><button class="hot" id="roomCreate">Oda kur</button></div>'+
       '<div class="codeRow"><input id="roomInput" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Altı haneli oda kodu" autocomplete="off"><button id="roomJoin">Kodla katıl</button></div>'+
@@ -3119,8 +3246,14 @@ const lobbyRoom=(()=>{
     if(dialog.open){body.innerHTML=ui;$('h3').textContent='Online · Arkadaş odası'}
     else show('Online · Arkadaş odası',ui)
     if(connected){
+      room.members=null
       click('roomExit',()=>cleanup(room))
-      click('roomPlay',()=>{dialog.close();play()})
+      click('roomPlay',()=>{if(canStart()){dialog.close();play()}})
+      click('roomReady',()=>{
+        if(room!==current||!room.seat||!room.synced||mode==='run')return
+        const p=G.p[room.seat]
+        if(p?.remote)room.ws.send(p.roomReady?'ready 0':'ready 1')
+      })
       click('roomCopy',async()=>{
         try{await navigator.clipboard.writeText(room.code);text('roomCopy','Kopyalandı')}
         catch{
@@ -3164,7 +3297,7 @@ const lobbyRoom=(()=>{
       if(message){sessionStorage.removeItem('iz.roomNotice');notice(message)}
     }catch{}
   }
-  return {open,init,get active(){return !!current},get socket(){return current?.host?current.ws:null}}
+  return {open,init,clearReady,canStart,get active(){return !!current},get socket(){return current?.host?current.ws:null}}
 })()
 </script>
 <script>'use strict'
@@ -3218,7 +3351,8 @@ function setupTouchControls(){
    const inventory=O.power&&O.inventory
    const single=inventory&&O.singleSlot
    const label=(el,value)=>{if(el.textContent!==value)el.textContent=value}
-   label(by('swipeHint'),p.reverse>G.t?'Ters yön':p.emp>G.t?'EMP · '+Math.ceil((p.emp-G.t)/1000)+' sn':'Yön için sahada kaydır')
+   const hint=O.fps&&guest&&by('fps').textContent||'Yön için sahada kaydır'
+   label(by('swipeHint'),p.reverse>G.t?'Ters yön':p.emp>G.t?'EMP · '+Math.ceil((p.emp-G.t)/1000)+' sn':hint)
    const id=single?p.inventory[0]:null
    jump.hidden=!O.jump&&id==null
    jump.disabled=locked||(id==null&&p.cd>G.t)
@@ -3497,7 +3631,7 @@ const replay = {
     this.state = state
     if (dialog.open && (by('film') || by('events'))) dialog.close()
   },
-  capture(state, events = [], moves = []) {
+  capture(state, events = [], moves = [], received = false) {
     if (state !== this.state) return
     // Trail entries, items and gates are immutable. Only the collections change.
     const frame = {
@@ -3505,7 +3639,8 @@ const replay = {
       mines:state.mines?.slice(), clones:state.clones?.slice(),
       t:state.t, r:state.r, gates:state.gates, gateIds:state.gateIds, items:state.items.slice(),
       blocks:O.map === 2 ? state.blocks.map(b=>({...b})) : state.blocks,
-      trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice(), inventory:p.inventory?.slice()}))
+      // Guest snapshots use copy-on-write. Only the host mutates its trail.
+      trail:received?state.trail:{...state.trail}, p:state.p.map(p=>({...p, q:p.q.slice(), inventory:p.inventory?.slice()}))
     }
     // At impact the live positions still belong to the previous step.
     for (const {p,x,y} of moves) {
@@ -3526,7 +3661,7 @@ const replay = {
     if (!this.state || this.state.serial !== state.serial || this.state.t > state.t) this.start(state)
     const old = this.state.deaths.length
     this.state = state
-    if (state.t !== this.frames.at(-1)?.t) this.capture(state, state.deaths.slice(old))
+    if (state.t !== this.frames.at(-1)?.t) this.capture(state, state.deaths.slice(old),[],true)
   }
 }
 
@@ -3605,7 +3740,7 @@ function showReplay() {
 <script>
 'use strict'
 const $=q=>document.querySelector(q),by=id=>document.getElementById(id),click=(id,f)=>by(id).onclick=f
-const text=(id,v)=>by(id).textContent=v,rand=n=>Math.floor(Math.random()*n),dx=[1,0,-1,0],dy=[0,1,0,-1]
+const text=(id,v)=>{const el=by(id);if(el.textContent!==String(v))el.textContent=v},rand=n=>Math.floor(Math.random()*n),dx=[1,0,-1,0],dy=[0,1,0,-1]
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 const old=read('iz.profiles.v1',[]),avatars=['◆','★','▲','⚡','👾','🚀','🐺','🐉']
@@ -3734,6 +3869,7 @@ function size(n){
 }
 let soloMatch=false
 function reset(first,rematch=false){
+ if(!rematch)lobbyRoom.clearReady()
  if(!rematch)soloMatch=false
  if(!Object.hasOwn(games,O.game))O.game='classic'
  setRoster()
@@ -3760,7 +3896,7 @@ function setup(preview=false,first=null){
  const reserved=startZone(starts)
  starts.forEach(([x,y,d],i)=>{
  const p={...profiles[i],level:levels[profiles[i].level]?profiles[i].level:1,bot:!!profiles[i].bot&&!peers[i],i,x,y,d,q:[],kills:0,pickups:0,jumps:0,live:true,next:95,cd:0,ghost:0,ice:0,turbo:0,shield:false,inventory:O.singleSlot?[null]:[null,null],emp:0,reverse:0,magnet:0}
- if(peers[i]?.room){p.name=peers[i].name;p.remote=true}
+ if(peers[i]?.room){p.name=peers[i].name;p.remote=true;p.roomReady=!!peers[i].ready}
  if(soloMatch&&!preview&&!peers[i])p.bot=i>0
  G.p.push(p);mark(p)
  })
@@ -3828,6 +3964,7 @@ function finish(winners){
  if(G.bracket && winners.length)G.bracket.results.push(G.winner)
  G.champions=G.bracket ? (G.bracket.results.length===3?winners:[]) : winners.filter(i=>score[i]>=O.goal)
  mode=G.champions.length?'end':'round'
+ if(mode==='end')lobbyRoom.clearReady()
  for(const p of G.p){
    const total=G.totals[p.i]
    p.time=p.waiting?0:(p.out||G.t)-(p.absent||0)
@@ -3872,7 +4009,10 @@ function update(){
  if(G.t%50===0)replay.capture(G)
  if(O.power)for(const p of G.p)if(p.live)recordPosition(p)
  const t=G.t+=5
- if(!O.endless&&t%50===0)for(const k in G.trail)if(t-G.trail[k][1]>=30000)delete G.trail[k]
+ if(!O.endless&&t%50===0)for(const k in G.trail)if(t-G.trail[k][1]>=30000){
+   delete G.trail[k]
+   cache=''
+ }
  if(O.shrink&&t%15000===0&&G.r<rows/2-10){G.r+=2;G.items=G.items.filter(a=>inside(a.x,a.y))}
  if(O.map===2&&t>2200&&t%320===0)for(const b of G.blocks)if(b.v){
  const step=wallStep(b)
@@ -3921,6 +4061,9 @@ function update(){
  }
  resolveDeaths(moves)
  for(const {p,x,y} of moves)if(p.live){
+ // Send the confirmed guest step on this frame, even when 95 ms movement
+ // and the regular 30 Hz send clock fall out of phase.
+ if(peers[p.i]&&lobbyRoom.socket?.sendState)inputDirty=true
  const prev=Math.abs(p.x-x)+Math.abs(p.y-y)===1?key(p.x,p.y):-1
  p.x=x;p.y=y;mark(p,prev)
  }
@@ -3929,32 +4072,52 @@ function update(){
 }
 const mask=document.createElement('canvas'),base=document.createElement('canvas'),g=base.getContext('2d')
 let cache='',hud='',lastDraw=0
+// Batch strokes by player and opacity. Separate subpaths keep portal gaps open.
+function paintTrails(state,ctx,t){
+ const groups=state.p.map(()=>[])
+ for(const k in state.trail){
+   const [i,birth,prev]=state.trail[k],p=state.p[i]
+   const x=k%cols*10,y=Math.floor(k/cols)*10
+   const opacity=O.endless?16:Math.max(0,Math.min(16,Math.round(16*(.22+(30000-t+birth)/3800))))
+   if(p.pattern){
+     ctx.globalAlpha=opacity/16
+     ctx.fillStyle=p.color
+     const pad=p.pattern===1?2:1
+     ctx.fillRect(x+pad,y+pad,10-pad*2,10-pad*2)
+     if(p.pattern===2){ctx.fillStyle='#111529';ctx.fillRect(x+3,y+3,4,4)}
+   }else{
+     const path=groups[i][opacity]??=new Path2D()
+     const linked=state.trail[prev]?.[0]===i
+     path.moveTo(x+5,y+5)
+     path.lineTo(linked?prev%cols*10+5:x+5,linked?Math.floor(prev/cols)*10+5:y+5)
+   }
+ }
+ ctx.lineCap='round'
+ for(const p of state.p){
+   ctx.strokeStyle=p.color
+   groups[p.i].forEach((path,opacity)=>{
+     if(!O.lite&&p.glow){
+       ctx.globalAlpha=opacity/16*p.glow*.03
+       ctx.lineWidth=10
+       ctx.stroke(path)
+     }
+     ctx.globalAlpha=opacity/16
+     ctx.lineWidth=6
+     ctx.stroke(path)
+   })
+ }
+ ctx.globalAlpha=1
+}
 function paint(G,c,mode){
  const W=canvas.width,H=canvas.height,t=G.t,r=G.r*10
- const signature=mode+' '+Math.floor(t/50)+' '+W+' '+G.p.map(p=>p.next+Number(p.live)).join()
+ const fade=t>27000&&!O.endless?Math.floor(t/125):0
+ const signature=[mode,G.serial,W,r,fade,Number(O.shrink&&t%15000>=12000),G.items.length,...G.p.map(p=>p.next+Number(p.live))].join(' ')
  if(cache!==signature){
  cache=signature
  if(base.width!==W){base.width=W;base.height=H}
  g.clearRect(0,0,W,H);g.drawImage(grid,0,0)
  if(G.obj?.kind==='territory')territory.paint(G,g)
- for(const k in G.trail){
- const [i,birth]=G.trail[k],p=G.p[i],x=k%cols*10,y=Math.floor(k/cols)*10
- g.globalAlpha=O.endless?1:Math.min(1,.22+(30000-t+birth)/3800)
- g.fillStyle=p.color
- if(!p.pattern){
- const prev=G.trail[k][2],linked=G.trail[prev]?.[0]===i
- g.beginPath();g.moveTo(x+5,y+5)
- g.lineTo(linked?prev%cols*10+5:x+5,linked?Math.floor(prev/cols)*10+5:y+5)
- g.lineCap='round';g.strokeStyle=p.color
- if(!O.lite&&p.glow){const opacity=g.globalAlpha;g.globalAlpha*=p.glow*.03;g.lineWidth=10;g.stroke();g.globalAlpha=opacity}
- g.lineWidth=6;g.stroke()
- }else{
- const pad=p.pattern===1?2:1
- g.fillRect(x+pad,y+pad,10-pad*2,10-pad*2)
- }
- if(p.pattern===2){g.fillStyle='#111529';g.fillRect(x+3,y+3,4,4)}
- }
- g.globalAlpha=1
+ paintTrails(G,g,t)
  if(mode==='menu'&&!O.shuffle&&!O.blocks&&!O.map){
  for(const p of G.p){
  if(!p.live)continue
@@ -4077,6 +4240,8 @@ function render(){
  const outcome=score.join('  /  ')+'  ·  '+(G.t/1000).toFixed(1)+' sn'
  text('hint',mode==='run'?'Hazır ol':mode==='menu'?target:mode==='pause'?game[0]:outcome)
  by('play').hidden=!!guest||mode==='run'
+ by('roomReturn').hidden=!guest||!lobbyRoom.active||mode==='run'
+ text('roomReturn',mode==='end'?'Rövanş için odaya dön':'Odaya dön')
  by('switchGame').hidden=!!guest||mode!=='menu'||lobbyRoom.active
  by('prevMode').disabled=by('nextMode').disabled=lobbyRoom.active
  by('games').disabled=!!guest||lobbyRoom.active
@@ -4098,6 +4263,10 @@ click('replay',showReplay)
 function pause(){mode='pause';render()}
 function play(){
  if(guest)return
+ if(mode!=='run'&&!lobbyRoom.canStart()){
+   if(!dialog.open)lobbyRoom.open()
+   return
+ }
  by('count').blur()
  if(!ac&&window.AudioContext)ac=new AudioContext()
  if(ac)ac.resume()
@@ -4117,7 +4286,10 @@ click('solo',()=>{
 function sendAction(slot,code){
  if(!Number.isInteger(code)||code<0||code>6||dialog.open||mode!=='run'||G.ready>0)return
  if(guest){
-   if(slot===0&&channel?.readyState==='open')channel.send(String(code))
+   if(slot===0&&channel?.readyState==='open'){
+     channel.send(String(code))
+     if(code<4)guestMotion.turn(G.p[guest],code,performance.now())
+   }
  }else if(!peers[slot]&&!G.p[slot]?.bot)steer(G.p[slot],code)
 }
 onkeydown=e=>{
@@ -4132,7 +4304,7 @@ onkeydown=e=>{
  })
 }
 onblur=()=>{if(mode==='run'&&!guest&&!Object.keys(peers).length)pause()}
-let inputDirty=false
+let inputDirty=false,drawnGuestState=null
 document.addEventListener('visibilitychange',guestMotion.clear)
 function loop(now){
  const delta=Math.max(0,Math.min(150,now-frameTime));frameTime=now
@@ -4148,10 +4320,20 @@ function loop(now){
      inputDirty=false
    }
  }
- if((mode==='run'||particles.length||!cache||!cache.startsWith(mode+' '))&&(!O.lite||now-lastDraw>=32)){
- render();lastDraw=now;frames++
+ if((mode==='run'||particles.length||!cache||!cache.startsWith(mode+' '))&&(!O.lite||guest||now-lastDraw>=32)){
+ // A guest animates every refresh, but the HUD only changes on a new snapshot.
+ if(guest&&mode==='run'&&drawnGuestState===G)paint(G,c,mode)
+ else render()
+ drawnGuestState=guest?G:null
+ lastDraw=now;frames++
  }
- if(now-fpsAt>=1000){text('fps',O.fps&&mode==='run'?Math.round(frames*1000/(now-fpsAt))+' FPS'+(guest&&guestMotion.interval?' · Güncelleme aralığı '+guestMotion.interval+' ms':''):'');frames=0;fpsAt=now}
+ if(now-fpsAt>=1000){
+   const speed=Math.round(frames*1000/(now-fpsAt))+' FPS'
+   const network=guest&&guestMotion.interval?' · Paket '+guestMotion.interval+' ms':''
+   const ack=guest&&guestMotion.ackMs?' · Komut '+guestMotion.ackMs+' ms':''
+   text('fps',O.fps&&mode==='run'?speed+network+ack:'')
+   frames=0;fpsAt=now
+ }
  requestAnimationFrame(loop)
 }
 let pending=null,slot=0
@@ -4182,7 +4364,7 @@ function connect(pc,ch,index,host){
  for(let id of ['count','profile','maps','modes','loadout','reset'])by(id).disabled=true
  }
  pending=null
- if(!host||(!ch.room&&by('net')))dialog.close()
+ if(!ch.room&&(!host||by('net')))dialog.close()
  hud='';render()
  }
  ch.onclose=()=>{
@@ -4192,7 +4374,9 @@ function connect(pc,ch,index,host){
  ch.onmessage=e=>{
  if(host){
    if(/^[0-6]$/.test(e.data)&&mode==='run'&&!G.ready){
-     steer(G.p[index],+e.data)
+     const p=G.p[index]
+     if(+e.data<4)p.turnAck=(p.turnAck||0)+1
+     steer(p,+e.data)
      inputDirty=true
    }
    return
@@ -4204,10 +4388,11 @@ function connect(pc,ch,index,host){
  const data=unpackSnapshot(JSON.parse(buffer),previous);buffer=''
  const continuous=mode==='run'&&data.mode==='run'&&G.serial===data.G.serial&&count===data.count
  const reuse=continuous&&data.G.trail===G.trail&&data.G.blocks===G.blocks&&
-   data.G.r===G.r&&JSON.stringify(data.G.items)===JSON.stringify(G.items)
+   data.G.r===G.r&&data.G.items===G.items&&data.G.obj?.spans===G.obj?.spans
  previous=data
  if(![2,3,4].includes(data.count)||index>=data.count)throw Error()
- if(count!==data.count)size(data.count);by('count').value=data.count
+ if(count!==data.count)size(data.count)
+ if(!continuous)by('count').value=data.count
  ;({G,score,O,mode}=data)
  if(!O.game)O.game='classic'
  if(G.deaths)replay.receive(G)
@@ -4280,6 +4465,7 @@ function legacyOnline(embedded){
  })
 }
 click('online',lobbyRoom.open)
+click('roomReturn',lobbyRoom.open)
 lobbyRoom.init()
 setupControls()
 const touchControls=setupTouchControls()
