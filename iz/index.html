@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.6.0-beta.2</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.6.0-beta.3</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171831'/%3E%3Cpath stroke='%2343faff' stroke-width='4' d='M0 21H15V11H22' fill='none'/%3E%3Cpath d='M20 5V17L30 11Z' fill='%23ccff5b'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#20204b,#090918 68%);min-height:100vh;color:#f4f5ff;font:14px system-ui;display:grid;place-items:center;color-scheme:dark}
@@ -284,7 +284,7 @@ dialog:has(#shortRoom){width:min(94vw,510px);padding:24px;background:linear-grad
 @media(max-width:790px){.lobby #online{order:-1}}
 </style>
 <div hidden role="status" id="roomNotice"></div>
-<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.6.0-beta.2</span></h1><nav>
+<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.6.0-beta.3</span></h1><nav>
 <select id="count"><option value="2">2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select>
 <button id="games">Oyun modu</button><button id="profile">Profiller</button><button id="modes">Ayarlar</button><button id="loadout">Güçler</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="full" title="Tam ekran">⛶</button></nav></header>
 <div id="scores"></div>
@@ -2690,6 +2690,102 @@ const brain = (() => {
 </script>
 <script>'use strict'
 
+// Reliable, ordered PeerJS links share an encoder. A link that skipped a send
+// must restart with a full snapshot. Older clients always receive full frames.
+function createSnapshotEncoder(){
+  let sequence=0, serial, trail, fixed
+  return state=>{
+    const {G,score,O,mode,count}=state
+    const base=sequence++
+    const same=serial===G.serial
+    const nextFixed=JSON.stringify([G.blocks,G.gates,G.gateIds,O])
+    let full,patch
+    const complete=()=>full??=JSON.stringify({...state,sequence})
+    if(same){
+      const put={},drop=[]
+      // Entries are immutable (also relied upon by replay.capture).
+      for(const k in G.trail)if(G.trail[k]!==trail[k])put[k]=G.trail[k]
+      for(const k in trail)if(!G.trail[k])drop.push(+k)
+      const changed=nextFixed!==fixed
+      const fields={...G,trail:undefined}
+      if(!changed){
+        delete fields.blocks
+        delete fields.gates
+        delete fields.gateIds
+      }
+      patch=JSON.stringify({sequence,base,put,drop,G:fields,score,O:changed?O:undefined,mode,count})
+    }
+    trail={...G.trail}
+    serial=G.serial
+    fixed=nextFixed
+    return {sequence,forLink:previous=>previous===base&&patch?patch:complete()}
+  }
+}
+
+function unpackSnapshot(data,previous){
+  if(data.base==null)return data
+  if(!previous||previous.sequence!==data.base||previous.G.serial!==data.G.serial)
+    throw Error('Eksik oyun güncellemesi')
+  const G=data.G
+  if(!data.O){
+    data.O=previous.O
+    G.blocks=previous.G.blocks
+    G.gates=previous.G.gates
+    if(previous.G.gateIds)G.gateIds=previous.G.gateIds
+  }
+  G.trail=previous.G.trail
+  if(data.drop.length||Object.keys(data.put).length){
+    G.trail={...G.trail,...data.put}
+    for(const k of data.drop)delete G.trail[k]
+  }
+  return data
+}
+
+// Only the renderer uses this pair of samples. No local simulation or input queue.
+function createGuestMotion(){
+  let before,latest,received,interval=0
+  function clear(){
+    before=latest=null
+    interval=0
+  }
+  function push(state,mode,now){
+    if(mode!=='run'||state.ready){clear();return}
+    if(latest&&(latest.serial!==state.serial||now-received>240||state.t-latest.t>200))clear()
+    if(latest&&state.t<=latest.t)return
+    if(latest){
+      const gap=now-received
+      interval=interval?interval*.8+gap*.2:gap
+    }
+    before=latest
+    latest=state
+    received=now
+  }
+  function sample(p,state,self,now){
+    if(latest!==state)return null
+    const age=Math.max(0,now-received)
+    // The local actor is never delayed. Animate only within its current step.
+    if(self)return {p,t:Math.max(state.t,Math.min(p.next,state.t+Math.min(age,50)))}
+    if(!before)return null
+    const prev=before.p[p.i]
+    if(!prev?.live||!p.live||prev.absent!==p.absent)return null
+    const dist=Math.abs(prev.x-p.x)+Math.abs(prev.y-p.y)
+    if(dist>1||prev.next>p.next||state.deaths.length!==before.deaths.length)return null
+    const delay=Math.min(34,state.t-before.t)
+    const t=Math.min(state.t,state.t-delay+age)
+    if(dist===0)return prev.next===p.next?{p,t}:null
+    const step=p.next-p.period
+    if(step!==prev.next)return null
+    if(t>=step)return {p,t}
+    // Follow the incoming segment up to the corner, then the outgoing one.
+    const d=p.x>prev.x?0:p.y>prev.y?1:p.x<prev.x?2:3
+    return {p:prev,t,d}
+  }
+  return {clear,push,sample,get interval(){return Math.round(interval)},get size(){return +!!before + +!!latest}}
+}
+const guestMotion=createGuestMotion()
+</script>
+<script>'use strict'
+
 // Loaded only after a player chooses an internet room, never for offline play.
 let peerLoader
 function loadPeer(){
@@ -2711,6 +2807,7 @@ function loadPeer(){
 function internetRoom(){
   let peer,request,upstream,closed=false,retries=0,joined=false,registered=false
   const members=new Map()
+  const encode=createSnapshotEncoder()
   const address=code=>'iz-neonarena-v26-'+code
   const emit=data=>{if(!closed)socket.onmessage({data})}
   const fail=reason=>emit('error '+reason)
@@ -2730,13 +2827,19 @@ function internetRoom(){
         start()
       }else if(upstream){
         if(upstream.open)upstream.send(data)
-      }else if(data.startsWith('!')){
-        for(const link of members.values()){
-          if(!link.open||link.dataChannel?.bufferedAmount>65000)continue
-          // Ordered channel. Only drop whole snapshots, never individual chunks.
-          for(let i=1;i<data.length;i+=12000)
-            link.send((i+12000>=data.length?'!':'+')+data.slice(i,i+12000))
-        }
+      }
+    },
+    sendState(state){
+      if(closed||!members.size)return
+      const ready=[...members.values()].filter(link=>
+        link.open && (link.dataChannel?.bufferedAmount||0)<16384 && !link.bufferSize)
+      if(!ready.length)return
+      const frame=encode(state)
+      for(const link of ready){
+        const packet=frame.forLink(link.metadata?.trailDelta?link.lastFrame:null)
+        for(let i=0;i<packet.length;i+=12000)
+          link.send((i+12000>=packet.length?'!':'+')+packet.slice(i,i+12000))
+        link.lastFrame=frame.sequence
       }
     }
   }
@@ -2771,7 +2874,7 @@ function internetRoom(){
   function join(){
     let partial=''
     const link=upstream=peer.connect(address(request.code),{
-      reliable:true,serialization:'raw',metadata:{name:request.name,version:request.version}
+      reliable:true,serialization:'raw',metadata:{name:request.name,version:request.version,trailDelta:true}
     })
     link.on('data',data=>{
       if(typeof data!=='string')return
@@ -3868,11 +3971,16 @@ function paint(G,c,mode){
  for(const p of G.p)if(p.live){m.beginPath();m.arc(p.x*10+5,p.y*10+5,120,0,Math.PI*2);m.fill()}
  c.drawImage(mask,0,0)
  }
- for(const p of G.p){
- if(!p.live)continue
- let f=mode==='run'&&!G.ready?Math.max(0,1-(p.next-t)/(p.period||95)):0
+ const smooth=guest&&c.canvas===canvas&&mode==='run'&&!G.ready
+ const now=smooth?performance.now():0
+ for(const actor of G.p){
+ if(!actor.live)continue
+ const sample=smooth?guestMotion.sample(actor,G,actor.i===guest,now):null
+ const p=sample?.p??actor
+ const animationTime=sample?.t??t
+ let f=mode==='run'&&!G.ready?Math.max(0,1-(p.next-animationTime)/(p.period||95)):0
 
- const heading=p.q.length?p.q[0]:p.d
+ const heading=sample?.d??(p.q.length?p.q[0]:p.d)
  const x=(p.x+dx[heading]*f)*10+5,y=(p.y+dy[heading]*f)*10+5
  if(!p.pattern&&f>0){
  c.save();c.beginPath();c.moveTo(p.x*10+5,p.y*10+5);c.lineTo(x,y);c.strokeStyle=p.color;c.lineWidth=6;c.lineCap='round';c.stroke();c.restore()
@@ -4002,17 +4110,26 @@ onkeydown=e=>{
  })
 }
 onblur=()=>{if(mode==='run'&&!guest&&!Object.keys(peers).length)pause()}
+let inputDirty=false
+document.addEventListener('visibilitychange',guestMotion.clear)
 function loop(now){
  const delta=Math.max(0,Math.min(150,now-frameTime));frameTime=now
  if(!guest&&mode==='run'){
  acc+=delta
  while(acc>=5&&mode==='run'){update();acc-=5}
  }
- if(!guest&&now-lastSend>=(mode==='run'?50:250)&&Object.keys(peers).length){broadcast();lastSend=now}
+ if(!guest&&Object.keys(peers).length){
+   const rate=mode!=='run'?250:G.ready?50:(lobbyRoom.socket?.sendState?1000/30:50)
+   if(inputDirty||now-lastSend>=rate-0.5){
+     broadcast()
+     lastSend=now
+     inputDirty=false
+   }
+ }
  if((mode==='run'||particles.length||!cache||!cache.startsWith(mode+' '))&&(!O.lite||now-lastDraw>=32)){
  render();lastDraw=now;frames++
  }
- if(now-fpsAt>=1000){text('fps',O.fps&&mode==='run'?Math.round(frames*1000/(now-fpsAt))+' FPS':'');frames=0;fpsAt=now}
+ if(now-fpsAt>=1000){text('fps',O.fps&&mode==='run'?Math.round(frames*1000/(now-fpsAt))+' FPS'+(guest&&guestMotion.interval?' · Güncelleme aralığı '+guestMotion.interval+' ms':''):'');frames=0;fpsAt=now}
  requestAnimationFrame(loop)
 }
 let pending=null,slot=0
@@ -4021,7 +4138,8 @@ const openSlot=()=>guestSlots.find(i=>i<count&&!peers[i])
 function broadcast(){
  const socket=lobbyRoom.socket
  if(socket){
-   if(socket.readyState===1&&socket.bufferedAmount<65000)socket.send('!'+JSON.stringify({G,score,O,mode,count}))
+   if(socket.sendState)socket.sendState({G,score,O,mode,count})
+   else if(socket.readyState===1&&socket.bufferedAmount<65000)socket.send('!'+JSON.stringify({G,score,O,mode,count}))
    return
  }
  const links=Object.values(peers).filter(ch=>ch.readyState==='open'&&ch.bufferedAmount<65000)
@@ -4032,13 +4150,13 @@ function broadcast(){
  }
 }
 function connect(pc,ch,index,host){
- let buffer=''
+ let buffer='',previous=null
  ch.onopen=()=>{
  if(host){if(!G.p[index]||peers[index]){ch.close();return}peers[index]=ch;G.p[index].bot=false;by('count').disabled=true}
  else{
  // A late connection must not discard a new local drawing.
  if(dialog.open&&by('studio')){pending=null;ch.close();return}
- guest=index;channel=ch;replay.start(null);particles=[]
+ guestMotion.clear();guest=index;channel=ch;replay.start(null);particles=[]
  for(let id of ['count','profile','maps','modes','loadout','reset'])by(id).disabled=true
  }
  pending=null
@@ -4047,21 +4165,34 @@ function connect(pc,ch,index,host){
  }
  ch.onclose=()=>{
  if(host){if(peers[index]!==ch)return;delete peers[index];setRoster();if(mode==='run')pause();hud='';render()}
- else if(channel===ch)location.reload()
+ else if(channel===ch){guestMotion.clear();location.reload()}
  }
  ch.onmessage=e=>{
- if(host){if(/^[0-6]$/.test(e.data))steer(G.p[index],+e.data);return}
+ if(host){
+   if(/^[0-6]$/.test(e.data)&&mode==='run'&&!G.ready){
+     steer(G.p[index],+e.data)
+     inputDirty=true
+   }
+   return
+ }
  buffer+=e.data.slice(1)
  if(buffer.length>(ch.room?2000000:500000)){ch.close();return}
  if(e.data[0]!=='!')return
  try{
- const data=JSON.parse(buffer);buffer=''
+ const data=unpackSnapshot(JSON.parse(buffer),previous);buffer=''
+ const continuous=mode==='run'&&data.mode==='run'&&G.serial===data.G.serial&&count===data.count
+ const reuse=continuous&&data.G.trail===G.trail&&data.G.blocks===G.blocks&&
+   data.G.r===G.r&&JSON.stringify(data.G.items)===JSON.stringify(G.items)
+ previous=data
  if(![2,3,4].includes(data.count)||index>=data.count)throw Error()
  if(count!==data.count)size(data.count);by('count').value=data.count
  ;({G,score,O,mode}=data)
  if(!O.game)O.game='classic'
  if(G.deaths)replay.receive(G)
- cache='';render()
+ guestMotion.push(G,mode,performance.now())
+ if(!reuse)cache=''
+ // Multiple arrivals in one display frame need just one paint.
+ if(!continuous)render()
  }catch{ch.close()}
  }
 }
