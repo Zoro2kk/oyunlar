@@ -36,6 +36,11 @@ Güne [2.4 kaynaklarını](https://github.com/Zoro2kk/oyunlar/tree/b9170c0677dcb
 | [Oyun](tests/offline-smoke.cjs) ve [ağ](tests/netplay.cjs) | 10 kapak, 60 mod ve harita birleşimi, 3.000 eşitleme kontrolü, botlar, mobil ekran boyutları, iz silme ve kayıp güncelleme testleri geçti. |
 | [Kariyer](tests/career29.cjs) ve [Arena](tests/arena_check.py) | Yerel ilerleme, profil ayrımı, günlük sıfırlama, hesap, arkadaşlık, düello ve puan testleri geçti. Arena testi geçici veritabanıyla çalıştı. |
 
+### Canlı kontrol ve GitHub denetimi
+
+- GitHub Pages’te oyun, önbellek dosyaları, kütüphane ve oda görseli yayımlanan dosyalarla eşleşti. Temiz Chrome profilinde menü ilk girişte ve aynı profilde site bağlantısı engellendikten sonra tekrar açıldı.
+- [İlk GitHub denetiminde](https://github.com/Zoro2kk/oyunlar/actions/runs/51594730029) 111 tarayıcı testi geçti. Bot karşılaştırmasının yerel dosya filtresi rakamları dışladığı için career29.js yüklenemedi. [Test sunucusunun filtresi](tests/bot-benchmark.js) düzeltildi. Artık açılıştaki JavaScript hataları karşılaştırma başlamadan raporlanıyor.
+
 ## Kaynaklar ve yayın
 
 - Güncel kaynak, test ve belgeler [development/iz](https://github.com/Zoro2kk/oyunlar/tree/development/iz) altında. Kurulum ve tekrar deneme komutları [README](README.md) ve [Arena rehberinde](ARENA.md).

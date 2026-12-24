@@ -8,13 +8,16 @@ async function benchmark() {
   const browser = await chromium.launch({ executablePath })
   try {
     const page = await browser.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
     // Serve the local game in an isolated browser without binding an extra port.
     await page.route('http://localhost/**', route => {
       const file = new URL(route.request().url()).pathname.slice(1) || 'index.html'
-      if (!/^(index\.html|[a-z-]+\.(js|css))$/.test(file)) return route.abort()
+      if (!/^(index\.html|[a-z0-9-]+\.(js|css))$/.test(file)) return route.abort()
       return route.fulfill({ path: resolve(__dirname, '..', file) })
     })
     await page.goto('http://localhost/')
+    if (errors.length) throw new Error('Benchmark startup failed: ' + errors.join(' / '))
     const results = await page.evaluate(() => {
       const names = ['Kolay', 'Normal', 'Zor', 'Usta']
       const pairs = []
