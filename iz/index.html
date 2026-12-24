@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.6.0-beta.3</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İZ • Neon Arena · v2.6.0-beta.4</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171831'/%3E%3Cpath stroke='%2343faff' stroke-width='4' d='M0 21H15V11H22' fill='none'/%3E%3Cpath d='M20 5V17L30 11Z' fill='%23ccff5b'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#20204b,#090918 68%);min-height:100vh;color:#f4f5ff;font:14px system-ui;display:grid;place-items:center;color-scheme:dark}
@@ -284,7 +284,7 @@ dialog:has(#shortRoom){width:min(94vw,510px);padding:24px;background:linear-grad
 @media(max-width:790px){.lobby #online{order:-1}}
 </style>
 <div hidden role="status" id="roomNotice"></div>
-<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.6.0-beta.3</span></h1><nav>
+<main><header><h1>İZ <small>// NEON ARENA</small> <span class="version">v2.6.0-beta.4</span></h1><nav>
 <select id="count"><option value="2">2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select>
 <button id="games">Oyun modu</button><button id="profile">Profiller</button><button id="modes">Ayarlar</button><button id="loadout">Güçler</button><button id="maps">Haritalar</button><button id="rank">Liderlik</button><button id="online">Online</button><button id="full" title="Tam ekran">⛶</button></nav></header>
 <div id="scores"></div>
@@ -1079,21 +1079,26 @@ const portals = (() => {
     return a && b && inside(a[0], a[1], state.r) && inside(b[0], b[1], state.r)
   }
 
+  // An occupied entrance is a regular collision cell, never a shortcut.
+  function occupied(state,x,y) {
+    return !!state.trail[key(x,y)] || state.p.some(p=>p.live && p.x===x && p.y===y)
+  }
+
   function exit(x, y) {
     const i = G.gates.findIndex(([u, v]) => x === u && y === v)
-    if (i < 0 || !active(G, i - i % 2)) return [x, y]
+    if (i < 0 || !active(G, i - i % 2) || occupied(G,x,y)) return [x, y]
     return G.gates[i ^ 1]
   }
 
   // Pathfinding queries many cells per move. Build the two-way lookup once.
-  function routes(state) {
+  function routes(state, checkOccupancy=false) {
     if (!state.gates.length) return null
     const links = new Map()
     for (let i = 0; i < state.gates.length; i += 2) {
       if (!active(state, i)) continue
       const a = key(...state.gates[i]), b = key(...state.gates[i + 1])
-      links.set(a, b)
-      links.set(b, a)
+      if (!checkOccupancy || !occupied(state,...state.gates[i])) links.set(a, b)
+      if (!checkOccupancy || !occupied(state,...state.gates[i+1])) links.set(b, a)
     }
     return links
   }
@@ -2443,7 +2448,7 @@ function useBotInventory(p) {
       trails++
       if (trail[0] === p.i) own++
       const u = entryX + dx[d], v = entryY + dy[d]
-      if (O.jump && !O.singleSlot && p.cd <= G.t && G.trail[key(entryX, entryY)] && freePath(u, v)) {
+      if (jumpReady(p) && jumpableTrail(p,key(entryX,entryY)) && freePath(u, v)) {
         const [a, b] = portals.exit(u, v)
         if (freePath(a, b) && !mined(a, b)) clear++
       }
@@ -2511,7 +2516,7 @@ const brain = (() => {
     const confused = p.reverse > G.t
     const skill = confused ? levels[0] : levels[p.level] || levels[1]
     prepare(p)
-    const gates = portals.routes(G)
+    const gates = portals.routes(G,true)
     const exit = k => gates?.get(k) ?? k
     const land = G.obj?.kind === 'territory'
     const target = confused ? null : land ? territory.target(p)
@@ -2525,8 +2530,7 @@ const brain = (() => {
     for (const clone of G.clones || []) {
       if (clone.until > G.t && botOpponent(p, clone.owner)) rivals.push(clone)
     }
-    const holding = O.power && O.inventory && O.singleSlot && p.inventory[0] != null
-    const canJump = O.jump && !holding && p.cd <= G.t && !(p.emp > G.t)
+    const canJump = jumpReady(p)
     const ghost = p.ghost > G.t
     const period = p.period || 95
     // Avoid a cell that will be swept before this bot can move again.
@@ -2678,7 +2682,7 @@ const brain = (() => {
       if (!inside(x, y)) continue
       consider(d, k, false)
       // A turn and a jump can be made on the same tick, including at a portal.
-      if (canJump && crossed(k) && walls[k] !== 1 && inside(x + dx[d], y + dy[d])) {
+      if (canJump && crossed(k) && jumpableTrail(p,k) && walls[k] !== 1 && inside(x + dx[d], y + dy[d])) {
         const landing = key(x + dx[d], y + dy[d])
         if (free(landing)) consider(d, landing, true)
       }
@@ -3358,7 +3362,7 @@ function setupPresets() {
     const button = document.createElement('button')
     button.innerHTML = name+'<small>'+description+'</small>'
     button.onclick = () => {
-      for (const key of ['jump','power','chaos','shuffle','blocks','dark','endless','shrink','fast'])
+      for (const key of ['jump','botJump','power','chaos','shuffle','blocks','dark','endless','shrink','fast'])
         by('o'+key).checked = enabled.includes(key)
       if (!enabled.includes('power')) by('oinventory').checked=false
       by('interval').value = interval
@@ -3610,8 +3614,8 @@ let profiles=['Mavi','Pembe','Sarı','Yeşil'].map((name,i)=>({
  name,color:['#43faff','#ff589e','#ffca47','#74ff92'][i],...old[i],
  avatar:avatars[i],pattern:0,glow:5,bot:i===3,...savedProfiles[i]
 }))
-const stats=read('iz.stats2',{}),modes={shuffle:'Rastgele başlangıç',blocks:'Rastgele engeller',power:'Özel güçler',inventory:'Envanter',jump:'İz atlama',shrink:'Daralan alan',chaos:'Kaos',dark:'Karanlık',endless:'Sonsuz iz',fast:'Hızlanan oyun',countdown:'Geri sayım',fx:'Parçacıklar',music:'Müzik',sound:'Ses efektleri',lite:'Düşük grafik',fps:'FPS göster'}
-let O={inventory:false,game:'classic',interval:15,goal:5,fx:true,sound:true,jump:true,countdown:true,map:0,...read('iz.opts',{})}
+const stats=read('iz.stats2',{}),modes={shuffle:'Rastgele başlangıç',blocks:'Rastgele engeller',power:'Özel güçler',inventory:'Envanter',jump:'İz atlama',botJump:'Botlar rakip izini atlayabilir',shrink:'Daralan alan',chaos:'Kaos',dark:'Karanlık',endless:'Sonsuz iz',fast:'Hızlanan oyun',countdown:'Geri sayım',fx:'Parçacıklar',music:'Müzik',sound:'Ses efektleri',lite:'Düşük grafik',fps:'FPS göster'}
+let O={inventory:false,game:'classic',interval:15,goal:5,fx:true,sound:true,jump:true,botJump:false,countdown:true,map:0,...read('iz.opts',{})}
 const maps=['Klasik','Labirent','Hareketli','Çevre','Portallar','Kendi haritam']
 let keys=[['KeyD','KeyS','KeyA','KeyW','KeyE','KeyF','KeyG'],['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','ShiftRight','Comma','Period'],['KeyL','KeyK','KeyJ','KeyI','KeyO','KeyU','KeyP'],['Numpad6','Numpad5','Numpad4','Numpad8','Numpad0','Numpad1','Numpad2']]
 let labels=['WASD · E','Oklar · Sağ Shift','IJKL · O','Num 8456 · 0']
@@ -3645,6 +3649,8 @@ click('loadout',showPowers)
 click('modes',()=>{
  show('Maç ayarları','<p>Kaydettiğinde yeni maç başlar. Botları Profiller’den seçebilirsin.</p>Hedef puan <select id="goal">'+[1,3,5,10,15].map(n=>'<option '+(O.goal===n?'selected':'')+'>'+n+'</option>').join('')+'</select> &nbsp; Güç aralığı <select id="interval">'+intervals.map(n=>'<option value="'+n+'" '+(O.interval===n?'selected':'')+'>'+n+' sn</option>').join('')+'</select><div class="group">'+Object.keys(modes).map(k=>'<label><input type="checkbox" id="o'+k+'" '+(O[k]?'checked':'')+'>'+modes[k]+'</label>').join('')+'</div><button class="hot" id="ok">Kaydet</button>')
  setupPresets()
+ by('obotJump').onchange=()=>{if(by('obotJump').checked)by('ojump').checked=true}
+ by('ojump').onchange=()=>{if(!by('ojump').checked)by('obotJump').checked=false}
  by('oinventory').onchange=()=>{if(by('oinventory').checked)by('opower').checked=true}
  by('opower').onchange=()=>{if(!by('opower').checked)by('oinventory').checked=false}
  if(O.game==='tournament'){
@@ -3838,12 +3844,19 @@ function finish(winners){
  }
  save('iz.stats2',stats);tone(550,.5)
 }
+function jumpReady(p){
+ return O.jump&&G.t>=p.cd&&p.emp<=G.t&&!(O.power&&O.inventory&&O.singleSlot&&p.inventory[0]!=null)
+}
+function jumpableTrail(p,k){
+ const trail=G.trail[k]
+ return !!trail&&(!p.bot||O.botJump||trail[0]===p.i)
+}
 function steer(p,d){
  if(!p||!p.live||mode!=='run'||G.ready>0)return
  if(!Number.isInteger(d)||d<0||d>6)return
  if(d===4&&O.power&&O.inventory&&O.singleSlot&&p.inventory[0]!=null)return useSlot(p,0)
  if(d>=5)return useSlot(p,d-5)
- if(d===4){if(O.jump&&G.t>=p.cd&&p.emp<=G.t)p.jump=true;return}
+ if(d===4){if(jumpReady(p))p.jump=true;return}
  if(p.reverse>G.t)d=(d+2)%4
  if(p.q.length<2&&d%2!==(p.q.length?p.q[p.q.length-1]:p.d)%2)p.q.push(d)
 }
@@ -3881,19 +3894,22 @@ function update(){
  for(const p of live){
  if(solid(p.x,p.y)){moves.push({p,x:p.x,y:p.y,dead:true});continue}
  if(p.next>t)continue
+ if(p.pass&&p.pass[0]<=t)delete p.pass
  if(p.bot)brain(p)
  else if(p.q.length)p.d=p.q.shift()
  let x=p.x+dx[p.d],y=p.y+dy[p.d]
- if(p.jump&&p.emp<=t&&!live.some(a=>a.x===x&&a.y===y)&&G.trail[key(x,y)]&&!solid(x,y)&&freePath(x+dx[p.d],y+dy[p.d])){
+ if(p.jump&&jumpReady(p)&&jumpableTrail(p,key(x,y))&&!live.some(a=>a.x===x&&a.y===y)&&!solid(x,y)&&freePath(x+dx[p.d],y+dy[p.d])){
+ p.pass=[t+700,'Atladı']
  x+=dx[p.d];y+=dy[p.d];p.cd=t+15000;p.jumps++;tone(670)
  }
  p.jump=false
  if(G.gates.length)[x,y]=portals.exit(x,y)
  const crossing=O.game==='territory'&&territory.canCross(p,x,y)
+ if(G.trail[key(x,y)]&&!crossing&&p.ghost>t)p.pass=[t+700,'Hayalet']
  let hit=solid(x,y)||!!G.trail[key(x,y)]&&p.ghost<=t&&!crossing
  if(hit&&p.shield&&!live.some(a=>a.x===x&&a.y===y)){
  p.shield=false
- if(!solid(x,y)){delete G.trail[key(x,y)];hit=false}
+ if(!solid(x,y)){delete G.trail[key(x,y)];hit=false;p.pass=[t+700,'Kalkan']}
  else for(let j of [1,3,2]){
  const d=(p.d+j)%4,u=p.x+dx[d],v=p.y+dy[d]
  if(freePath(u,v)){x=u;y=v;p.d=d;p.q.length=0;hit=false;break}
@@ -3981,6 +3997,8 @@ function paint(G,c,mode){
  let f=mode==='run'&&!G.ready?Math.max(0,1-(p.next-animationTime)/(p.period||95)):0
 
  const heading=sample?.d??(p.q.length?p.q[0]:p.d)
+ // Do not show an uncommitted step through a trail before the bot turns.
+ if(p.bot&&sample?.d==null&&G.trail[key(p.x+dx[heading],p.y+dy[heading])]&&p.ghost<=t&&G.obj?.kind!=='territory')f=0
  const x=(p.x+dx[heading]*f)*10+5,y=(p.y+dy[heading]*f)*10+5
  if(!p.pattern&&f>0){
  c.save();c.beginPath();c.moveTo(p.x*10+5,p.y*10+5);c.lineTo(x,y);c.strokeStyle=p.color;c.lineWidth=6;c.lineCap='round';c.stroke();c.restore()
@@ -3993,7 +4011,11 @@ function paint(G,c,mode){
    c.beginPath();c.arc(0,0,16,0,Math.PI*2);c.stroke()
    c.setLineDash([])
  }
- c.font='600 13px Arial';c.textAlign='center';c.globalAlpha=.55;c.fillText(p.name,Math.min(W-55,Math.max(55,x))-x,y<26?23:-15,102)
+ const pass=p.pass?.[0]>t?p.pass[1]:null
+ c.font='600 13px Arial';c.textAlign='center';c.globalAlpha=pass?1:.55
+ const labelX=Math.min(W-55,Math.max(55,x))-x,labelY=y<26?23:-15
+ if(pass){c.strokeStyle='#090e1c';c.lineWidth=3;c.strokeText(pass,labelX,labelY,102)}
+ c.fillText(pass||p.name,labelX,labelY,102)
  c.globalAlpha=p.ghost>t?.5:1;c.rotate(heading*Math.PI/2)
  if(!O.lite){c.shadowBlur=p.glow;c.shadowColor=p.color}
  c.beginPath();c.moveTo(10,0);c.lineTo(-8,-8);c.lineTo(-5,0);c.lineTo(-8,8);c.fill()
