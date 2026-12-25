@@ -10,7 +10,8 @@ Bir üst klasördeki Unity prototipinden ayrıdır. Fiyatlar, alanlar ve donanı
 - Baloncuk çıkınca siparişi götür, yerleri temizle, arızayı onar. Personel alınca bunlar kendiliğinden yapılır.
 - Arka oda, alt kat, iki üst kat, yan dükkân ve çatı ayrı ayrı açılır.
 - Elektrik, internet, sıcaklık, gürültü ve fiyat memnuniyeti belirler. Kesinti, rakip kampanyası ve denetim gibi olaylar çıkar.
-- 5.000 itibar ve 4 yıldızda şubeyi devredebilir ya da ikinci şubeyi açabilirsin.
+- Memnun müşteri yıldızı, yıldız da saatlik ücreti yükseltir.
+- 4 açık alan, 5.000 itibar ve 4 yıldızda şubeyi devredebilir ya da ikinci şubeyi açabilirsin.
 
 Klavye: Boşluk durdurur, 1, 2 ve 4 hızı seçer, S sipariş götürür, T temizler.
 

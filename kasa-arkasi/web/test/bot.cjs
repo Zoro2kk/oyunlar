@@ -7,17 +7,17 @@ function play(seed, days, opt = {}) {
   const mark = k => { if (!(k in marks)) marks[k] = s.stat.minutes / 4; }; // 1x hızda saniye
   let lastDay = 0, maxDebt = 0;
   while (s.day <= days) {
-    C.step(s);
+    C.step(s); if (opt.hook) opt.hook(s);
     maxDebt = Math.max(maxDebt, s.debt);
     if (s.day !== lastDay) { lastDay = s.day; rows.push({ day: s.day, money: s.money, rep: Math.round(s.rep), desks: s.desks.length, stars: +C.stars(s).toFixed(1), net: s.nets.at(-1) || 0 }); }
     if (opt.idle) continue;
     if (s.stat.minutes % 12 === 0) { // üç saniyede bir hamle
       const c = s.cust.find(x => x.order); if (c) act.serve(s, c.id);
-      const dirty = s.rooms.findIndex(r => r.dirt > 12); if (dirty >= 0) act.clean(s, dirty);
+      const dirty = s.rooms.findIndex(r => r.dirt > 12); if (dirty >= 0 && !opt.noClean) act.clean(s, dirty);
       if (s.fuse) act.resetFuse(s);
       for (const d of s.desks) if (d.st === 'broken' || (d.wear > 45 && !d.cust && d.st === 'ok')) { act.repair(s, d.id); break; }
     }
-    if (s.stat.minutes % 20 === 0) invest(s);
+    if (s.stat.minutes % 20 === 0) invest(s, opt);
     if (s.stat.upgraded) mark('ilkYukseltme');
     for (const n of [2, 3, 4, 6, 8, 12, 20, 30]) if (s.desks.length >= n) mark('masa' + n);
     if (s.rooms.filter(r => r.own).length > 1) mark('yeniAlan');
@@ -27,17 +27,18 @@ function play(seed, days, opt = {}) {
   return { s, marks, rows, maxDebt };
 }
 
-function invest(s) {
+function invest(s, opt) {
   const { act } = C, reserve = s.day < 3 ? 60 : C.wagesPerDay(s) + C.rentPerDay(s) + 300;
   const can = n => s.money - n >= reserve;
   for (const f of C.FOOD) if (s.rep >= f.rep && s.stock[f.id] + C.coming(s, f.id) < C.stockCap(s) * 0.3 && s.money > 200) act.order(s, f.id, s.day < 3 ? 8 : C.stockCap(s));
   const need = C.load(s) + s.desks.filter(d => !d.cust).reduce((a, d) => a + C.WATTS[d.parts[0]], 0);
+  if (!s.guardOwn && need > s.cap * 0.8 && can(3000)) act.buyGuard(s);
   if (need > s.cap) { if (can(C.capCost(s))) act.buyCap(s); else return; } // önce tesisat için biriktir
   if (s.desks.length > C.NET[s.net].cap && C.NET[s.net + 1] && can(C.NET[s.net + 1].cost)) act.buyNet(s);
   s.rooms.forEach((r, i) => { if (r.own && r.temp > 26.5 && r.ac < 5 && can(C.acCost)) act.buyAc(s, i); });
   const n = s.desks.length;
   if (s.staff.servis < Math.floor(n / 7) && can(1000)) act.hire(s, 'servis');
-  if (s.staff.temizlik < Math.floor(n / 8) && can(1000)) act.hire(s, 'temizlik');
+  if (!opt.noClean && s.staff.temizlik < Math.floor(n / 8) && can(1000)) act.hire(s, 'temizlik');
   if (s.staff.teknik < Math.floor(n / 14) && can(1000)) act.hire(s, 'teknik');
   if (s.staff.servis) s.auto = true;
   for (const k of ['depo', 'tabela', 'yalitim', 'jenerator']) { const c = C.UPG[k].cost[s.upg[k]]; if (c && s.money > c * 4) act.buyUpg(s, k); }

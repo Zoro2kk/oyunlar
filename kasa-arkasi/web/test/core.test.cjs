@@ -30,7 +30,7 @@ test('bozuk yedek reddedilir', () => {
   }
 });
 test('marka devri yeni kafe açar, kalıcı kazancı korur', () => {
-  const s = rich(); assert.equal(C.prestige(s, 'devret'), null); s.rep = 8000; for (let i = 0; i < 60; i++) if (Array.isArray(s.sats)) s.sats.push(100);
+  const s = rich(); assert.equal(C.prestige(s, 'devret'), null); s.rep = 8000; for (const r of [1, 2, 3]) A.buyRoom(s, r); for (let i = 0; i < 60; i++) if (Array.isArray(s.sats)) s.sats.push(100);
   assert.equal(A.prestigeBlock(s), ''); const p = C.prestigePoints(s, 'devret'), n = C.prestige(s, 'devret', 4); assert.ok(p >= 3); assert.equal(n.brand.points, p); assert.equal(n.desks.length, 1);
   const k = C.prestige(s, 'sube', 4); assert.equal(k.brand.branches.length, 1); assert.equal(A.buyPerk(k, 'sermaye'), ''); assert.equal(k.brand.perks.sermaye, 1); run(k, 720); assert.equal(C.restore(C.save(k)).brand.branches.length, 1);
 });
@@ -44,3 +44,14 @@ test('uzun oyunda sayılar sağlam, oturma tutarlı', () => {
 });
 test('hiç dokunmayan oyuncu da çıkmaza girmez', () => { for (const seed of [1, 2, 3]) { const s = play(seed, 60, { idle: true }).s; finite(s); assert.ok(s.desks.some(d => d.st !== 'broken')); assert.ok(s.money + 0 > -5000); } });
 test('kesirli sipariş stoğu kesirli yapmaz', () => { const s = rich(); A.order(s, 'su', 1.5); run(s, 60); assert.ok(Number.isInteger(s.stock.su)); assert.ok(Number.isInteger(s.money)); });
+
+// Denge: bir sistem ihmal edilince kasada görünmeli, tek bir ayar her zaman doğru olmamalı.
+const net = opt => [77, 154].reduce((sum, seed) => { let last = 1; play(seed, 30, { ...opt, hook: s => { if (opt.hook) opt.hook(s); if (s.day !== last) { last = s.day; sum += s.report.net; } } }); return sum; }, 0);
+test('kirli kafe daha az kazanır', () => assert.ok(net({ noClean: true }) < net({}) * 0.75));
+test('gece vardiyası kazandırır ama ezici değildir', () => { const a = net({}), b = net({ hook: s => { if (s.min < 1000) s.night = true; } }); assert.ok(b < a * 1.4, String(b / a)); });
+test('pahalı fiyat müşteriyi birden değil yavaş yavaş kaçırır', () => { const s = play(77, 10).s, o = [100, 115, 130, 145, 160].map(v => C.priceOdds(s, 0, v)); o.forEach((v, i) => i && assert.ok(v <= o[i - 1])); assert.ok(o[0] > 0.8 && o[1] > 0.3 && o[1] < o[0] && o[4] < 0.1, o.join()); });
+test('yeni ürün hediye stokla açılır, sipariş verilmeden istenmez', () => {
+  const s = C.fresh({ seed: 3 }); s.rep = 45; C.step(s); assert.equal(s.stock.cay, 5); assert.equal(s.known.cay, 1); s.stock.cay = 0;
+  for (const f of ['su', 'kola', 'tost']) s.stock[f] = 160; s.today.missing = 0; run(s, 700); assert.equal(s.today.missing, 0); assert.equal(C.restore(C.save(s)).known.cay, 1);
+});
+test('yük koruması satın alınmadan açılmaz', () => { const s = rich(); assert.ok(A.toggleGuard(s)); assert.equal(s.guard, false); assert.equal(A.buyGuard(s), ''); assert.equal(s.guard, true); assert.equal(A.toggleGuard(s), ''); assert.equal(C.restore(C.save(s)).guardOwn, true); });

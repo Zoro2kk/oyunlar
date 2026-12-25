@@ -224,7 +224,7 @@ function draw(s, r, sel, t, frac) {
   items.sort((a, z) => a[0] - z[0]).forEach(i => i[1]());
   for (const c of s.cust) if (c.order && c.room === room && c.st === 'sit') { const k = s.desks.find(v => v.id === c.desk); if (k) { const p = spot(room, k.slot), [x, y] = P(p.x + 0.7, p.y + 0.6, 1.95); bubble(x, y, c, t); } }
   if (!Core.powered(s)) { g.fillStyle = 'rgba(8,5,20,.55)'; g.fillRect(0, 0, W, H); }
-  if (!R.own || R.shut) { g.fillStyle = 'rgba(14,9,32,.62)'; g.fillRect(0, 0, W, H); const [x, y] = P(w / 2, d / 2, 0.6); u = Math.max(u, 40); tag(x, y, R.own ? 'Bu alan kapalı' : 'Kiralık: ' + Core.ROOMS[room].price.toLocaleString('tr-TR') + ' TL', '#ffcb77'); }
+  if (!R.own || R.shut) { g.fillStyle = 'rgba(14,9,32,.62)'; g.fillRect(0, 0, W, H); const [x, y] = P(w / 2, d / 2, 0.6); u = Math.max(u, 40); tag(x, y, R.own ? 'Bu alan kapalı' : 'Açılış: ' + Core.ROOMS[room].price.toLocaleString('tr-TR') + ' TL', '#ffcb77'); }
   floats = floats.filter(f => t - f.t < 1400);
   for (const f of floats) { const k = (t - f.t) / 1400, p = spot(room, f.slot), [x, y] = P(p.x + 0.7, p.y + 0.5, 1.7); g.globalAlpha = Math.min(1, 2.4 - k * 2.4); g.font = `700 ${Math.max(16, u * 0.38)}px Saira, sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1a1433'; const yy = y - (calm ? 0 : k * u * 0.9); g.strokeText(f.text, x, yy); g.fillStyle = '#ffcb77'; g.fillText(f.text, x, yy); g.globalAlpha = 1; }
 }

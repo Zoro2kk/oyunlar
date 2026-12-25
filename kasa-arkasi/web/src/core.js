@@ -30,7 +30,7 @@ const TRADE = 0.7;
 
 const ROOMS = [
   { name: 'Giriş', price: 0, cols: 4, rows: 2, m2: 60, rent: 200, desc: 'Kasa ve büfe burada. Mahalleli önce buraya bakar.' },
-  { name: 'Arka oda', price: 15000, cols: 2, rows: 2, m2: 25, rent: 250, quiet: 1, desc: 'Sessiz. Yayıncılar burayı sever.' },
+  { name: 'Arka oda', price: 10000, cols: 2, rows: 2, m2: 25, rent: 250, quiet: 1, desc: 'Sessiz. Yayıncılar burayı sever.' },
   { name: 'Alt kat', price: 45000, cols: 5, rows: 2, m2: 80, rent: 600, cool: 1, desc: 'Serin turnuva salonu. 8 çalışan masayla turnuva düzenlersin.' },
   { name: 'Üst kat', price: 85000, cols: 4, rows: 2, m2: 100, rent: 900, vip: 1, desc: 'VIP salon. Saatlik ücret %30 yüksek, VIP müşteri yalnız buraya oturur.' },
   { name: 'İkinci üst kat', price: 175000, cols: 5, rows: 2, m2: 120, rent: 1500, team: 1, desc: 'Takım odası. Kalabalık gruplar daha sık gelir.' },
@@ -49,15 +49,16 @@ const FOOD = [
   { id: 'sandvic', name: 'Sandviç', buy: 48, sell: 115, rep: 600, w: 3 }
 ];
 
-// min: istediği en düşük donanım puanı, budget: saatlik bütçe, tol: önerilen fiyata göre dayanma sınırı
+// min: istediği en düşük donanım puanı, budget: saatlik bütçe, tol: önerilen fiyata göre dayanma sınırı (her müşteride NERVE aralığında oynar)
+const NERVE = [0.93, 1.25];
 const CUST = {
   ogrenci: { name: 'Öğrenci', rep: 0, w: 5, min: 0, budget: 170, tol: 1.08, h: [1, 2.5], gain: 1, likes: 'price', eat: 0.9, desc: 'Ucuz masa arar.' },
   mudavim: { name: 'Müdavim', rep: 0, w: 3, min: 0, budget: 320, tol: 1.15, h: [2, 3.5], gain: 1.1, likes: 'comfort', eat: 1.3, desc: 'Uzun oturur, çok sipariş verir.' },
-  rekabetci: { name: 'Rekabetçi', rep: 80, w: 3, min: 2, budget: 650, tol: 1.25, h: [1.5, 3], gain: 1.4, likes: 'net', eat: 1.1, desc: 'Güçlü kasa ve hızlı internet ister.' },
-  ofisci: { name: 'Ofisçi', rep: 150, w: 2, min: 1.2, budget: 450, tol: 1.4, h: [0.5, 1.5], gain: 1.2, likes: 'clean', eat: 0.8, desc: 'Kısa oturur, temizliğe bakar.' },
-  gececi: { name: 'Gececi', rep: 60, w: 6, min: 1, budget: 600, tol: 1.3, h: [1, 3], gain: 1.2, likes: 'temp', eat: 1.6, night: 1, desc: 'Yalnız gece vardiyasında gelir.' },
-  yayinci: { name: 'Yayıncı', rep: 400, w: 1.6, min: 4.5, budget: 1200, tol: 1.4, h: [2, 4], gain: 2.2, likes: 'noise', eat: 1, desc: 'Sessiz oda ve sağlam internet ister.' },
-  vip: { name: 'VIP', rep: 900, w: 1.6, min: 6, budget: 1e9, tol: 1.6, h: [2, 4], gain: 3, likes: 'comfort', eat: 1.6, desc: 'Yalnız üst kattaki iyi masalara oturur.' }
+  rekabetci: { name: 'Rekabetçi', rep: 80, w: 3, min: 2, budget: 650, tol: 1.1, h: [1.5, 3], gain: 1.4, likes: 'net', eat: 1.1, desc: 'Güçlü kasa ve hızlı internet ister.' },
+  ofisci: { name: 'Ofisçi', rep: 150, w: 2, min: 1.2, budget: 450, tol: 1.15, h: [0.5, 1.5], gain: 1.2, likes: 'clean', eat: 0.8, desc: 'Kısa oturur, temizliğe bakar.' },
+  gececi: { name: 'Gececi', rep: 60, w: 6, min: 1, budget: 600, tol: 1.1, h: [1, 3], gain: 1.2, likes: 'temp', eat: 1.6, night: 1, desc: 'Yalnız gece vardiyasında gelir.' },
+  yayinci: { name: 'Yayıncı', rep: 400, w: 1.6, min: 4.5, budget: 1200, tol: 1.12, h: [2, 4], gain: 2.2, likes: 'noise', eat: 1, desc: 'Sessiz oda ve sağlam internet ister.' },
+  vip: { name: 'VIP', rep: 900, w: 1.6, min: 6, budget: 1e9, tol: 1.2, h: [2, 4], gain: 3, likes: 'comfort', eat: 1.6, desc: 'Yalnız üst kattaki iyi masalara oturur.' }
 };
 
 const NET = [
@@ -74,7 +75,7 @@ const STAFF = {
 };
 const STAFF_MAX = 6;
 const UPG = {
-  tabela: { name: 'Neon tabela', cost: [4000, 15000, 50000], desc: 'Her seviye gelen müşteriyi %8 artırır.' },
+  tabela: { name: 'Neon tabela', cost: [4000, 15000, 50000], desc: 'Her seviye gelen müşteriyi %8, saatlik ücreti %3 artırır.' },
   yalitim: { name: 'Ses yalıtımı', cost: [3000, 12000, 40000], desc: 'Kalabalık odalarda gürültüyü azaltır.' },
   depo: { name: 'Büfe deposu', cost: [2500, 9000, 30000], desc: 'Ürün başına stok sınırını iki katına çıkarır.' },
   jenerator: { name: 'Jeneratör', cost: [12000], desc: 'Elektrik kesintisinde kafe çalışmaya devam eder.' }
@@ -85,7 +86,7 @@ const PERKS = {
   verim: { name: 'Marka değeri', desc: 'Saatlik ücret seviye başına %6 yüksek.' },
   dayanik: { name: 'Bakım kültürü', desc: 'Yıpranma seviye başına %10 az.' }
 };
-const PERK_MAX = 5, PRESTIGE_REP = 5000;
+const PERK_MAX = 5, PRESTIGE_REP = 5000, PRESTIGE_ROOMS = 4;
 const OPEN = 540, CLOSE = 1260, CLOSE_NIGHT = 1440;
 
 const GOALS = [
@@ -103,7 +104,9 @@ const GOALS = [
   { text: 'Bir turnuva düzenle', ok: s => s.stat.tours >= 1, pay: 6000 },
   { text: 'Üst katta bir VIP ağırla', ok: s => s.stat.vips >= 1, pay: 8000 },
   { text: '2.500 itibara ulaş', ok: s => s.rep >= 2500, pay: 15000 },
-  { text: '5.000 itibar ve 4 yıldızla şubeyi devret', ok: () => false, pay: 0 }
+  { text: '20 masaya ulaş', ok: s => s.desks.length >= 20, pay: 20000 },
+  { text: 'Dördüncü alanı aç', ok: s => s.rooms.filter(r => r.own).length >= 4, pay: 25000 },
+  { text: '5.000 itibar, 4 alan ve 4 yıldızla şubeyi devret', ok: () => false, pay: 0 }
 ];
 
 const EVENTS = {
@@ -144,15 +147,16 @@ function fresh(opt = {}) {
     v: 1, seed: (opt.seed ?? Math.floor(Math.random() * 4294967296)) >>> 0, nextId: 1,
     money: 2500 + brand.perks.sermaye * 2500, debt: 0, rep: 20, sats: [], day: 1, min: OPEN, out: 23,
     rooms: ROOMS.map((r, i) => ({ own: i === 0, shut: false, dirt: 0, temp: 22, ac: 0, rate: 100 })),
-    desks: [], cust: [], stock: {}, price: {}, incoming: [], auto: false,
-    cap: 2000, capN: 0, fuse: false, fuseT: 0, guard: false, net: 0, night: false,
+    desks: [], cust: [], stock: {}, price: {}, known: {}, // known: 0 kapalı, 1 tanıtıldı, 2 sipariş edildi
+    incoming: [], auto: false,
+    cap: 2000, capN: 0, fuse: false, fuseT: 0, guard: false, guardOwn: false, net: 0, night: false,
     staff: { temizlik: 0, servis: 0, teknik: 0 }, upg: { tabela: 0, yalitim: 0, depo: 0, jenerator: 0 }, waiterT: 0,
     power: 0, wages: 0, event: null, plan: null, lastEv: '', tour: null, tourDay: 0,
     job: 0, defer: 0, deferDay: 0, goal: 0, lastArr: 0, today: newDay(), nets: [],
     stat: { served: 0, upgraded: 0, tours: 0, vips: 0, visits: 0, earned: 0, trips: 0, fixed: 0, minutes: 0 },
     log: [], report: null, brand
   };
-  for (const f of FOOD) { s.stock[f.id] = 0; s.price[f.id] = f.sell; }
+  for (const f of FOOD) { s.stock[f.id] = 0; s.price[f.id] = f.sell; s.known[f.id] = f.rep ? 0 : 2; }
   s.stock.su = 10; s.stock.kola = 6; s.stock.tost = 5;
   s.desks.push(newDesk(s, 0, 0));
   say(s, 'Kepenk açıldı. İlk müşteri yolda.', 'info');
@@ -177,7 +181,9 @@ function baseFee(parts) {
   const p = v / 100 * 9 / 14, k = Math.min(8, Math.floor(p));
   return FEES[k] + (FEES[k + 1] - FEES[k]) * (p - k);
 }
-const suggested = (s, room, parts) => baseFee(parts) * (ROOMS[room].vip ? 1.3 : 1) * (1 + 0.06 * s.brand.perks.verim);
+// Yıldız ücreti belirler: 4 yıldızda tam, 1 yıldızda yarıya yakın.
+const fame = s => s.sats.length < 3 ? 1 : 0.4 + 0.15 * stars(s);
+const suggested = (s, room, parts) => baseFee(parts) * fame(s) * (1 + 0.03 * s.upg.tabela) * (ROOMS[room].vip ? 1.3 : 1) * (1 + 0.06 * s.brand.perks.verim);
 const fee = (s, d, parts = d.parts) => r5(suggested(s, d.room, parts) * s.rooms[d.room].rate / 100);
 const gear = (s, type, level) => Math.round(PRICE[type][level] * (1 - 0.04 * s.brand.perks.indirim));
 const setPrice = (s, level) => TYPES.reduce((a, _, i) => a + gear(s, i, level), 0);
@@ -186,12 +192,15 @@ const resale = (s, d) => Math.round(d.parts.reduce((a, l, i) => a + gear(s, i, l
 const slots = room => ROOMS[room].cols * ROOMS[room].rows;
 const stars = s => { const a = s.sats; return a.length < 3 ? 3 : clamp((a.reduce((x, y) => x + y, 0) / a.length - 25) / 14.5, 1, 5); };
 const staffCount = s => s.staff.temizlik + s.staff.servis + s.staff.teknik;
-const wagesPerDay = s => Object.keys(STAFF).reduce((a, k) => a + STAFF[k].wage * s.staff[k], 0) + (s.night ? 300 : 0);
+// Gece ücreti kafeyle büyür: 100 TL ile her masanın 2.4 saatlik kazancı.
+const nightCost = s => r5(100 + s.desks.reduce((a, d) => a + (d.off ? 0 : fee(s, d)), 0) * 2.4);
+const late = s => s.min >= CLOSE; // gece vardiyası: müşteri az, yıpranma ve kir fazla
+const wagesPerDay = s => Object.keys(STAFF).reduce((a, k) => a + STAFF[k].wage * s.staff[k], 0) + (s.night ? nightCost(s) : 0);
 const rentPerDay = s => s.rooms.reduce((a, r, i) => a + (r.own && !r.shut ? ROOMS[i].rent : 0), 0);
 const closeAt = s => s.night ? CLOSE_NIGHT : CLOSE;
 const capacity = s => s.cap;
 const capCost = s => 4000 + 1000 * s.capN;
-const acCost = 1500;
+const acCost = 1500, GUARD_COST = 1500;
 const stockCap = s => 20 * 2 ** s.upg.depo;
 const saving = s => s.money < 300;
 const outage = s => !!(s.event && s.event.k === 'kesinti' && s.event.on && !s.event.safe);
@@ -222,19 +231,22 @@ function conditions(s, c, d) {
     net: netQuality(s),
     temp: clamp(1 - Math.max(0, R.temp - 25.5) * 0.2 - Math.max(0, 18 - R.temp) * 0.2, 0, 1),
     comfort: clamp(0.4 + (d.parts[5] * 0.7 + d.parts[6] * 0.3) * 0.07, 0, 1),
-    noise: clamp(1.1 - busy(s, d.room) * 0.07 + d.parts[4] * 0.025 + s.upg.yalitim * 0.18 + (ROOMS[d.room].quiet ? 0.3 : 0), 0, 1)
+    noise: clamp(1.1 - busy(s, d.room) * 0.1 + d.parts[4] * 0.025 + s.upg.yalitim * 0.18 + (ROOMS[d.room].quiet ? 0.3 : 0), 0, 1)
   };
   const w = { perf: 25, price: 15, clean: 15, net: 15, temp: 12, comfort: 10, noise: 8 };
   w[T.likes] *= 1.8;
   let sum = 0, tot = 0;
   for (const k in w) { sum += v[k] * w[k]; tot += w[k]; }
-  return { value: sum / tot * 100, parts: v };
+  // Ortalama tek bir ihmali saklamasın: kötü koşul ayrıca can sıkar.
+  let bad = 0;
+  for (const k of ['clean', 'net', 'temp', 'noise']) bad += Math.max(0, 0.7 - v[k]) * 18;
+  return { value: clamp(sum / tot * 100 - bad, 0, 100), parts: v };
 }
 
 function demand(s) {
   const h = s.min / 60, ev = s.event && s.event.on ? s.event : null;
-  let v = 1.5 + 0.35 * Math.pow(s.rep, 0.55);
-  v *= h < 11 ? 0.75 : h < 15 ? 1 : h < 20 ? 1.25 : 0.95;
+  let v = 1.5 + 0.6 * Math.pow(s.rep, 0.38);
+  v *= h < 11 ? 0.75 : h < 15 ? 1 : h < 20 ? 1.25 : h < 21 ? 0.95 : 0.6;
   v *= 0.7 + stars(s) * 0.1;
   v *= 1 + 0.08 * s.upg.tabela;
   if (s.rooms[5].own && !s.rooms[5].shut) v *= 1.25;
@@ -254,9 +266,23 @@ function typeWeight(s, k) {
   if (k === 'ofisci' && s.min < 840) w *= 1.8;
   return w;
 }
+const priceLimit = (s, T, nerve) => T.tol * nerve + (stars(s) - 3) * 0.05;
+// Odadaki masalara oturabilecek müşterilerin kaçta kaçı bu ücreti kabul eder (0-1). Ücret satırındaki tahmin.
+function priceOdds(s, room, rate = s.rooms[room].rate) {
+  const desks = s.desks.filter(d => d.room === room && !d.off);
+  let yes = 0, all = 0;
+  for (const k in CUST) {
+    const T = CUST[k], w = typeWeight(s, k), fit = desks.filter(d => score(d) >= T.min);
+    if (!w || !fit.length || (k === 'vip' && !ROOMS[room].vip)) continue;
+    all += w;
+    if (Math.min(...fit.map(d => r5(suggested(s, room, d.parts) * rate / 100))) > T.budget * (1 + s.rep / 6000)) continue;
+    yes += w * clamp((priceLimit(s, T, NERVE[1]) - rate / 100) / (T.tol * (NERVE[1] - NERVE[0])), 0, 1);
+  }
+  return all ? yes / all : 1;
+}
 // Müşterinin oturabileceği masayı ya da neden oturamadığını döndürür.
 function findDesk(s, c) {
-  const T = CUST[c.type], budget = T.budget * (1 + s.rep / 6000), tol = T.tol * c.nerve + (stars(s) - 3) * 0.05;
+  const T = CUST[c.type], budget = T.budget * (1 + s.rep / 6000), tol = priceLimit(s, T, c.nerve);
   let best = null, bestV = -1e9, why = 'weak', full = false;
   const L = load(s);
   for (const d of s.desks) {
@@ -285,7 +311,7 @@ function spawn(s, forced) {
   const n = !forced && s.rep > 60 && rnd(s) < (team ? 0.3 : 0.12) ? (rnd(s) < 0.4 ? 3 : 2) : 1;
   let any = false;
   for (let i = 0; i < n; i++) {
-    const c = { id: s.nextId++, type, look: Math.floor(rnd(s) * 1000), nerve: range(s, 0.93, 1.08), group: n > 1, st: 'queue', t: 0, T: 0, room: 0, desk: 0, hours: 0, left: 0, mood: 0, sum: 0, n: 0, next: 0, order: null, face: 0 };
+    const c = { id: s.nextId++, type, look: Math.floor(rnd(s) * 1000), nerve: range(s, NERVE[0], NERVE[1]), group: n > 1, st: 'queue', t: 0, T: 0, room: 0, desk: 0, hours: 0, left: 0, mood: 0, sum: 0, n: 0, next: 0, order: null, face: 0 };
     s.lastArr = s.min;
     const r = findDesk(s, c);
     if (r.desk) { s.cust.push(c); seat(s, c, r.desk); any = true; }
@@ -364,13 +390,13 @@ function stepCustomers(s) {
     c.left--;
     if (c.t % 10 === 1) { const q = conditions(s, c, d); c.sum += q.value; c.n++; c.face = q.value + c.mood; }
     if (s.rooms[c.room].temp > 29 && c.t % 3 === 0) c.left--;
-    d.wear = Math.min(100, d.wear + 0.03 * (1 - 0.035 * d.parts[0]) * (1 - 0.1 * s.brand.perks.dayanik));
+    d.wear = Math.min(100, d.wear + (late(s) ? 0.06 : 0.03) * (1 - 0.035 * d.parts[0]) * (1 - 0.1 * s.brand.perks.dayanik));
     if (d.wear > 55 && s.day > 1 && rnd(s) < (d.wear - 55) / 45 * 0.0018 && s.desks.filter(x => usable(s, x)).length > 1) { breakDesk(s, d); continue; }
     if (c.order) {
       c.order.t++;
       if (c.order.t >= 26) { c.mood -= 2; sellFood(s, c, 0); }
     } else if (--c.next <= 0 && c.left > 12) {
-      const T = CUST[c.type], open = FOOD.filter(f => s.rep >= f.rep || s.stock[f.id] > 0);
+      const T = CUST[c.type], open = FOOD.filter(f => s.stock[f.id] > 0 || s.known[f.id] > 1);
       const f = weighted(s, open, x => x.w * (T.eat > 1.2 && x.id === 'enerji' ? 2 : 1));
       c.next = Math.round(range(s, 35, 80) / T.eat);
       if (rnd(s) > 1.9 - 0.9 * s.price[f.id] / f.sell) c.mood -= 1;
@@ -425,8 +451,8 @@ function stepRooms(s) {
   for (let i = 0; i < ROOMS.length; i++) {
     const R = s.rooms[i], D = ROOMS[i]; if (!R.own) continue;
     const b = busy(s, i), k = D.cool ? 0.15 : D.roof ? 0.8 : 0.4;
-    R.dirt = Math.min(100, R.dirt + b * 0.018 * (60 / Math.max(40, D.m2)) ** 0.5);
-    const heat = on ? (roomWatts(s, i) - R.ac * 250) / (D.m2 * 18) + b * 0.12 : 0;
+    R.dirt = Math.min(100, R.dirt + b * (late(s) ? 0.036 : 0.018) * (60 / Math.max(40, D.m2)) ** 0.5);
+    const heat = on ? (roomWatts(s, i) - R.ac * 250) / (D.m2 * 7) + b * 0.15 : 0;
     const want = Math.max(20, 21 + (s.out - 21) * k + heat - (on ? R.ac * 4 : 0));
     R.temp += (want - R.temp) * 0.02;
   }
@@ -435,8 +461,8 @@ function stepRooms(s) {
     say(s, `Sigorta attı: ${Math.round(L)} W çektin, tesisat ${s.cap} W taşıyor.`, 'bad'); emit('trip');
   }
   if (s.fuse && ++s.fuseT >= 60) {
-    const n = Math.min(150, Math.max(0, s.money)); spend(s, n, 'fine'); s.fuse = false; s.guard = true;
-    say(s, `Komşu elektrikçi sigortayı kaldırdı (${n} TL) ve yük korumasını açtı.`, 'info');
+    const n = Math.min(150, Math.max(0, s.money)); spend(s, n, 'fine'); s.fuse = false; s.guard = s.guardOwn;
+    say(s, `Komşu elektrikçi sigortayı kaldırdı (${n} TL).`, 'info');
   }
 }
 
@@ -566,6 +592,10 @@ function step(s) {
     // İlk gün boş masa uzun süre boş kalmasın: açılış nakdi buna dayanıyor.
     if (s.day === 1 && s.min - s.lastArr > (s.stat.visits ? 14 : 2) && s.desks.some(d => usable(s, d) && !d.cust) && !s.cust.some(c => c.st === 'queue')) spawn(s, 'ogrenci');
   }
+  for (const f of FOOD) if (!s.known[f.id] && s.rep >= f.rep) {
+    s.known[f.id] = 1; s.stock[f.id] += 5; emit('good');
+    say(s, `Büfeye yeni ürün geldi: ${f.name}. İlk 5 tanesi toptancıdan hediye.`, 'good');
+  }
   stepCustomers(s);
   if (s.min % 60 === 0 && !s.desks.some(d => usable(s, d)) && !s.desks.some(d => d.st === 'fixing')) rescue(s);
   while (s.goal < GOALS.length && GOALS[s.goal].ok(s)) {
@@ -586,7 +616,7 @@ function order(s, id, n) {
   if (n <= 0) return 'Depo dolu';
   const cost = Math.round(n * f.buy * (n >= 20 ? 0.9 : 1));
   if (s.money < cost) return NO_MONEY;
-  spend(s, cost, 'stock'); s.incoming.push({ id, n, t: 30 });
+  spend(s, cost, 'stock'); s.known[id] = 2; s.incoming.push({ id, n, t: 30 });
   return '';
 }
 const act = {
@@ -667,7 +697,8 @@ const act = {
   sellAc(s, room) { if (!s.rooms[room].ac) return 'Klima yok'; s.rooms[room].ac--; s.money += 500; s.today.gear -= 500; return ''; },
   buyCap(s) { const c = capCost(s); if (s.money < c) return NO_MONEY; spend(s, c, 'gear'); s.cap += 3000; s.capN++; return ''; },
   resetFuse(s) { if (!s.fuse) return 'Sigorta zaten açık'; s.fuse = false; say(s, load(s) > s.cap ? 'Sigorta kaldırıldı ama yük hâlâ fazla.' : 'Sigorta kaldırıldı.', 'info'); return ''; },
-  toggleGuard(s) { s.guard = !s.guard; return ''; },
+  toggleGuard(s) { if (!s.guardOwn) return 'Önce yük korumasını taktır'; s.guard = !s.guard; return ''; },
+  buyGuard(s) { if (s.guardOwn) return 'Zaten takılı'; if (s.money < GUARD_COST) return NO_MONEY; spend(s, GUARD_COST, 'gear'); s.guardOwn = s.guard = true; return ''; },
   toggleAuto(s) { if (!s.staff.servis) return 'Önce servis elemanı tut'; s.auto = !s.auto; return ''; },
   toggleNight(s) { if (s.min >= CLOSE - 60) return 'Vardiyayı sabah değiştirebilirsin'; s.night = !s.night; return ''; },
   buyNet(s) { const n = NET[s.net + 1]; if (!n) return 'En iyi hat sende'; if (s.money < n.cost) return NO_MONEY; spend(s, n.cost, 'gear'); s.net++; return ''; },
@@ -714,6 +745,7 @@ const act = {
   buyPerk(s, k) { if (s.brand.points < 1) return 'Marka puanın yok'; if (s.brand.perks[k] >= PERK_MAX) return 'Son seviyede'; s.brand.points--; s.brand.perks[k]++; if (k === 'sermaye' && s.day === 1) s.money += 2500; return ''; },
   prestigeBlock(s) {
     if (s.rep < PRESTIGE_REP) return `${PRESTIGE_REP.toLocaleString('tr-TR')} itibar gerekiyor`;
+    if (s.rooms.filter(r => r.own).length < PRESTIGE_ROOMS) return `${PRESTIGE_ROOMS} açık alan gerekiyor`;
     if (stars(s) < 4) return '4 yıldız gerekiyor';
     if (s.debt > 0) return 'Önce borcunu kapat';
     return '';
@@ -767,10 +799,10 @@ function restore(raw) {
     s.cust.push({ id, type: c.type, look: int(c.look, 0, 999, 1), nerve: num(c.nerve, 0.5, 1.5, 1), group: c.group === true, st: c.st, t: int(c.t, 0, 1e4, 0), T: 7, room: d.room, desk: d.id, hours, left: num(c.left, 0, hours * 60, 30), mood: num(c.mood, -40, 40, 0), sum: num(c.sum, 0, 1e6, 0), n: int(c.n, 0, 1e4, 0), next: int(c.next, 0, 500, 30), order: f ? { id: f.id, t: int(c.order.t, 0, 60, 0) } : null, face: num(c.face, 0, 120, 70), paid: num(c.paid, 0, 1e7, 0) });
   }
   s.nextId = Math.max(int(o.nextId, 1, 1e12, 1), Math.max(...ids) + 1);
-  for (const f of FOOD) { s.stock[f.id] = int(obj(o.stock)[f.id], 0, 160, 0); s.price[f.id] = int(obj(o.price)[f.id], f.buy, f.sell * 2, f.sell); }
+  for (const f of FOOD) { s.stock[f.id] = int(obj(o.stock)[f.id], 0, 160, 0); s.price[f.id] = int(obj(o.price)[f.id], f.buy, f.sell * 2, f.sell); s.known[f.id] = int(obj(o.known)[f.id], 0, 2, s.rep >= f.rep ? 2 : 0); }
   if (Array.isArray(o.incoming)) s.incoming = o.incoming.slice(0, 40).filter(i => FOOD.some(f => f.id === obj(i).id)).map(i => ({ id: i.id, n: int(i.n, 1, 160, 1), t: int(i.t, 1, 60, 30) }));
   s.capN = int(o.capN, 0, 60, 0); s.cap = 2000 + 3000 * s.capN; s.net = int(o.net, 0, NET.length - 1, 0);
-  s.fuse = o.fuse === true; s.fuseT = int(o.fuseT, 0, 60, 0); s.guard = o.guard === true;
+  s.fuse = o.fuse === true; s.fuseT = int(o.fuseT, 0, 60, 0); s.guardOwn = o.guardOwn === true || o.guard === true; s.guard = o.guard === true;
   copy(s.staff, o.staff, 0, STAFF_MAX); for (const k in s.upg) s.upg[k] = int(obj(o.upg)[k], 0, UPG[k].cost.length, 0);
   for (const k in s.staff) s.staff[k] = Math.round(s.staff[k]);
   s.auto = o.auto === true && s.staff.servis > 0;
@@ -789,10 +821,10 @@ function restore(raw) {
 }
 
 return {
-  TYPES, PRICE, NAMES, WATTS, ROOMS, FOOD, CUST, NET, STAFF, STAFF_MAX, UPG, PERKS, PERK_MAX, GOALS, EVENTS, OPEN, PRESTIGE_REP,
+  TYPES, PRICE, NAMES, WATTS, ROOMS, FOOD, CUST, NET, STAFF, STAFF_MAX, UPG, PERKS, PERK_MAX, GOALS, EVENTS, OPEN, PRESTIGE_REP, PRESTIGE_ROOMS, GUARD_COST,
   fresh, step, act, save, restore, prestige, prestigePoints, branchIncome, listen: f => { listener = f; },
   score, fee, suggested, gear, setPrice, upgradeCost, resale, slots, stars, staffCount, wagesPerDay, rentPerDay, closeAt, capCost, acCost,
-  stockCap, saving, outage, powered, usable, load, roomWatts, busy, netCap, netQuality, foodOpen, conditions, demand, coming, inspectChecks, r5
+  stockCap, saving, outage, powered, usable, load, roomWatts, busy, netCap, netQuality, foodOpen, conditions, demand, priceOdds, fame, nightCost, coming, inspectChecks, r5
 };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
