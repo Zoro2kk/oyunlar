@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1433">
+<meta name="description" content="Tek bilgisayarla başla, mahallenin internet kafesini büyüt.">
+<title>Kasa Arkası</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<h1 class="gizli">Kasa Arkası</h1>
+<header id="hud"></header>
+<main>
+  <section id="sahne" aria-label="Kafe">
+    <canvas id="tuval" tabindex="0" aria-label="Kafe görünümü. Ok tuşlarıyla masa seç, Enter ile aç."></canvas>
+    <nav id="bina" aria-label="Kafenin alanları"></nav>
+    <div id="uyari" aria-live="polite"></div>
+    <div id="isler"></div>
+    <ol id="gunluk" aria-label="Son olaylar"></ol>
+  </section>
+  <aside id="yan">
+    <nav id="sekme" aria-label="Yönetim"></nav>
+    <div id="panel"></div>
+  </aside>
+</main>
+<div id="bildirim" role="status"></div>
+<dialog id="pencere"></dialog>
+<input id="dosya" type="file" accept=".json,application/json" hidden>
+<script>/*JS*/</script>
+</body>
+</html>
