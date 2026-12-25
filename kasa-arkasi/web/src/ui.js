@@ -10,7 +10,7 @@ const tl = v => num(v) + ' TL';
 const clock = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + '.' + String(Math.floor(m) % 60).padStart(2, '0');
 
 let s, speed = 1, last = 0, acc = 0, lastUi = 0, lastSave = 0, blocked = false, lastSpeed = 1;
-const ui = { tab: 'masa', room: 0, sel: null, type: -1 };
+const ui = { tab: 'masa', room: 0, sel: null, type: -1, edit: false, pick: 0, ghost: null, broom: false }; // edit: yerleşim kipi, pick: seçili eşya, ghost: sürüklenirken durduğu yer
 const pref = { sound: true, skip: false };
 try { const p = JSON.parse(localStorage.getItem(PREF)); if (p) { pref.sound = p.sound !== false; pref.skip = p.skip === true; } } catch {}
 const savePref = () => { try { localStorage.setItem(PREF, JSON.stringify(pref)); } catch {} };
@@ -32,7 +32,7 @@ function tone(notes, type = 'sine', vol = 0.07, len = 0.12, gap = 0.07) {
 const SOUND = {
   pay: () => tone([1318, 1760], 'square', 0.022, 0.09), food: () => tone([988, 1318], 'triangle', 0.06, 0.09), door: () => tone([1047, 784], 'sine', 0.035, 0.25, 0.12),
   order: () => tone([660], 'sine', 0.06, 0.14), clean: () => tone([320, 420, 360], 'triangle', 0.05, 0.05, 0.04), break: () => tone([220, 165], 'sawtooth', 0.05, 0.22, 0.13),
-  trip: () => tone([140, 70], 'square', 0.07, 0.3, 0.05), warn: () => tone([523, 440], 'triangle', 0.07, 0.25, 0.16), good: () => tone([523, 659, 784], 'triangle', 0.06, 0.18), goal: () => tone([523, 659, 784, 1047], 'triangle', 0.07, 0.22, 0.09), day: () => tone([392, 330, 262], 'sine', 0.07, 0.4, 0.18), click: () => tone([520], 'sine', 0.025, 0.04)
+  trip: () => tone([140, 70], 'square', 0.07, 0.3, 0.05), warn: () => tone([523, 440], 'triangle', 0.07, 0.25, 0.16), good: () => tone([523, 659, 784], 'triangle', 0.06, 0.18), goal: () => tone([523, 659, 784, 1047], 'triangle', 0.07, 0.22, 0.09), day: () => tone([392, 330, 262], 'sine', 0.07, 0.4, 0.18), click: () => tone([520], 'sine', 0.025, 0.04), brush: () => tone([190 + Math.random() * 60, 150], 'triangle', 0.03, 0.05, 0.03)
 };
 function sound(k) { const n = performance.now(); if (SOUND[k] && n - (played[k] || 0) > 90) { played[k] = n; SOUND[k](); } }
 
@@ -40,7 +40,7 @@ C.listen((kind, d) => {
   if (kind === 'day') { report(d); sound('day'); save(); return; }
   if (kind === 'log') return;
   sound(kind);
-  if ((kind === 'pay' || kind === 'food') && d.room === ui.room) { const k = s.desks.find(x => x.id === d.desk); if (k) Scene.float(k.slot, '+' + num(d.n), performance.now()); }
+  if ((kind === 'pay' || kind === 'food') && d.room === ui.room) { const k = s.desks.find(x => x.id === d.desk); if (k) Scene.float(...C.deskPoint(k, 0.7, 0.5), 1.7, '+' + num(d.n), performance.now()); }
 });
 
 // ---- Küçük DOM güncelleyici: değişmeyen düğümlere dokunmaz, odak ve kaydırma korunur
@@ -75,10 +75,10 @@ function pMasa() {
   const R = C.ROOMS[ui.room], r = s.rooms[ui.room];
   if (!r.own) return pOda();
   if (ui.sel === null) {
-    const list = s.desks.filter(d => d.room === ui.room).sort((a, b) => a.slot - b.slot), free = C.slots(ui.room) - list.length;
-    return `<h2>${R.name} masaları</h2><p class="not">${free ? `${free} boş yer var. Kurmak için görünümde artı işaretli bir yere dokun.` : 'Bütün yerler dolu. Masaları yükselt ya da yeni bir alan aç.'}</p>` +
+    const list = s.desks.filter(d => d.room === ui.room).sort((a, b) => a.slot - b.slot), free = C.slots(ui.room) - list.length, room = C.places(s, ui.room).size;
+    return `<h2>${R.name} masaları</h2><p class="not">${room ? `${room} boş yer var. Kurmak için görünümde artı işaretli bir yere dokun.` : free ? 'Yeni masaya yer kalmadı. Yerleşimi düzenleyip yer aç.' : 'Bütün yerler dolu. Masaları yükselt ya da yeni bir alan aç.'}</p>` +
       `<div>${list.map(d => row(`${d.slot + 1}. ${C.NAMES[0][d.parts[0]]}`, `${tl(C.fee(s, d))} / saat, ${d.st === 'broken' ? '<span class="bad">arızalı</span>' : d.st === 'fixing' ? 'bakımda' : d.off ? 'kapalı' : d.cust ? 'dolu' : 'boş'}`, btn('Aç', 'sel', [d.slot], { label: `${d.slot + 1}. masayı aç` }))).join('') || '<p class="not">Bu odada henüz masa yok.</p>'}</div>` +
-      (free ? btn('Boş yere masa kur', 'firstFree') : '') + (list.length > 1 ? pRoomUp() : '');
+      '<div class="dugmeler">' + (room ? btn('Boş yere masa kur', 'firstFree') : '') + btn('Yerleşimi düzenle', 'edit') + '</div>' + (list.length > 1 ? pRoomUp() : '');
   }
   const d = deskAt(), head = t => `<div class="satir"><h2>${t}</h2>${btn('Kapat', 'sel', [null], { c: 'sade' })}</div>`;
   if (!d) return head(`${ui.sel + 1}. yere set kur`) + `<p class="not">Set; kasa, monitör, klavye, mouse, kulaklık, koltuk ve masadan oluşur. Parçaları sonra tek tek yükseltebilirsin.</p><div>` +
@@ -89,6 +89,7 @@ function pMasa() {
   if (d.st === 'broken') h += `<p class="bad">Masa arızalı. Onarım bir oyun saati sürer.</p><div class="dugmeler">${btn('Ücretsiz onar', 'repair', [d.id])}${buy(A.quickCost(s, d), 'quickRepair', [d.id], 'Hemen onar')}</div>`;
   else if (d.st === 'fixing') h += `<p>Bakım sürüyor, ${d.fix} dakika kaldı.</p>${buy(A.quickCost(s, d), 'quickRepair', [d.id], 'Hemen bitir')}`;
   else h += `<div class="dugmeler">${btn('Ücretsiz bakım yap', 'repair', [d.id], { off: !!d.cust || d.wear < 5 })}${btn(d.off ? 'Masayı aç' : 'Masayı kapat', 'toggleDesk', [d.id], { off: !!d.cust && !d.off })}</div>`;
+  h += `<div class="dugmeler">${btn('Yerini değiştir', 'edit', [d.id])}${btn('Çevir', 'turn', [d.id])}</div>`;
   if (c) { const q = C.conditions(s, c, d), n = { perf: 'Performans', price: 'Fiyat', clean: 'Temizlik', net: 'İnternet', temp: 'Sıcaklık', comfort: 'Konfor', noise: 'Sessizlik' };
     h += `<div class="bolum"><h3>${C.CUST[c.type].name} oturuyor</h3><p class="not">${C.CUST[c.type].desc} ${Math.floor(c.left / 60) ? Math.floor(c.left / 60) + ' saat ' : ''}${c.left % 60} dakikası kaldı.</p></div>` + meter(Object.keys(n).map(k => [n[k], q.parts[k] * 100, '%' + Math.round(q.parts[k] * 100)])); }
   h += '<div class="bolum"><h3>Parçalar</h3>' + C.TYPES.map((t, i) => {
@@ -139,7 +140,7 @@ function pDefter() {
   return `<h2>Defter</h2><h3>Bugün</h3><table><tbody>${day.map(([n, v]) => `<tr><td>${n}</td><td>${tl(v)}</td></tr>`).join('') || '<tr><td class="not">Henüz hareket yok</td><td></td></tr>'}</tbody></table>` +
     `<p class="not">Akşam ödenecek sabit gider yaklaşık ${tl(exp)}, şimdiye kadarki elektrik ${tl(s.power)}.</p>` +
     (s.debt > 0 ? `<div class="bolum satir"><div>Borç: ${tl(s.debt)}<small>Faiz işlemez. Kârın en çok %20’si akşam borca gider.</small></div>${btn('Borcu öde', 'payDebt', [], { off: s.money <= 0 })}</div>` : '') +
-    `<div class="bolum"><h3>Para sıkışınca</h3>${row('Kargo dağıt', A.canJob(s) ? (s.job ? `Yeni iş ${s.job} dakika sonra.` : '250 ile 750 TL arası kazandırır.') : 'Paran 1.500 TL altına inince açılır.', btn('Çalış', 'job', [], { off: !A.canJob(s) || s.job > 0 }))}${row('Faturaları ertele', s.defer ? `${s.defer} gün daha ertelenecek.` : s.day < s.deferDay ? `${s.deferDay}. günde yeniden açılır.` : '3 günlük fatura faizsiz borca yazılır.', btn('Ertele', 'deferBills', [], { off: s.day < s.deferDay }))}</div>` +
+    `<div class="bolum"><h3>Para sıkışınca</h3>${row('Kargo dağıt', A.canJob(s) ? (s.job ? `Yeni iş ${s.job} dakika sonra.` : `Paketleri doğru anda at, ${tl(A.jobPay(1))} kadar kazan.`) : 'Paran 1.500 TL altına inince açılır.', btn('Çalış', 'job', [], { off: !A.canJob(s) || s.job > 0 }))}${row('Faturaları ertele', s.defer ? `${s.defer} gün daha ertelenecek.` : s.day < s.deferDay ? `${s.deferDay}. günde yeniden açılır.` : '3 günlük fatura faizsiz borca yazılır.', btn('Ertele', 'deferBills', [], { off: s.day < s.deferDay }))}</div>` +
     `<div class="bolum"><h3>Müşteriler</h3>${Object.values(C.CUST).map(c => row(c.name, s.rep >= c.rep ? c.desc : `${c.rep} itibarda gelmeye başlar.`, '')).join('')}</div>` +
     `<div class="bolum"><h3>Olay günlüğü</h3><ol class="tamgunluk">${[...s.log].reverse().slice(0, 40).map(l => `<li class="${l.kind}"><time>${l.d}. gün ${clock(l.m)}</time>${esc(l.text)}</li>`).join('')}</ol></div>`;
 }
@@ -150,7 +151,27 @@ function pMarka() {
     (B.branches.length ? `<p>${B.branches.length} şuben her gün toplam ${tl(B.branches.reduce((a, b) => a + b.income, 0))} gönderiyor.</p>` : '') +
     `<div class="bolum"><h3>${B.points} marka puanın var</h3>${Object.entries(C.PERKS).map(([k, v]) => row(`${v.name} (${B.perks[k]} / ${C.PERK_MAX})`, v.desc, btn('1 puan', 'buyPerk', [k], { off: !B.points || B.perks[k] >= C.PERK_MAX, label: v.name + ' için 1 puan harca' }))).join('')}</div>`;
 }
-const TABS = { masa: ['Masalar', pMasa], oda: ['Oda', pOda], bufe: ['Büfe', pBufe], isletme: ['İşletme', pIsletme], defter: ['Defter', pDefter], marka: ['Marka', pMarka] };
+const thumb = {}; // süs dükkânının küçük resimleri, sprite dosyasından bir kez kesilir
+function thumbs() { for (const k in C.DECOR) { const q = Scene.map[k], z = 96 / Math.max(q[2], q[3]), c = document.createElement('canvas'); c.width = Math.ceil(q[2] * z); c.height = Math.ceil(q[3] * z); c.getContext('2d').drawImage(Scene.pic.sprites, q[0], q[1], q[2], q[3], 0, 0, c.width, c.height); c.toBlob(b => { thumb[k] = URL.createObjectURL(b); }); } }
+if (Scene.pic.sprites.complete && Scene.pic.sprites.naturalWidth) thumbs(); else Scene.pic.sprites.addEventListener('load', thumbs);
+const thing = id => s.desks.find(q => q.id === id) || s.decor.find(q => q.id === id);
+const thingName = q => q.k ? C.DECOR[q.k].name : `${q.slot + 1}. masa`;
+function pSus() {
+  const i = ui.room, r = s.rooms[i]; if (!r.own) return pOda();
+  const mine = s.decor.filter(q => q.room === i), n = C.charm(s, i), q = ui.edit && thing(ui.pick), full = mine.length >= C.DECOR_MAX;
+  let h = `<h2>${C.ROOMS[i].name} süsleri</h2>`;
+  if (ui.edit) h += `<div class="secili"><h3>${q ? thingName(q) : 'Yerleşim açık'}</h3><p class="not">${q ? 'Görünümde sürükle ya da buradan kaydır. Kırmızıysa oraya sığmaz.' : 'Taşımak istediğin masayı ya da süsü görünümde sürükle. Bu sırada zaman durur.'}</p>` +
+    (q ? `<div class="dugmeler">${[['←', -1, 0, 'Sola'], ['→', 1, 0, 'Sağa'], ['↑', 0, -1, 'Geriye'], ['↓', 0, 1, 'Öne']].map(v => btn(v[0], 'nudge', [v[1], v[2]], { label: v[3] + ' kaydır' })).join('')}${btn('Çevir', 'turn', [q.id])}${q.k ? btn(`Sat ${tl(Math.round(C.DECOR[q.k].price / 2))}`, 'sellDecor', [q.id]) : ''}</div>` : '') + btn('Yerleşimi bitir', 'editEnd', [], { c: 'al' }) + '</div>';
+  else h += btn('Yerleşimi düzenle', 'edit');
+  h += meter([['Süs puanı', n / C.CHARM_MAX * 100, `${n} / ${C.CHARM_MAX}`]]) + `<p class="not">Müşterinin konforunu %${n * 2} artırıyor. Her farklı süs puan getirir, aynısından ikincisi yalnız görüntüdür.</p>`;
+  const paint = (part, title, cost) => `<div class="bolum"><h3>${title}</h3><div class="renkler">${[['Odanın kendi rengi', Scene.THEME[i][part]], ...Scene.PAINT[part]].map(([name, c], j) => btn(`<i style="background:${c}"></i>`, 'paint', [part, j - 1], { on: r[part] === j - 1, off: r[part] !== j - 1 && j > 0 && s.money < cost, label: `${title}: ${name}` })).join('')}</div><p class="not">Boyamak ${tl(cost)}, odanın kendi rengine dönmek ücretsiz.</p></div>`;
+  if (i !== 6) h += paint('wall', 'Duvar rengi', C.WALL_COST);
+  h += paint('floor', 'Zemin', C.FLOOR_COST);
+  h += `<div class="bolum"><h3>Süs al</h3><p class="not">${full ? `Bu oda doldu, en çok ${C.DECOR_MAX} süs sığar.` : `${mine.length} / ${C.DECOR_MAX} süs. Aldığın süs odaya konur, sonra sürükleyip yerini ayarlarsın.`}</p></div>`;
+  for (const [at, title] of [['yer', 'Yere'], ['duvar', 'Duvara'], ['hali', 'Halılar']]) if (at !== 'duvar' || i !== 6) h += `<h3>${title}</h3><div class="dukkan">${Object.entries(C.DECOR).filter(v => v[1].at === at).map(([k, v]) => { const own = mine.filter(x => x.k === k).length; return `<div><span class="resim">${thumb[k] ? `<img src="${thumb[k]}" alt="">` : ''}</span><span>${v.name}<small>${own ? `Odada ${own} tane` : `${v.puan} süs puanı`}</small></span>${btn(tl(v.price), 'buyDecor', [k], { c: 'al', off: full || s.money < v.price, label: `${v.name} al, ${tl(v.price)}` })}</div>`; }).join('')}</div>`;
+  return h;
+}
+const TABS = { masa: ['Masalar', pMasa], oda: ['Oda', pOda], sus: ['Süs', pSus], bufe: ['Büfe', pBufe], isletme: ['İşletme', pIsletme], defter: ['Defter', pDefter], marka: ['Marka', pMarka] };
 
 function render() {
   const st = C.stars(s), orders = s.cust.filter(c => c.order), R = s.rooms[ui.room], e = s.event;
@@ -166,8 +187,10 @@ function render() {
     w += `<div class="${C.EVENTS[e.k].bad ? 'kotu' : 'hedef'}"><span>${txt}, ${left}${e.safe ? '. Önlem alındı.' : ''}${chk.length ? `. Eksik: ${chk.join(', ')}` : e.k === 'denetim' ? '. Her şey uygun.' : ''}</span>${c ? btn(({ kesinti: 'Jeneratör', rakip: 'El ilanı', hat: 'Acil ekip' })[e.k] + ' ' + tl(c), 'answerEvent', [], { c: 'al', off: s.money < c }) : ''}</div>`;
   }
   const goal = C.GOALS[s.goal]; if (goal) w += `<div class="hedef"><span>Hedef: ${goal.text}</span>${goal.pay ? `<strong class="warn">${tl(goal.pay)}</strong>` : ''}</div>`;
-  put('uyari', w);
-  put('isler', (R.own && R.dirt >= 5 ? btn(`Temizle (%${Math.round(R.dirt)} kir)`, 'clean', [], { c: R.dirt > 35 ? 'acil' : '' }) : '') + (orders.length ? btn(`Sipariş götür (${orders.length})`, 'serveNext', [], { c: 'acil' }) : ''));
+  if (ui.broom && !R.junk.length) dropBroom();
+  put('uyari', ui.edit ? `<div class="hedef"><span>Yerleşim açık, zaman durdu. Eşyaları sürükle.</span></div>` : w);
+  Scene.cv.classList.toggle('supurge', ui.broom);
+  put('isler', (ui.edit ? (thing(ui.pick) ? btn('Çevir', 'turn', [ui.pick]) : '') + btn('Yerleşimi bitir', 'editEnd', [], { c: 'al' }) : ui.broom ? btn('Süpürgeyi bırak', 'broom') : R.junk.length ? btn(`Süpürgeyi al (${R.junk.length} çöp)`, 'broom', [], { c: R.dirt > 35 ? 'acil' : '' }) : '') + (orders.length && !ui.edit ? btn(`Sipariş götür (${orders.length})`, 'serveNext', [], { c: 'acil' }) : ''));
   put('gunluk', s.log.slice(-4).map(l => `<li class="${l.kind === 'info' ? '' : l.kind}">${clock(l.m)} ${esc(l.text)}</li>`).join(''));
   const empty = C.FOOD.filter(f => s.known[f.id] && !s.stock[f.id] && !C.coming(s, f.id)).length;
   put('sekme', Object.entries(TABS).map(([k, v]) => btn(v[0] + (k === 'bufe' && empty ? `<b aria-label="${empty} ürün bitti">${empty}</b>` : ''), 'tab', [k], { on: ui.tab === k })).join(''));
@@ -190,10 +213,86 @@ function report(r) {
   open(`<h2>${r.day}. gün bitti</h2><p>${r.visits} müşteri ağırladın${r.visits ? `, memnuniyet %${r.sat}` : ''}.</p><table><tbody>${line('Masa geliri', r.fee)}${line('Büfe ve bahşiş', r.food + r.tip)}${line('Şubeler, iş ve ödüller', r.other)}${line('Stok alımı', -r.stock)}${line('Onarım, ceza ve iade', -(r.fine + r.refund))}${line('Kira', -r.bills.rent)}${line('Elektrik', -r.bills.power)}${line('Maaşlar', -r.bills.wages)}${line('İnternet', -r.bills.net)}<tr class="top"><td>Günün neti</td><td class="${r.net < 0 ? 'bad' : 'good'}">${tl(r.net)}</td></tr>${line('Ekipman ve yatırım', -r.gear)}${line('Borca giden', -r.debtPaid)}</tbody></table>${r.deferred ? '<p class="warn">Bugünün faturaları borca yazıldı.</p>' : ''}${tips.length ? `<div>${tips.slice(0, 2).map(t => `<p class="not">${t}</p>`).join('')}</div>` : ''}<label class="tik"><input type="checkbox" id="atla">Raporu bir daha gösterme</label><button class="al" data-a="closeDlg" data-v="[]" autofocus>${r.day + 1}. güne başla</button>`, () => { const c = $('atla'); if (c && c.checked) { pref.skip = true; savePref(); } });
 }
 function menu() {
-  open(`<h2>Menü</h2><label class="tik"><input type="checkbox" data-a="sound" data-v="[]" ${pref.sound ? 'checked' : ''}>Ses açık</label><label class="tik"><input type="checkbox" data-a="skip" data-v="[]" ${pref.skip ? '' : 'checked'}>Gün sonu raporunu göster</label><p class="not">Oyun birkaç saniyede bir bu tarayıcıya kaydedilir. Oyun kapalıyken zaman ilerlemez.</p><div class="dugmeler">${btn('Yedeği indir', 'exportSave')}${btn('Yedek yükle', 'importSave')}${btn('Baştan başla', 'askReset', [], { c: 'sade' })}</div><p class="not">Klavye: Boşluk durdurur, 1, 2 ve 4 hızı seçer, S sipariş götürür, T odayı temizler. Görünümde ok tuşları ve Enter masa seçer.</p>${btn('Oyuna dön', 'closeDlg', [], { c: 'al' })}`);
+  open(`<h2>Menü</h2><label class="tik"><input type="checkbox" data-a="sound" data-v="[]" ${pref.sound ? 'checked' : ''}>Ses açık</label><label class="tik"><input type="checkbox" data-a="skip" data-v="[]" ${pref.skip ? '' : 'checked'}>Gün sonu raporunu göster</label><p class="not">Oyun birkaç saniyede bir bu tarayıcıya kaydedilir. Oyun kapalıyken zaman ilerlemez.</p><div class="dugmeler">${btn('Yedeği indir', 'exportSave')}${btn('Yedek yükle', 'importSave')}${btn('Baştan başla', 'askReset', [], { c: 'sade' })}</div><p class="not">Klavye: Boşluk durdurur, 1, 2 ve 4 hızı seçer, S sipariş götürür, T süpürgeyi alır, süpürürken her basış bir fırça vurur. Görünümde ok tuşları ve Enter masa seçer. Yerleşimde ok tuşları seçili eşyayı kaydırır, R çevirir, Esc bitirir.</p>${btn('Oyuna dön', 'closeDlg', [], { c: 'al' })}`);
 }
 function ask(title, text, yes, a, args) { open(`<h2>${title}</h2><p>${text}</p><div class="dugmeler">${btn(yes, a, args, { c: 'al' })}${btn('Vazgeç', 'closeDlg')}</div>`); }
-function intro() { open(`<p class="neon">Kasa Arkası</p><p>Elinde eski bir bilgisayar, biraz içecek ve 2.500 TL var. Mahallenin internet kafesini buradan büyüteceksin.</p><p class="not">Önce boş bir yere dokunup ikinci seti kur. Müşterinin üstünde baloncuk çıkınca siparişini götür, yerler kirlenince temizle.</p>${btn('Kepengi aç', 'closeDlg', [], { c: 'al' })}`); }
+function intro() { open(`<p class="neon">Kasa Arkası</p><p>Elinde eski bir bilgisayar, biraz içecek ve 2.500 TL var. Mahallenin internet kafesini buradan büyüteceksin.</p><p class="not">Önce boş bir yere dokunup ikinci seti kur. Müşterinin üstünde baloncuk çıkınca siparişini götür. Yerde çöp birikince kasanın yanındaki süpürgeyi alıp üstünden birkaç kez geç.</p>${btn('Kepengi aç', 'closeDlg', [], { c: 'al' })}`); }
+// Kargo dağıtımı: önce anlatım, sonra oyun, sonra sonuç. Pencere yarıda kapanırsa o ana kadarki isabet ödenir.
+let ride = null;
+function job() {
+  if (!A.canJob(s)) return 'Kargo işi paran 1.500 TL altına inince açılır'; if (s.job > 0) return `Yeni iş ${s.job} dakika sonra`;
+  open(`<h2>Kargo dağıt</h2><p>Motorla sokaktan geçerken ${Kargo.N} müşteriye paket atacaksın. Müşteri yerdeki turkuaz bölgeye girince Boşluk’a bas ya da ekrana dokun.</p><p class="not">Turkuaz tam isabet, sarı yakın sayılır. Her müşteri için tek paketin var, boşa atılan geri gelmez. En çok ${tl(A.jobPay(1))} kazanırsın.</p><div class="dugmeler">${btn('Motora bin', 'ride', [], { c: 'al' })}${btn('Vazgeç', 'closeDlg')}</div>`);
+}
+function startRide() {
+  const no = A.startJob(s); if (no) { dlg.close(); return no; }
+  save(); // yenileyip baştan denemek işe yaramasın
+  open(`<div class="satir"><h2>Kargo dağıt</h2><strong class="warn" id="kargoPara"></strong></div><canvas id="kargo" role="img" aria-label="Sokakta ilerleyen kurye ve bekleyen müşteriler"></canvas><div class="satir"><span id="kargoPaket"></span><button class="al" id="kargoAt">Paketi at</button></div>`, () => ride && ride.stop());
+  dlg.classList.add('genis');
+  ride = Kargo.play($('kargo'), { pic: Scene.pic, map: Scene.map, sound, tick: (st, k) => { $('kargoPara').textContent = tl(A.jobPay(k)); $('kargoPaket').textContent = `${st.left} paket kaldı`; }, end: (k, hits) => {
+    ride = null; dlg.classList.remove('genis'); const pay = A.jobPay(k); A.endJob(s, k); save(); render();
+    if (dlg.open) { open(`<h2>${k > 0.85 ? 'Usta kurye' : k > 0.45 ? 'Dağıtım bitti' : 'Zor bir turdu'}</h2><p>${Kargo.N} paketin ${hits} tanesi yerine ulaştı. ${tl(pay)} kazandın.</p>${btn('Kafeye dön', 'closeDlg', [], { c: 'al' })}`); sound('goal'); } else toast(`Dağıtımı erken bitirdin, ${tl(pay)} kazandın`);
+  } });
+  $('kargoAt').focus();
+}
+dlg.addEventListener('pointerdown', e => { if (ride && e.target.closest('#kargo,#kargoAt')) { e.preventDefault(); ride.toss(); } });
+dlg.addEventListener('click', e => { if (ride && e.detail === 0 && e.target.id === 'kargoAt') ride.toss(); }); // ekran okuyucu
+dlg.addEventListener('keydown', e => { if (ride && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) ride.toss(); } });
+dlg.addEventListener('keyup', e => { if (e.key === ' ' && e.target.id === 'kargoAt') e.preventDefault(); });
+
+// ---- Süpürge ve yerleşim: görünümde sürükleyerek
+const work = new Map(), hand = { x: undefined, y: 0, a: 0 }; let combo = 0, comboT = 0, held = false, grab = null;
+const dropBroom = () => { ui.broom = false; work.clear(); held = false; hand.x = undefined; };
+function takeBroom() { ui.edit = false; ui.pick = 0; ui.ghost = null; ui.broom = true; ui.sel = null; combo = 0; }
+function brush(id, n) {
+  const j = s.rooms[ui.room].junk.find(v => v.id === id); if (!j) return;
+  const t = performance.now(), v = (work.get(id) || 0) + n, h = Scene.hotspots().find(q => q.junk === id); sound('brush');
+  if (h && Math.random() < 0.35) Scene.puff(h.x, h.y, t);
+  if (v < 1) return void work.set(id, v);
+  work.delete(id); if (h) for (let i = 0; i < 4; i++) Scene.puff(h.x, h.y, t);
+  A.sweep(s, ui.room, id); combo = t - comboT < 2500 ? combo + 1 : 1; comboT = t;
+  Scene.float(j.x, j.y, 0.5, combo > 1 ? `${combo} çöp üst üste` : 'Temiz', t);
+  if (!s.rooms[ui.room].junk.length) { dropBroom(); toast('Oda tertemiz, müşteriler memnun'); }
+  render();
+}
+// Klavyeyle süpürme: en çok ilerlemiş çöpe fırça vurur.
+function brushKey() {
+  if (!ui.broom) { if (!s.rooms[ui.room].junk.length) return 'Yerde çöp yok'; takeBroom(); }
+  const j = [...s.rooms[ui.room].junk].sort((a, b) => (work.get(b.id) || 0) - (work.get(a.id) || 0))[0], h = Scene.hotspots().find(q => q.junk === j.id);
+  if (h) { hand.x = h.x; hand.y = h.y; hand.a = hand.a > 0 ? -0.3 : 0.3; } brush(j.id, 0.34);
+}
+const point = e => { const r = Scene.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const onWallThing = q => q.k && C.DECOR[q.k].at === 'duvar';
+Scene.cv.addEventListener('pointerdown', e => {
+  if (e.button) return; const [x, y] = point(e);
+  if (ui.edit) {
+    const h = Scene.hit(x, y, v => v.id), q = h && thing(h.id); ui.pick = q ? q.id : 0; ui.tab = 'sus'; grab = null;
+    if (q) { const w = Scene.onWall(x, y), g = Scene.ground(x, y); grab = onWallThing(q) ? { x, y, dx: w.x - q.x, dy: w.z - q.y } : { x, y, dx: g[0] - q.x, dy: g[1] - q.y }; Scene.cv.setPointerCapture(e.pointerId); }
+    return render();
+  }
+  const h = Scene.hit(x, y); if (!ui.broom && h && h.junk) { takeBroom(); render(); }
+  if (ui.broom) { held = true; hand.x = x; hand.y = y; Scene.cv.setPointerCapture(e.pointerId); }
+});
+Scene.cv.addEventListener('pointermove', e => {
+  const [x, y] = point(e);
+  if (ui.edit && grab) {
+    const q = thing(ui.pick); if (!q) return; if (!ui.ghost && Math.hypot(x - grab.x, y - grab.y) < 5) return; // küçük titreme taşıma sayılmaz
+    const { w, d } = C.dims(ui.room), on = (v, top) => Math.round(Math.max(0, Math.min(top, v)) * 10) / 10;
+    if (onWallThing(q)) { const p = Scene.onWall(x, y), D = C.DECOR[q.k]; ui.ghost = { id: q.id, dir: p.dir, x: on(p.x - grab.dx, (p.dir ? d : w) - D.w), y: on(p.z - grab.dy, 2.4 - D.h) }; }
+    else { const p = Scene.ground(x, y), b = q.k ? C.decorBox(q) : C.deskBox(q); ui.ghost = { id: q.id, dir: q.dir, x: on(p[0] - grab.dx, w - b.w), y: on(p[1] - grab.dy, d - b.h) }; }
+    return;
+  }
+  if (!ui.broom) return;
+  const px = hand.x === undefined ? x : hand.x, far = Math.hypot(x - px, y - hand.y); if (Math.abs(x - px) > 1) hand.a = Math.max(-0.45, Math.min(0.45, hand.a * 0.6 + (x - px) * 0.03));
+  if (held && far > 1) { const h = Scene.hit(x, y, v => v.junk); if (h) brush(h.junk, Math.min(0.3, far / (Scene.unit() * 2.4))); }
+  hand.x = x; hand.y = y;
+});
+function release(e) {
+  held = false; const g = ui.ghost; ui.ghost = null; grab = null; if (!g || e.type === 'pointercancel') return;
+  const no = A.move(s, g.id, g.x, g.y, g.dir); if (no) { toast(no); sound('break'); } else sound('click'); render();
+}
+Scene.cv.addEventListener('pointerup', release); Scene.cv.addEventListener('pointercancel', release);
+const view = (t, frac) => Scene.draw(s, ui.room, ui.sel, t, frac, { edit: ui.edit, pick: ui.pick, ghost: ui.ghost, broom: ui.broom ? hand : null, work });
+
 let toastT = 0; // popover: bildirim açık pencerenin üstünde kalır
 function toast(t) { const e = $('bildirim'); e.textContent = t; if (e.showPopover) { if (e.matches(':popover-open')) e.hidePopover(); e.showPopover(); } e.classList.add('acik'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('acik'), 2400); }
 
@@ -203,17 +302,22 @@ let saveWarned = false;
 const OWNER = KEY + '-sekme', me = Math.random().toString(36).slice(2);
 function block() { if (blocked) return; blocked = true; open(`<h2>Oyun başka bir sekmede açık</h2><p>Kaydın bozulmasın diye bu sekme durdu.</p><button class="al" onclick="location.reload()">Bu sekmede devam et</button>`, () => location.reload()); }
 function save() { if (!s || blocked) return; try { if (localStorage.getItem(OWNER) !== me) return block(); localStorage.setItem(KEY, C.save(s)); } catch { if (!saveWarned) { saveWarned = true; toast('Tarayıcı kayda izin vermiyor. Menüden yedek indir.'); } } }
-function start(state) { s = state; ui.room = 0; ui.sel = null; ui.type = -1; ui.tab = 'masa'; speed = 1; acc = 0; save(); render(); }
+function start(state) { s = state; dropBroom(); ui.edit = false; ui.pick = 0; ui.ghost = null; ui.room = 0; ui.sel = null; ui.type = -1; ui.tab = 'masa'; speed = 1; acc = 0; save(); render(); }
 
 const ACT = {
-  sel: v => { ui.sel = v; ui.type = -1; $('panel').scrollTop = 0; }, type: v => { ui.type = v; }, tab: v => { ui.tab = v; $('panel').scrollTop = 0; },
-  room: v => { ui.room = v; ui.sel = null; ui.type = -1; if (!s.rooms[v].own) ui.tab = 'oda'; else if (ui.tab !== 'oda') ui.tab = 'masa'; $('panel').scrollTop = 0; },
-  firstFree: () => { for (let i = 0; i < C.slots(ui.room); i++) if (!s.desks.some(d => d.room === ui.room && d.slot === i)) return ACT.sel(i); },
+  sel: v => { ui.sel = v; ui.type = -1; $('panel').scrollTop = 0; }, type: v => { ui.type = v; }, tab: v => { if (v !== 'sus') ACT.editEnd(); ui.tab = v; $('panel').scrollTop = 0; },
+  room: v => { ui.room = v; ui.sel = null; ui.type = -1; ui.pick = 0; ui.ghost = null; work.clear(); if (!s.rooms[v].own) { ACT.editEnd(); ui.tab = 'oda'; } else if (ui.tab !== 'oda' && ui.tab !== 'sus') ui.tab = 'masa'; $('panel').scrollTop = 0; },
+  firstFree: () => { const l = [...C.places(s, ui.room).keys()]; if (l.length) ACT.sel(Math.min(...l)); },
+  edit: id => { if (!s.rooms[ui.room].own) return; dropBroom(); ui.edit = true; ui.pick = id || 0; ui.sel = null; ui.tab = 'sus'; $('panel').scrollTop = 0; }, editEnd: () => { ui.edit = false; ui.pick = 0; ui.ghost = null; },
+  nudge: (dx, dy) => { const q = thing(ui.pick); if (!q) return 'Önce bir eşya seç'; return onWallThing(q) ? A.move(s, q.id, q.x + (q.dir ? -dx : dx) * 0.1, q.y - dy * 0.1, q.dir) : A.move(s, q.id, q.x + dx * 0.1, q.y + dy * 0.1, q.dir); },
+  buyDecor: k => { const no = A.buyDecor(s, ui.room, k); if (no) return no; dropBroom(); ui.edit = true; ui.pick = s.decor.at(-1).id; ui.sel = null; toast(`${C.DECOR[k].name} odada. Sürükleyip yerini ayarla.`); },
+  sellDecor: id => { ui.pick = 0; return A.sellDecor(s, id); }, paint: (part, i) => A.paint(s, ui.room, part, i),
+  broom: () => { if (ui.broom) dropBroom(); else { takeBroom(); toast('Çöplerin üstünde basılı tutup ileri geri süpür'); } }, brushKey, job, ride: startRide,
   pause: () => { if (speed) { lastSpeed = speed; speed = 0; } else speed = lastSpeed; }, speed: v => { speed = v; },
   menu, closeDlg: () => dlg.close(), sound: () => { pref.sound = !pref.sound; savePref(); if (pref.sound) audio(); else if (ac) ac.suspend(); }, skip: () => { pref.skip = !pref.skip; savePref(); },
   buySet: l => A.buySet(s, ui.room, ui.sel, l), upgradeRoom: (t, l) => A.upgradeRoom(s, ui.room, t, l),
   rate: d => A.setRate(s, ui.room, s.rooms[ui.room].rate + d), foodPrice: (id, k) => A.setPrice(s, id, s.price[id] + k * (C.FOOD.find(f => f.id === id).sell >= 30 ? 5 : 1)),
-  buyRoom: () => A.buyRoom(s, ui.room) || (ui.tab = 'masa', ''), toggleRoom: () => A.toggleRoom(s, ui.room), buyAc: () => A.buyAc(s, ui.room), sellAc: () => A.sellAc(s, ui.room), clean: () => A.clean(s, ui.room),
+  buyRoom: () => A.buyRoom(s, ui.room) || (ui.tab = 'masa', ''), toggleRoom: () => A.toggleRoom(s, ui.room), buyAc: () => A.buyAc(s, ui.room), sellAc: () => A.sellAc(s, ui.room),
   serveNext: () => { const l = s.cust.filter(c => c.order).sort((a, b) => b.order.t - a.order.t), c = l.find(x => x.room === ui.room) || l[0]; return c ? A.serve(s, c.id) : 'Bekleyen sipariş yok'; },
   askSell: id => { const d = s.desks.find(x => x.id === id); if (d) ask('Masayı sat', `${d.slot + 1}. masa bütün parçalarıyla ${tl(C.resale(s, d))} karşılığında satılacak.`, 'Sat', 'sellNow', [id]); }, sellNow: id => { dlg.close(); return A.sellDesk(s, id); },
   askPrestige: m => ask(m === 'devret' ? 'Şubeyi devret' : 'İkinci şubeyi aç', `${C.prestigePoints(s, m)} marka puanı kazanıp yeni şubede tek bilgisayarla başlayacaksın. Para, masalar ve alanlar bu şubede kalır.`, m === 'devret' ? 'Devret' : 'Yeni şubeyi aç', 'doPrestige', [m]),
@@ -221,7 +325,7 @@ const ACT = {
   askReset: () => ask('Baştan başla', 'Bu kafe, marka puanların ve şubelerin silinir. Geri almak istersen önce yedek indir.', 'Sil ve baştan başla', 'reset', []), reset: () => { onClose = null; dlg.close(); start(C.fresh()); intro(); },
   exportSave: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([C.save(s)], { type: 'application/json' })); a.download = `kasa-arkasi-gun-${s.day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, importSave: () => $('dosya').click()
 };
-for (const k of ['upgrade', 'repair', 'quickRepair', 'toggleDesk', 'order', 'buyCap', 'resetFuse', 'toggleGuard', 'buyGuard', 'toggleAuto', 'toggleNight', 'buyNet', 'buyUpg', 'hire', 'fire', 'job', 'deferBills', 'payDebt', 'tournament', 'answerEvent', 'buyPerk']) ACT[k] = (...v) => A[k](s, ...v);
+for (const k of ['upgrade', 'repair', 'quickRepair', 'toggleDesk', 'order', 'buyCap', 'resetFuse', 'toggleGuard', 'buyGuard', 'toggleAuto', 'toggleNight', 'buyNet', 'buyUpg', 'hire', 'fire', 'turn', 'deferBills', 'payDebt', 'tournament', 'answerEvent', 'buyPerk']) ACT[k] = (...v) => A[k](s, ...v);
 function run(a, v) { const r = ACT[a](...v); if (typeof r === 'string' && r) { toast(r); sound('break'); } else sound('click'); render(); }
 document.addEventListener('click', e => { audio(); const b = e.target.closest('[data-a]'); if (!b || b.ariaDisabled === 'true') return; run(b.dataset.a, JSON.parse(b.dataset.v)); });
 $('dosya').addEventListener('change', async e => {
@@ -230,18 +334,29 @@ $('dosya').addEventListener('change', async e => {
   catch (x) { toast(x instanceof SyntaxError ? 'Dosya okunamadı. Oyundan indirdiğin JSON yedeğini seç.' : x.message); }
 });
 Scene.cv.addEventListener('click', e => {
-  const r = Scene.cv.getBoundingClientRect(), h = Scene.hit(e.clientX - r.left, e.clientY - r.top);
+  if (ui.edit) return;
+  if (ui.broom) { const h = Scene.hit(...point(e), v => v.order); return h && run('serve', [h.order]); }
+  const h = Scene.hit(...point(e)); if (h && h.junk) return; // basış süpürgeyi aldı
   if (h && h.order) return run('serve', [h.order]);
+  if (h && h.broom) return s.rooms[ui.room].junk.length ? run('broom', []) : toast('Yerler temiz, süpürgeye gerek yok');
   if (h) ui.tab = s.rooms[ui.room].own ? 'masa' : 'oda';
   if (h || ui.sel !== null) run('sel', [h ? h.slot : null]);
 });
 ACT.serve = id => A.serve(s, id);
-Scene.cv.addEventListener('mousemove', e => { const r = Scene.cv.getBoundingClientRect(); Scene.cv.style.cursor = Scene.hit(e.clientX - r.left, e.clientY - r.top) ? 'pointer' : ''; });
+Scene.cv.addEventListener('mousemove', e => { Scene.cv.style.cursor = ui.broom ? '' : ui.edit ? (ui.ghost ? 'grabbing' : Scene.hit(...point(e), v => v.id) ? 'grab' : '') : Scene.hit(...point(e)) ? 'pointer' : ''; });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.repeat) return e.preventDefault(); // basılı tutmak üst üste satın almasın
   if (dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase(), ctl = e.target.closest('button,input');
-  if (e.target === Scene.cv && s.rooms[ui.room].own) {
+  if (ui.edit) {
+    const d = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+    if (d && ui.pick) { e.preventDefault(); return run('nudge', d); }
+    if (k === 'r' && ui.pick) return run('turn', [ui.pick]);
+    if (k === 'escape') return run('editEnd', []);
+    if (k === ' ' && !ctl) return e.preventDefault();
+  }
+  if (ui.broom && k === 'escape') return run('broom', []);
+  if (!ui.edit && e.target === Scene.cv && s.rooms[ui.room].own) {
     const c = C.ROOMS[ui.room].cols, n = C.slots(ui.room), d = { arrowleft: -1, arrowright: 1, arrowup: -c, arrowdown: c }[k];
     if (d) { e.preventDefault(); ui.tab = 'masa'; return run('sel', [ui.sel === null ? 0 : Math.max(0, Math.min(n - 1, ui.sel + d))]); }
     if (k === 'enter' && ui.sel !== null) { e.preventDefault(); const b = $('panel').querySelector('button.al:not([aria-disabled=true])') || $('panel').querySelector('button'); if (b) b.focus(); return; } // aynı basış düğmeyi tıklamasın
@@ -251,20 +366,20 @@ document.addEventListener('keydown', e => {
   if (k === ' ') { e.preventDefault(); if (!e.repeat) run('pause', []); }
   else if ('124'.includes(k) && k.length === 1) run('speed', [+k]);
   else if (k === 's') run('serveNext', []);
-  else if (k === 't') run('clean', []);
+  else if (k === 't' && !ui.edit && !e.repeat) run('brushKey', []);
 });
 document.addEventListener('visibilitychange', () => { last = 0; if (document.hidden) { save(); if (ac) ac.suspend(); } else if (ac && pref.sound) ac.resume(); });
 addEventListener('pagehide', save);
 addEventListener('storage', e => { if (e.key === OWNER && e.newValue !== me) block(); });
-new ResizeObserver(() => { Scene.resize(); if (s) Scene.draw(s, ui.room, ui.sel, performance.now(), 0); }).observe($('sahne'));
+new ResizeObserver(() => { Scene.resize(); if (s) view(performance.now(), 0); }).observe($('sahne'));
 
 let lastDraw = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   if (t - lastDraw < 30) return; lastDraw = t;
   const dt = last ? Math.min(250, t - last) : 0; last = t;
-  if (speed && !dlg.open && !blocked) { acc += dt * speed * 4 / 1000; while (acc >= 1 && !dlg.open) { acc--; C.step(s); } }
-  Scene.draw(s, ui.room, ui.sel, t, speed ? Math.min(1, acc) : 0);
+  if (speed && !dlg.open && !blocked && !ui.edit) { acc += dt * speed * 4 / 1000; while (acc >= 1 && !dlg.open) { acc--; C.step(s); } }
+  view(t, speed ? Math.min(1, acc) : 0);
   if (t - lastUi > 250) { lastUi = t; render(); }
   if (t - lastSave > 5000) { lastSave = t; save(); }
 }
@@ -274,6 +389,6 @@ try { localStorage.setItem(OWNER, me); } catch {}
 try { raw = localStorage.getItem(KEY); } catch {}
 if (raw) try { s = C.restore(raw); first = false; } catch { try { localStorage.setItem(KEY + '-bozuk', raw); } catch {} toast('Kayıt okunamadı, yeni oyun açıldı. Eski kayıt tarayıcıda saklandı.'); }
 if (!s) s = C.fresh();
-if (new URLSearchParams(location.search).has('test')) window.kasa = { get s() { return s; }, set s(v) { s = v; }, ui, Core, render, hotspots: Scene.hotspots };
+if (new URLSearchParams(location.search).has('test')) window.kasa = { get s() { return s; }, set s(v) { s = v; }, ui, Core, render, hotspots: Scene.hotspots, get ride() { return ride; } };
 Scene.resize(); render(); if (first) intro(); requestAnimationFrame(frame);
 })();

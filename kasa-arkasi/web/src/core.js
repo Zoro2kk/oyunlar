@@ -38,6 +38,32 @@ const ROOMS = [
   { name: 'Çatı', price: 350000, cols: 3, rows: 2, m2: 75, rent: 2000, roof: 1, desc: 'Manzaralı ama havadan çok etkilenir. İtibar kazancı %25 fazla.' }
 ];
 
+// Süsler. at: yer (yer kaplar), duvar, hali (üstünden geçilir). w, h: oda birimiyle ölçü. puan: odaya kattığı süs puanı.
+const DECOR = {
+  yaprak: { name: 'Yapraklı saksı', at: 'yer', price: 250, w: 0.6, h: 0.6, puan: 1 },
+  cicek: { name: 'Çiçekli saksı', at: 'yer', price: 180, w: 0.5, h: 0.5, puan: 1 },
+  kaktus: { name: 'Kaktüs', at: 'yer', price: 120, w: 0.45, h: 0.45, puan: 1 },
+  lamba: { name: 'Ayaklı lamba', at: 'yer', price: 450, w: 0.5, h: 0.5, puan: 1 },
+  raf: { name: 'Kitap ve oyun rafı', at: 'yer', price: 900, w: 1.2, h: 0.5, puan: 2 },
+  kanepe: { name: 'Bekleme kanepesi', at: 'yer', price: 1800, w: 1.5, h: 0.8, puan: 2 },
+  akvaryum: { name: 'Akvaryum', at: 'yer', price: 3500, w: 1, h: 0.5, puan: 3 },
+  atari: { name: 'Atari kabini', at: 'yer', price: 6000, w: 0.75, h: 0.75, puan: 3 },
+  pencere: { name: 'Çiçekli cam', at: 'duvar', price: 1200, w: 1.2, h: 1.2, puan: 2 },
+  poster: { name: 'Oyun posteri', at: 'duvar', price: 150, w: 0.75, h: 1.05, puan: 1 },
+  tablo: { name: 'Manzara tablosu', at: 'duvar', price: 350, w: 1.1, h: 0.8, puan: 1 },
+  simsek: { name: 'Şimşek neon', at: 'duvar', price: 900, w: 0.65, h: 1, puan: 2 },
+  sarmasik: { name: 'Sarmaşık', at: 'duvar', price: 220, w: 0.7, h: 1.05, puan: 1 },
+  saat: { name: 'Duvar saati', at: 'duvar', price: 160, w: 0.65, h: 0.65, puan: 1 },
+  kupa: { name: 'Kupa rafı', at: 'duvar', price: 700, w: 1.1, h: 0.7, puan: 1 },
+  tv: { name: 'Duvar televizyonu', at: 'duvar', price: 4500, w: 1.6, h: 0.95, puan: 3 },
+  kilim: { name: 'Kilim', at: 'hali', price: 600, w: 2.4, h: 1.5, puan: 2 },
+  yuvarlak: { name: 'Yuvarlak halı', at: 'hali', price: 450, w: 1.7, h: 1.7, puan: 1 },
+  kollu: { name: 'Oyuncu halısı', at: 'hali', price: 900, w: 2.2, h: 1.5, puan: 2 },
+  paspas: { name: 'Kapı paspası', at: 'hali', price: 100, w: 1.1, h: 0.7, puan: 1 }
+};
+const DECOR_MAX = 14, CHARM_MAX = 12, WALL_COST = 400, FLOOR_COST = 600;
+const JUNK = ['sise', 'cips', 'kutu', 'bardak', 'kagit', 'pizza', 'muz', 'kirinti'];
+
 const FOOD = [
   { id: 'su', name: 'Su', buy: 5, sell: 15, rep: 0, w: 3 },
   { id: 'kola', name: 'Kola', buy: 15, sell: 35, rep: 0, w: 4 },
@@ -69,7 +95,7 @@ const NET = [
   { name: 'Metro hat', cap: 60, day: 800, cost: 45000 }
 ];
 const STAFF = {
-  temizlik: { name: 'Temizlikçi', wage: 250, desc: 'Lekeleri kendiliğinden siler.' },
+  temizlik: { name: 'Temizlikçi', wage: 250, desc: 'Yerdeki çöpleri kendiliğinden toplar.' },
   servis: { name: 'Servis elemanı', wage: 280, desc: 'Siparişleri götürür, otomatik stok siparişini açar.' },
   teknik: { name: 'Teknisyen', wage: 350, desc: 'Arızayı onarır, yıpranan boş masaya bakım yapar.' }
 };
@@ -139,21 +165,117 @@ function weighted(s, list, w) {
 }
 
 const newDay = () => ({ fee: 0, food: 0, tip: 0, other: 0, stock: 0, gear: 0, refund: 0, fine: 0, visits: 0, full: 0, costly: 0, weak: 0, missing: 0, sat: 0 });
-const newDesk = (s, room, slot, level = 0) => ({ id: s.nextId++, room, slot, parts: Array(7).fill(level), wear: 0, st: 'ok', fix: 0, off: false, cust: 0 });
+
+// ---- Yerleşim. Oda düzlemi: x sağa, y öne. dir: koltuğun masaya göre yönü (0 ön, 1 sol, 2 arka, 3 sağ).
+const COLX = 2.3, ROWY = 2.7, WALL = 2.7, DW = 1.5, DD = 1.45, AISLE = 0.85;
+const dims = r => ({ w: ROOMS[r].cols * COLX + 1.1 + (r === 0 ? 2 : 0), d: ROOMS[r].rows * ROWY + 1.3 });
+const spot = (r, slot) => { const c = ROOMS[r].cols; return { x: r2(1 + (slot % c) * COLX), y: r2(0.7 + Math.floor(slot / c) * ROWY), dir: 0 }; };
+const r2 = v => Math.round(v * 100) / 100;
+const deskBox = p => p.dir % 2 ? { x: p.x, y: p.y, w: DD, h: DW } : { x: p.x, y: p.y, w: DW, h: DD };
+const decorBox = p => { const D = DECOR[p.k], turn = p.dir && D.at !== 'duvar'; return { x: p.x, y: p.y, w: turn ? D.h : D.w, h: turn ? D.w : D.h }; };
+// Masanın kendi içindeki bir noktanın odadaki yeri.
+const deskPoint = (p, lx, ly) => p.dir === 1 ? [p.x + DD - ly, p.y + lx] : p.dir === 2 ? [p.x + DW - lx, p.y + DD - ly] : p.dir === 3 ? [p.x + ly, p.y + DW - lx] : [p.x + lx, p.y + ly];
+const meet = (a, b) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6 && a.y < b.y + b.h - 1e-6 && b.y < a.y + a.h - 1e-6;
+function fixtures(room) {
+  const { w, d } = dims(room), l = [{ x: 0, y: d - 1.25, w: 0.95, h: 1.25, why: 'Kapının önü açık kalmalı' }];
+  if (room === 0) l.push({ x: w - 1.75, y: 0, w: 1.75, h: 3.75, why: 'Burada kasa var' });
+  if (room === 6) l.push({ x: w - 0.65, y: 0, w: 0.65, h: 4.8, why: 'Burası klimaların yeri' });
+  return l;
+}
+// Duvardaki sabitler; y burada yerden yüksekliktir. dir 0 arka duvar, 1 sol duvar.
+function wallFixtures(room, dir) {
+  const { w, d } = dims(room);
+  if (dir) return [{ x: d - 1.3, y: 0, w: 1.3, h: WALL, why: 'Burada kapı var' }, { x: 0, y: 1.72, w: 4.7, h: 1, why: 'Yukarısı klimaların yeri' }];
+  if (room === 0) return [{ x: w * 0.46 - 2.5, y: 0.9, w: 5, h: 1.8, why: 'Burada tabela var' }];
+  if (room === 3 || room === 5) return [{ x: 0.5, y: 0.3, w: w - 1, h: 1.95, why: 'Burada pencere var' }];
+  if (room === 4) return [{ x: 0.7, y: 0.8, w: w * 0.45 - 0.6, h: 1.4, why: 'Burada pencere var' }];
+  return [];
+}
+// Eşya buraya sığar mı? Sığmazsa nedenini, sığarsa boş metin döndürür. p.k varsa süs, yoksa masa.
+function blocked(s, room, p, skip = 0) {
+  const { w, d } = dims(room), D = p.k && DECOR[p.k], b = D ? decorBox(p) : deskBox(p), out = 'Odanın dışına taşıyor';
+  if (D && D.at === 'duvar') {
+    if (room === 6) return 'Çatıda duvar yok';
+    if (b.x < 0.1 || b.x + b.w > (p.dir ? d : w) - 0.05 || b.y < 0.15 || b.y + b.h > 2.42) return 'Duvarın dışına taşıyor';
+    const f = wallFixtures(room, p.dir).find(q => meet(b, q)); if (f) return f.why;
+    return s.decor.some(q => q.id !== skip && q.room === room && q.dir === p.dir && DECOR[q.k].at === 'duvar' && meet(b, decorBox(q))) ? 'Orada başka bir süs var' : '';
+  }
+  if (b.x < 0.04 || b.y < 0.04 || b.x + b.w > w - 0.04 || b.y + b.h > d - 0.04) return out;
+  if (D && D.at === 'hali') return '';
+  const f = fixtures(room).find(q => meet(b, q)); if (f) return f.why;
+  if (b.y + b.h > d - AISLE) return 'Ön taraf yürüme yolu';
+  if (s.desks.some(q => q.id !== skip && q.room === room && meet(b, deskBox(q)))) return 'Orada masa var';
+  if (s.decor.some(q => q.id !== skip && q.room === room && DECOR[q.k].at === 'yer' && meet(b, decorBox(q)))) return 'Orada süs var';
+  return '';
+}
+// Boş masa numaralarının kurulacağı yerler. Hazır yeri tutulmuşsa odada ilk uygun boşluk.
+let placeKey = '', placeMap = null;
+function places(s, room) {
+  const near = q => q.room === room ? [q.k || q.slot, q.x, q.y, q.dir].join() : '', key = room + '|' + s.desks.map(near).join(';') + '|' + s.decor.map(near).join(';');
+  if (key === placeKey) return placeMap;
+  const map = new Map(), sim = { desks: s.desks.filter(d => d.room === room), decor: s.decor }, { w, d } = dims(room);
+  const put = (i, p) => { map.set(i, p); sim.desks = [...sim.desks, { id: -1 - i, room, slot: i, ...p }]; };
+  const free = []; for (let i = 0; i < slots(room); i++) if (!sim.desks.some(q => q.slot === i)) free.push(i);
+  const left = free.filter(i => { const p = spot(room, i); if (blocked(sim, room, p)) return true; put(i, p); return false; });
+  scan: for (const i of left) {
+    for (let y = 0.2; y < d; y += 0.25) for (let x = 0.2; x < w; x += 0.25) for (const dir of [0, 3]) { const p = { x: r2(x), y: r2(y), dir }; if (!blocked(sim, room, p)) { put(i, p); continue scan; } }
+    break;
+  }
+  placeKey = key; placeMap = map; return map;
+}
+function decorPlace(s, room, k) {
+  const D = DECOR[k], { w, d } = dims(room);
+  if (D.at === 'duvar') { for (const dir of [0, 1]) for (const z of [1.1, 0.6, 0.35]) for (let x = 0.3; x < Math.max(w, d); x += 0.2) { const p = { k, x: r2(x), y: z, dir }; if (!blocked(s, room, p)) return p; } return null; }
+  if (D.at === 'hali') return { k, x: r2((w - D.w) / 2), y: r2(Math.min(d - D.h - 0.1, d / 2)), dir: 0 };
+  // Duvar dibini sever, öbür süslerden uzak durur, ileride kurulacak masaların yerini boş bırakır.
+  const others = s.decor.filter(q => q.room === room && DECOR[q.k].at === 'yer').map(decorBox), later = [...places(s, room).values()].map(deskBox); let best = null, top = -Infinity;
+  for (const dir of [0, 1]) for (let y = 0.1; y < d; y += 0.2) for (let x = 0.1; x < w; x += 0.2) {
+    const p = { k, x: r2(x), y: r2(y), dir }; if (blocked(s, room, p)) continue;
+    const b = decorBox(p), far = Math.min(3, ...others.map(q => Math.hypot(q.x + q.w / 2 - b.x - b.w / 2, q.y + q.h / 2 - b.y - b.h / 2)));
+    const v = far - Math.min(b.x, b.y, w - b.x - b.w) * 1.5 - (later.some(q => meet(q, b)) ? 9 : 0) - dir * 0.1; if (v > top + 1e-9) { top = v; best = p; }
+  }
+  return best;
+}
+// Farklı süsler puan toplar; aynısından ikinci tane yalnız görüntüdür.
+const charm = (s, room) => Math.min(CHARM_MAX, [...new Set(s.decor.filter(q => q.room === room).map(q => q.k))].reduce((a, k) => a + DECOR[k].puan, 0));
+
+// Kir %5'i geçince yerde çöp olarak görünür. Çöpün payı süpürülünce kirden düşer.
+const junkWant = dirt => dirt < 5 ? 0 : 1 + Math.floor((dirt - 5) / 3.5);
+function junkSpot(s, room) {
+  const { w, d } = dims(room), list = s.desks.filter(q => q.room === room), solid = [...list.map(deskBox), ...s.decor.filter(q => q.room === room && DECOR[q.k].at === 'yer').map(decorBox), ...fixtures(room)];
+  let p = { x: 1.5, y: d - 0.5 };
+  for (let i = 0; i < 14; i++) {
+    const b = list.length && i < 10 ? deskBox(pick(s, list)) : null;
+    if (!b) p = { x: range(s, 0.4, w - 0.4), y: range(s, 0.4, d - 0.4) };
+    else if (rnd(s) < 0.5) p = { x: b.x + b.w + range(s, 0.2, 0.5), y: b.y + range(s, 0, b.h) };
+    else p = { x: b.x + range(s, 0, b.w), y: b.y + b.h + range(s, 0.2, 0.5) };
+    if (p.x > 0.25 && p.y > 0.25 && p.x < w - 0.25 && p.y < d - 0.25 && !solid.some(q => meet({ x: p.x - 0.15, y: p.y - 0.15, w: 0.3, h: 0.3 }, q))) break;
+  }
+  return { x: r2(clamp(p.x, 0.2, w - 0.2)), y: r2(clamp(p.y, 0.2, d - 0.2)) };
+}
+function syncJunk(s, room, drop) {
+  const R = s.rooms[room], n = junkWant(R.dirt);
+  while (R.junk.length < n) R.junk.push({ id: s.nextId++, k: Math.floor(rnd(s) * JUNK.length), ...junkSpot(s, room) });
+  if (drop && R.junk.length > n) R.junk.length = n;
+}
+// Taşınan eşyanın altında kalan çöp görünmez olmasın.
+function clearUnder(s, room, b) { for (const j of s.rooms[room].junk) if (meet({ x: j.x - 0.1, y: j.y - 0.1, w: 0.2, h: 0.2 }, b)) Object.assign(j, junkSpot(s, room)); }
+
+const newDesk = (s, room, slot, level = 0, at = spot(room, slot)) => ({ id: s.nextId++, room, slot, x: at.x, y: at.y, dir: at.dir, parts: Array(7).fill(level), wear: 0, st: 'ok', fix: 0, off: false, cust: 0 });
 
 function fresh(opt = {}) {
   const brand = opt.brand || { points: 0, perks: { sermaye: 0, indirim: 0, verim: 0, dayanik: 0 }, branches: [], runs: 0 };
   const s = {
     v: 1, seed: (opt.seed ?? Math.floor(Math.random() * 4294967296)) >>> 0, nextId: 1,
     money: 2500 + brand.perks.sermaye * 2500, debt: 0, rep: 20, sats: [], day: 1, min: OPEN, out: 23,
-    rooms: ROOMS.map((r, i) => ({ own: i === 0, shut: false, dirt: 0, temp: 22, ac: 0, rate: 100 })),
-    desks: [], cust: [], stock: {}, price: {}, known: {}, // known: 0 kapalı, 1 tanıtıldı, 2 sipariş edildi
+    rooms: ROOMS.map((r, i) => ({ own: i === 0, shut: false, dirt: 0, temp: 22, ac: 0, rate: 100, junk: [], wall: -1, floor: -1 })),
+    desks: [], decor: [], cust: [], stock: {}, price: {}, known: {}, // known: 0 kapalı, 1 tanıtıldı, 2 sipariş edildi
     incoming: [], auto: false,
     cap: 2000, capN: 0, fuse: false, fuseT: 0, guard: false, guardOwn: false, net: 0, night: false,
     staff: { temizlik: 0, servis: 0, teknik: 0 }, upg: { tabela: 0, yalitim: 0, depo: 0, jenerator: 0 }, waiterT: 0,
     power: 0, wages: 0, event: null, plan: null, lastEv: '', tour: null, tourDay: 0,
-    job: 0, defer: 0, deferDay: 0, goal: 0, lastArr: 0, today: newDay(), nets: [],
-    stat: { served: 0, upgraded: 0, tours: 0, vips: 0, visits: 0, earned: 0, trips: 0, fixed: 0, minutes: 0 },
+    job: 0, jobOn: false, defer: 0, deferDay: 0, goal: 0, lastArr: 0, today: newDay(), nets: [],
+    stat: { served: 0, upgraded: 0, tours: 0, vips: 0, visits: 0, earned: 0, trips: 0, fixed: 0, minutes: 0, swept: 0 },
     log: [], report: null, brand
   };
   for (const f of FOOD) { s.stock[f.id] = 0; s.price[f.id] = f.sell; s.known[f.id] = f.rep ? 0 : 2; }
@@ -230,7 +352,7 @@ function conditions(s, c, d) {
     clean: clamp(1 - Math.max(0, R.dirt - 8) / 75, 0, 1),
     net: netQuality(s),
     temp: clamp(1 - Math.max(0, R.temp - 25.5) * 0.2 - Math.max(0, 18 - R.temp) * 0.2, 0, 1),
-    comfort: clamp(0.4 + (d.parts[5] * 0.7 + d.parts[6] * 0.3) * 0.07, 0, 1),
+    comfort: clamp(0.4 + (d.parts[5] * 0.7 + d.parts[6] * 0.3) * 0.07 + charm(s, d.room) * 0.02, 0, 1),
     noise: clamp(1.1 - busy(s, d.room) * 0.1 + d.parts[4] * 0.025 + s.upg.yalitim * 0.18 + (ROOMS[d.room].quiet ? 0.3 : 0), 0, 1)
   };
   const w = { perf: 25, price: 15, clean: 15, net: 15, temp: 12, comfort: 10, noise: 8 };
@@ -451,7 +573,8 @@ function stepRooms(s) {
   for (let i = 0; i < ROOMS.length; i++) {
     const R = s.rooms[i], D = ROOMS[i]; if (!R.own) continue;
     const b = busy(s, i), k = D.cool ? 0.15 : D.roof ? 0.8 : 0.4;
-    R.dirt = Math.min(100, R.dirt + b * (late(s) ? 0.036 : 0.018) * (60 / Math.max(40, D.m2)) ** 0.5);
+    R.dirt = Math.min(100, R.dirt + b * (late(s) ? 0.022 : 0.011) * (60 / Math.max(40, D.m2)) ** 0.5);
+    syncJunk(s, i, s.staff.temizlik > 0);
     const heat = on ? (roomWatts(s, i) - R.ac * 250) / (D.m2 * 7) + b * 0.15 : 0;
     const want = Math.max(20, 21 + (s.out - 21) * k + heat - (on ? R.ac * 4 : 0));
     R.temp += (want - R.temp) * 0.02;
@@ -493,7 +616,7 @@ function begin(s, k) {
   const day = closeAt(s) - s.min;
   const e = { k, on: true, t: day, safe: false };
   if (k === 'kesinti') { e.on = false; e.t = 45; say(s, 'Dağıtım şirketi haber verdi: 45 dakika sonra elektrik kesilecek.', 'warn'); }
-  if (k === 'denetim') { e.on = false; e.t = 120; say(s, 'Belediye 2 saat sonra denetime geliyor. Lekeleri temizle, yükü ve sıcaklığı düşür.', 'warn'); }
+  if (k === 'denetim') { e.on = false; e.t = 120; say(s, 'Belediye 2 saat sonra denetime geliyor. Yerleri süpür, yükü ve sıcaklığı düşür.', 'warn'); }
   if (k === 'rakip') say(s, 'Karşı sokaktaki kafe bugün yarı fiyatına. Müşteri azalacak.', 'warn');
   if (k === 'hat') { e.t = s.staff.teknik ? 90 : 180; say(s, 'İnternet hattı arızalı, bağlantı yavaşladı.', 'warn'); }
   if (k === 'sicak') { s.out = 34; say(s, 'Sıcak dalgası geldi: dışarısı 34 °C.', 'warn'); }
@@ -620,12 +743,14 @@ function order(s, id, n) {
   return '';
 }
 const act = {
-  buySet(s, room, slot, level) {
+  buySet(s, room, slot, level, at) {
     if (!s.rooms[room]?.own || s.rooms[room].shut) return 'Bu alan kapalı';
     if (!(slot >= 0 && slot < slots(room)) || s.desks.some(d => d.room === room && d.slot === slot)) return 'Bu yer dolu';
     if (!(level >= 0 && level < 15)) return 'Böyle bir set yok';
+    at = at || places(s, room).get(slot); if (!at) return 'Masaya yer kalmadı. Yerleşimden süs ya da masa kaydır.';
+    const no = blocked(s, room, at); if (no) return no;
     const cost = setPrice(s, level); if (s.money < cost) return NO_MONEY;
-    spend(s, cost, 'gear'); s.desks.push(newDesk(s, room, slot, level));
+    spend(s, cost, 'gear'); s.desks.push(newDesk(s, room, slot, level, at)); clearUnder(s, room, deskBox(at));
     say(s, `${ROOMS[room].name} ${slot + 1}. masa kuruldu.`, 'good'); return '';
   },
   upgrade(s, id, type, level) {
@@ -672,9 +797,54 @@ const act = {
     if (!sellFood(s, c, tip)) return 'Bu ürün bitti';
     c.mood += quick ? 4 : 2; s.stat.served++; return '';
   },
-  clean(s, room) {
-    const R = s.rooms[room]; if (!R || R.dirt < 1) return 'Oda temiz';
-    R.dirt = Math.max(0, R.dirt - 12); emit('clean'); return '';
+  // Süpürülen her çöp, kirin kendine düşen payını götürür. Son çöp giderse oda tertemiz olur.
+  sweep(s, room, id) {
+    const R = s.rooms[room], i = R ? R.junk.findIndex(j => j.id === id) : -1; if (i < 0) return 'Orada çöp yok';
+    R.dirt = R.junk.length === 1 ? 0 : R.dirt * (1 - 1 / R.junk.length); R.junk.splice(i, 1); s.stat.swept++;
+    if (!R.junk.length) for (const c of s.cust) if (c.st === 'sit' && c.room === room) c.mood += 2;
+    emit(R.junk.length ? 'clean' : 'good'); return '';
+  },
+  // Masa ya da süs taşır, çevirir.
+  move(s, id, x, y, dir) {
+    const d = s.desks.find(q => q.id === id), q = d || s.decor.find(v => v.id === id); if (!q) return 'Eşya bulunamadı';
+    const p = { x: r2(x), y: r2(y), dir: Math.round(dir) }; if (q.k) p.k = q.k;
+    if (![x, y].every(Number.isFinite) || !(p.dir >= 0 && p.dir < (q.k ? 2 : 4))) return 'Geçersiz yer';
+    const no = blocked(s, q.room, p, id); if (no) return no;
+    q.x = p.x; q.y = p.y; q.dir = p.dir; if (!q.k || DECOR[q.k].at === 'yer') clearUnder(s, q.room, q.k ? decorBox(q) : deskBox(q)); return '';
+  },
+  turn(s, id) {
+    const q = s.desks.find(v => v.id === id) || s.decor.find(v => v.id === id); if (!q) return 'Eşya bulunamadı';
+    const n = q.k ? 2 : 4, box = q.k ? decorBox : deskBox;
+    if (q.k && DECOR[q.k].at === 'duvar') { // öbür duvara as
+      for (const z of [q.y, 0.6, 0.35]) for (let x = 0.2; x < 13; x += 0.2) if (!act.move(s, id, x, z, 1 - q.dir)) return '';
+      return 'Öbür duvarda yer yok';
+    }
+    for (let k = 1; k < n; k++) { // merkezinden döner; sığmazsa en yakın boşluğa kayar
+      const dir = (q.dir + k) % n, a = box(q), b = box({ ...q, dir }), x = q.x + (a.w - b.w) / 2, y = q.y + (a.h - b.h) / 2;
+      for (const r of [0, 0.1, 0.2, 0.35, 0.5]) for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (!act.move(s, id, x + i * r, y + j * r, dir)) return '';
+    }
+    return 'Çevirmek için yer dar';
+  },
+  buyDecor(s, room, k) {
+    if (!Object.hasOwn(DECOR, k)) return 'Böyle bir süs yok';
+    if (!s.rooms[room]?.own) return 'Bu alan senin değil';
+    if (room === 6 && DECOR[k].at === 'duvar') return 'Çatıda duvar yok';
+    if (s.decor.filter(q => q.room === room).length >= DECOR_MAX) return `Bir odaya en çok ${DECOR_MAX} süs sığar`;
+    if (s.money < DECOR[k].price) return NO_MONEY;
+    const p = decorPlace(s, room, k); if (!p) return 'Bu süse yer kalmadı';
+    spend(s, DECOR[k].price, 'gear'); s.decor.push({ id: s.nextId++, room, ...p }); clearUnder(s, room, DECOR[k].at === 'yer' ? decorBox(p) : { x: 0, y: 0, w: 0, h: 0 }); return '';
+  },
+  sellDecor(s, id) {
+    const q = s.decor.find(v => v.id === id); if (!q) return 'Süs bulunamadı';
+    const n = Math.round(DECOR[q.k].price / 2); s.money += n; s.today.gear -= n; s.decor = s.decor.filter(v => v !== q); return '';
+  },
+  paint(s, room, part, i) {
+    if (!['wall', 'floor'].includes(part) || !(i >= -1 && i < 7)) return 'Böyle bir renk yok';
+    const R = s.rooms[room], cost = i < 0 ? 0 : part === 'wall' ? WALL_COST : FLOOR_COST;
+    if (!R.own) return 'Bu alan senin değil';
+    if (R[part] === i) return 'Zaten bu seçili';
+    if (s.money < cost) return NO_MONEY;
+    spend(s, cost, 'gear'); R[part] = i; return '';
   },
   order,
   setPrice(s, id, v) { const f = FOOD.find(x => x.id === id); if (!f) return 'Ürün yok'; s.price[id] = clamp(Math.round(v), f.buy, f.sell * 2); return ''; },
@@ -706,10 +876,16 @@ const act = {
   hire(s, k) { if (s.staff[k] >= STAFF_MAX) return 'Bu işte yeterince personel var'; if (s.money < STAFF[k].wage) return NO_MONEY; s.staff[k]++; return ''; },
   fire(s, k) { if (!s.staff[k]) return 'Çalışan yok'; s.staff[k]--; if (!s.staff.servis) s.auto = false; return ''; },
   canJob: s => s.money < 1500 || s.debt > 0,
-  job(s) {
+  // Tur başlarken bekleme de başlar: yarıda bırakıp yeniden denemek işe yaramaz.
+  startJob(s) {
     if (!act.canJob(s)) return 'Ek iş yalnız paran azken açılır';
     if (s.job > 0) return 'Yeni iş henüz gelmedi';
-    const n = r5(range(s, 250, 750)); earn(s, n, 'other'); s.job = 240; say(s, `Kargo dağıtıp ${n} TL kazandın.`, 'good'); return '';
+    s.job = 240; s.jobOn = true; return '';
+  },
+  jobPay: skill => r5(50 + 700 * clamp(Number.isFinite(skill) ? skill : 0, 0, 1)),
+  endJob(s, skill) { // skill: dağıtımın başarısı, 0-1
+    if (!s.jobOn) return 'Süren bir dağıtım yok';
+    const n = act.jobPay(skill); s.jobOn = false; earn(s, n, 'other'); say(s, `Kargo dağıtıp ${n} TL kazandın.`, 'good'); return '';
   },
   deferBills(s) {
     if (s.day < s.deferDay) return `Yeniden erteleme ${s.deferDay}. günde açılır`;
@@ -779,7 +955,7 @@ function restore(raw) {
   s.money = int(o.money, 0, 1e12, 2500); s.debt = int(o.debt, 0, 1e12, 0); s.rep = num(o.rep, 0, 1e7, 20);
   s.day = int(o.day, 1, 1e6, 1); s.night = o.night === true; s.min = int(o.min, OPEN, closeAt(s) - 1, OPEN); s.out = num(o.out, 0, 45, 23);
   s.sats = Array.isArray(o.sats) ? o.sats.slice(-40).map(v => int(v, 0, 100, 70)) : [];
-  s.rooms.forEach((r, i) => { const q = obj(o.rooms[i]); r.own = i === 0 || q.own === true; r.shut = i > 0 && q.shut === true; r.dirt = num(q.dirt, 0, 100, 0); r.temp = num(q.temp, 0, 60, 22); r.ac = int(q.ac, 0, 5, 0); r.rate = int(q.rate, 60, 160, 100); });
+  s.rooms.forEach((r, i) => { const q = obj(o.rooms[i]); r.own = i === 0 || q.own === true; r.shut = i > 0 && q.shut === true; r.dirt = num(q.dirt, 0, 100, 0); r.temp = num(q.temp, 0, 60, 22); r.ac = int(q.ac, 0, 5, 0); r.rate = int(q.rate, 60, 160, 100); r.wall = int(q.wall, -1, 6, -1); r.floor = int(q.floor, -1, 6, -1); });
   const used = new Set(), ids = new Set();
   s.desks = [];
   for (const q of o.desks) {
@@ -787,9 +963,23 @@ function restore(raw) {
     if (room < 0 || slot < 0 || slot >= slots(room) || !s.rooms[room].own || used.has(room * 100 + slot) || !id || ids.has(id)) continue;
     used.add(room * 100 + slot); ids.add(id);
     const st = ['ok', 'broken', 'fixing'].includes(d.st) ? d.st : 'ok';
-    s.desks.push({ id, room, slot, parts: TYPES.map((_, i) => int(obj(d.parts)[i], 0, 14, 0)), wear: num(d.wear, 0, 100, 0), st, fix: int(d.fix, 0, 60, 0), fixT: int(d.fixT, 1, 60, 60), auto: d.auto === true, off: d.off === true, cust: 0 });
+    const p = spot(room, slot), at = { x: r2(num(d.x, 0, 20, p.x)), y: r2(num(d.y, 0, 20, p.y)), dir: int(d.dir, 0, 3, 0) };
+    s.desks.push({ id, room, slot, ...at, parts: TYPES.map((_, i) => int(obj(d.parts)[i], 0, 14, 0)), wear: num(d.wear, 0, 100, 0), st, fix: int(d.fix, 0, 60, 0), fixT: int(d.fixT, 1, 60, 60), auto: d.auto === true, off: d.off === true, cust: 0 });
   }
   if (!s.desks.length) throw new Error('Kayıtta masa bulunamadı');
+  for (const d of s.desks) if (blocked(s, d.room, d, d.id)) { // üst üste ya da oda dışında: boş bir yere al
+    const rest = { desks: s.desks.filter(q => q !== d), decor: [] }; Object.assign(d, places(rest, d.room).get(d.slot) || spot(d.room, d.slot));
+  }
+  if (Array.isArray(o.decor)) for (const v of o.decor.slice(0, 120)) {
+    const q = obj(v), id = int(q.id, 1, 1e12, 0), room = int(q.room, 0, 6, -1);
+    if (!id || ids.has(id) || room < 0 || !s.rooms[room].own || typeof q.k !== 'string' || !Object.hasOwn(DECOR, q.k) || s.decor.filter(x => x.room === room).length >= DECOR_MAX) continue;
+    const p = { k: q.k, x: r2(num(q.x, 0, 20, -1)), y: r2(num(q.y, 0, 20, -1)), dir: int(q.dir, 0, 1, 0) };
+    if (!blocked(s, room, p)) { ids.add(id); s.decor.push({ id, room, ...p }); }
+  }
+  s.rooms.forEach((r, i) => {
+    const l = obj(o.rooms[i]).junk, { w, d } = dims(i); if (!r.own || !Array.isArray(l)) return;
+    for (const v of l.slice(0, junkWant(r.dirt) + 1)) { const q = obj(v), id = int(q.id, 1, 1e12, 0); if (id && !ids.has(id)) { ids.add(id); r.junk.push({ id, k: int(q.k, 0, JUNK.length - 1, 0), x: num(q.x, 0.2, w - 0.2, 1), y: num(q.y, 0.2, d - 0.2, 1) }); } }
+  });
   s.cust = [];
   if (Array.isArray(o.cust)) for (const q of o.cust.slice(0, 80)) {
     const c = obj(q), id = int(c.id, 1, 1e12, 0), d = s.desks.find(x => x.id === c.desk);
@@ -799,6 +989,7 @@ function restore(raw) {
     s.cust.push({ id, type: c.type, look: int(c.look, 0, 999, 1), nerve: num(c.nerve, 0.5, 1.5, 1), group: c.group === true, st: c.st, t: int(c.t, 0, 1e4, 0), T: 7, room: d.room, desk: d.id, hours, left: num(c.left, 0, hours * 60, 30), mood: num(c.mood, -40, 40, 0), sum: num(c.sum, 0, 1e6, 0), n: int(c.n, 0, 1e4, 0), next: int(c.next, 0, 500, 30), order: f ? { id: f.id, t: int(c.order.t, 0, 60, 0) } : null, face: num(c.face, 0, 120, 70), paid: num(c.paid, 0, 1e7, 0) });
   }
   s.nextId = Math.max(int(o.nextId, 1, 1e12, 1), Math.max(...ids) + 1);
+  for (let i = 0; i < ROOMS.length; i++) if (s.rooms[i].own) syncJunk(s, i);
   for (const f of FOOD) { s.stock[f.id] = int(obj(o.stock)[f.id], 0, 160, 0); s.price[f.id] = int(obj(o.price)[f.id], f.buy, f.sell * 2, f.sell); s.known[f.id] = int(obj(o.known)[f.id], 0, 2, s.rep >= f.rep ? 2 : 0); }
   if (Array.isArray(o.incoming)) s.incoming = o.incoming.slice(0, 40).filter(i => FOOD.some(f => f.id === obj(i).id)).map(i => ({ id: i.id, n: int(i.n, 1, 160, 1), t: int(i.t, 1, 60, 30) }));
   s.capN = int(o.capN, 0, 60, 0); s.cap = 2000 + 3000 * s.capN; s.net = int(o.net, 0, NET.length - 1, 0);
@@ -824,6 +1015,7 @@ return {
   TYPES, PRICE, NAMES, WATTS, ROOMS, FOOD, CUST, NET, STAFF, STAFF_MAX, UPG, PERKS, PERK_MAX, GOALS, EVENTS, OPEN, PRESTIGE_REP, PRESTIGE_ROOMS, GUARD_COST,
   fresh, step, act, save, restore, prestige, prestigePoints, branchIncome, listen: f => { listener = f; },
   score, fee, suggested, gear, setPrice, upgradeCost, resale, slots, stars, staffCount, wagesPerDay, rentPerDay, closeAt, capCost, acCost,
+  DECOR, DECOR_MAX, CHARM_MAX, WALL_COST, FLOOR_COST, JUNK, WALL, dims, spot, places, blocked, deskBox, decorBox, deskPoint, charm, fixtures,
   stockCap, saving, outage, powered, usable, load, roomWatts, busy, netCap, netQuality, foodOpen, conditions, demand, priceOdds, fame, nightCost, coming, inspectChecks, r5
 };
 })();

@@ -55,3 +55,39 @@ test('yeni ürün hediye stokla açılır, sipariş verilmeden istenmez', () => 
   for (const f of ['su', 'kola', 'tost']) s.stock[f] = 160; s.today.missing = 0; run(s, 700); assert.equal(s.today.missing, 0); assert.equal(C.restore(C.save(s)).known.cay, 1);
 });
 test('yük koruması satın alınmadan açılmaz', () => { const s = rich(); assert.ok(A.toggleGuard(s)); assert.equal(s.guard, false); assert.equal(A.buyGuard(s), ''); assert.equal(s.guard, true); assert.equal(A.toggleGuard(s), ''); assert.equal(C.restore(C.save(s)).guardOwn, true); });
+
+// Yerleşim, süs, süpürge, kargo
+const apart = s => { for (const d of s.desks) assert.equal(C.blocked(s, d.room, d, d.id), '', 'masa ' + d.id); for (const q of s.decor) assert.equal(C.blocked(s, q.room, q, q.id), '', q.k); };
+test('masa taşınır ve çevrilir, üst üste ya da oda dışına konmaz', () => {
+  const s = rich(); A.buySet(s, 0, 1, 0); const [a, b] = s.desks;
+  assert.equal(A.move(s, a.id, 0.5, 3.6, 2), ''); assert.deepEqual([a.x, a.y, a.dir], [0.5, 3.6, 2]);
+  for (const v of [[b.x, b.y, 0], [-3, 1, 0], [99, 1, 0], [NaN, 1, 0], [1, 1, 9]]) { const k = C.save(s); assert.ok(A.move(s, a.id, ...v), v.join()); assert.equal(C.save(s), k); }
+  const seen = new Set([b.dir]); for (let i = 0; i < 4; i++) { assert.equal(A.turn(s, b.id), ''); seen.add(b.dir); } assert.equal(seen.size, 4); apart(s);
+});
+test('bütün odalar bütün masaları alır, süsler çakışmaz ve kayıtta kalır', () => {
+  const s = rich(); for (let r = 1; r < 7; r++) A.buyRoom(s, r); s.money = 5e6;
+  for (let r = 0; r < 7; r++) { for (let i = r ? 0 : 1; i < C.slots(r); i++) assert.equal(A.buySet(s, r, i, 0), '', r + '/' + i); for (const k in C.DECOR) A.buyDecor(s, r, k); assert.ok(s.decor.filter(q => q.room === r).length <= C.DECOR_MAX); assert.ok(C.charm(s, r) <= C.CHARM_MAX); }
+  apart(s); const t = C.restore(C.save(s)), g = v => [v.desks.map(d => [d.id, d.x, d.y, d.dir]), v.decor]; assert.deepEqual(g(t), g(s));
+});
+test('her süs alınıp çevrilebilir, satınca yarısı döner', () => {
+  for (const k in C.DECOR) { const s = rich(), m = s.money; assert.equal(A.buyDecor(s, 0, k), '', k); const q = s.decor[0]; assert.equal(s.money, m - C.DECOR[k].price); assert.equal(A.turn(s, q.id), '', k); assert.equal(q.dir, 1); apart(s); assert.equal(A.sellDecor(s, q.id), ''); assert.equal(s.money, m - C.DECOR[k].price + Math.round(C.DECOR[k].price / 2)); assert.equal(s.decor.length, 0); }
+});
+test('süs konforu artırır, boya bir kez ödenir', () => {
+  const s = rich(), n = C.charm(s, 0); A.buyDecor(s, 0, 'kaktus'); assert.equal(C.charm(s, 0), n + 1); A.buyDecor(s, 0, 'kaktus'); assert.equal(C.charm(s, 0), n + 1);
+  const m = s.money; assert.equal(A.paint(s, 0, 'wall', 3), ''); assert.ok(A.paint(s, 0, 'wall', 3)); assert.equal(s.money, m - C.WALL_COST); assert.equal(A.paint(s, 0, 'wall', -1), ''); assert.ok(A.paint(s, 0, 'dirt', 1)); assert.ok(A.paint(s, 0, 'floor', 7));
+});
+test('çöp %5 kirden sonra görünür, süpürdükçe azalır', () => {
+  const s = rich(4); while (s.rooms[0].dirt < 4.9) { C.step(s); assert.equal(s.rooms[0].junk.length, s.rooms[0].dirt < 5 ? 0 : 1); }
+  while (s.rooms[0].junk.length < 3) C.step(s); let d = s.rooms[0].dirt;
+  while (s.rooms[0].junk.length) { assert.equal(A.sweep(s, 0, s.rooms[0].junk[0].id), ''); assert.ok(s.rooms[0].dirt < d); d = s.rooms[0].dirt; } assert.equal(d, 0); assert.ok(A.sweep(s, 0, 1));
+});
+test('kargo kazancı başarıyla orantılı, bir tur bir kez ödenir', () => {
+  assert.ok(A.jobPay(0) < A.jobPay(0.5) && A.jobPay(0.5) < A.jobPay(1)); assert.equal(A.jobPay(NaN), A.jobPay(0)); assert.equal(A.jobPay(9), A.jobPay(1));
+  const s = C.fresh(); assert.ok(A.startJob(s)); s.money = 100; assert.ok(A.endJob(s, 1)); assert.equal(A.startJob(s), ''); assert.ok(A.startJob(s)); assert.equal(A.endJob(s, 1), ''); assert.equal(s.money, 100 + A.jobPay(1)); assert.ok(A.endJob(s, 1));
+});
+test('yerleşimi olmayan eski kayıt ve üst üste masalı kayıt açılır', () => {
+  const s = play(5, 14).s, o = JSON.parse(C.save(s)), v = o.s || o.state || o;
+  for (const d of v.desks) { delete d.x; delete d.y; delete d.dir; } delete v.decor; delete v.jobOn; delete v.stat.swept; for (const r of v.rooms) { delete r.junk; delete r.wall; delete r.floor; }
+  const t = C.restore(JSON.stringify(o)); assert.equal(t.desks.length, s.desks.length); assert.equal(t.money, s.money); apart(t); run(t, 900); finite(t);
+  for (const d of v.desks) { d.x = 1; d.y = 1; d.dir = 0; } const u = C.restore(JSON.stringify(o)); assert.equal(u.desks.length, s.desks.length); apart(u);
+});

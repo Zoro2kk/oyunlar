@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 0.3.0 (2026-12-25)
+
+- **Dışarısı:** sokak katlarının çevresinde kasaba, üst katlarda ve çatıda bulutlar var. Akşam olunca pencereler ve lambalar yanar.
+- **Yerleşim:** masalar sürüklenerek taşınır, dört yöne çevrilir. Bu sırada zaman durur; sığmayan yer kırmızı görünür.
+- **Temizlik:** kir %5'i geçince masaların yanında şişe, kutu ve cips paketi birikir. Kasanın yanındaki süpürgeyle, üstlerinden geçerek süpürülür.
+- **Kargo:** "Çalış" artık bir mini oyun. Motorla geçerken 8 paketi doğru anda atarsın, kazanç isabete göre 50 ile 750 TL arasındadır.
+- **Süs:** yeni sekmede cam, saksı, akvaryum, neon, halı gibi 20 süs, 7 duvar ve 7 zemin rengi var. Farklı süsler müşterinin konforunu artırır.
+- 0.2.0 kayıtları açılır; masalar eski yerlerinde başlar.
+
 ## 0.2.0 (2026-12-25)
 
 Denge:

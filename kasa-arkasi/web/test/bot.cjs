@@ -13,7 +13,7 @@ function play(seed, days, opt = {}) {
     if (opt.idle) continue;
     if (s.stat.minutes % 12 === 0) { // üç saniyede bir hamle
       const c = s.cust.find(x => x.order); if (c) act.serve(s, c.id);
-      const dirty = s.rooms.findIndex(r => r.dirt > 12); if (dirty >= 0 && !opt.noClean) act.clean(s, dirty);
+      const dirty = s.rooms.findIndex(r => r.junk.length); if (dirty >= 0 && !opt.noClean) act.sweep(s, dirty, s.rooms[dirty].junk[0].id); // hamle başına bir çöp
       if (s.fuse) act.resetFuse(s);
       for (const d of s.desks) if (d.st === 'broken' || (d.wear > 45 && !d.cust && d.st === 'ok')) { act.repair(s, d.id); break; }
     }
