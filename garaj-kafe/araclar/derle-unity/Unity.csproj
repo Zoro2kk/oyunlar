@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unity açmadan sunum kodunu derler: dotnet build -p:Katman=Dunya  ya da  Arayuz -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><LangVersion>9.0</LangVersion><AssemblyName>Kafe.$(Katman)</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS0649;CS0169</NoWarn>
+    <UnityData>C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Managed\UnityEngine</UnityData><Paket>$(MSBuildThisFileDirectory)..\..\Library\ScriptAssemblies</Paket>
+    <BaseIntermediateOutputPath>obj\$(Katman)\</BaseIntermediateOutputPath><OutputPath>bin\$(Katman)\</OutputPath></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Assets\Ortak\**\*.cs" /><Compile Include="..\..\Assets\$(Katman)\**\*.cs" Exclude="..\..\Assets\$(Katman)\**\Editor\**" />
+    <ProjectReference Include="..\derle\Motor.csproj" />
+    <Reference Include="$(UnityData)\UnityEngine*.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Paket)\Unity.InputSystem.dll;$(Paket)\Unity.RenderPipelines.Core.Runtime.dll;$(Paket)\Unity.RenderPipelines.Universal.Runtime.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

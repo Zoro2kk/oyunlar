@@ -1,0 +1,6 @@
+using System.Text; using UnityEngine; using UnityEditor; using Kafe.Dunya;
+public static class Model
+{
+    public static string Dok(string suz) { var s = new StringBuilder(); foreach (var g in Resources.LoadAll<GameObject>("Modeller")) { if (suz != "" && !g.name.Contains(suz)) continue; var i = Object.Instantiate(g); var b = TestKancasi.Sinir(i); int tri = 0; foreach (var f in i.GetComponentsInChildren<MeshFilter>()) for (int k = 0; k < f.sharedMesh.subMeshCount; k++) tri += (int)f.sharedMesh.GetIndexCount(k) / 3; s.Append($"\n{g.name} min{b.min.ToString("F2")} max{b.max.ToString("F2")} tri{tri} :"); if (suz != "") Alt(i.transform, s, 1); else foreach (Transform c in i.transform) if (c.childCount > 0 || !c.name.StartsWith(g.name)) s.Append(' ').Append(c.name); Object.DestroyImmediate(i); } return s.ToString(); }
+    static void Alt(Transform t, StringBuilder s, int d) { foreach (Transform c in t) { var m = c.GetComponent<MeshFilter>(); s.Append($"\n{new string(' ', d * 2)}{c.name} p{c.position.ToString("F3")} r{c.eulerAngles.ToString("F0")} s{c.lossyScale.x:F2} {(m ? "lb" + m.sharedMesh.bounds.size.ToString("F3") : "")} {(c.GetComponent<Renderer>() ? string.Join(",", System.Array.ConvertAll(c.GetComponent<Renderer>().sharedMaterials, x => x ? x.name : "null")) : "")}"); Alt(c, s, d + 1); } }
+}

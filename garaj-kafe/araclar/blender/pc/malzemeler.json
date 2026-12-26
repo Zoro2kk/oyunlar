@@ -1,0 +1,379 @@
+{
+ "pc_bej": {
+  "renk_srgb": [
+   205,
+   190,
+   148
+  ],
+  "metalik": 0,
+  "puruz": 0.55,
+  "puruzsuz": 0.45,
+  "doku": 1,
+  "boy": 0.5
+ },
+ "pc_bejsac": {
+  "renk_srgb": [
+   203,
+   196,
+   172
+  ],
+  "metalik": 0.0,
+  "puruz": 0.5,
+  "puruzsuz": 0.5,
+  "doku": 1,
+  "boy": 0.5
+ },
+ "pc_siyahsac": {
+  "renk_srgb": [
+   34,
+   35,
+   38
+  ],
+  "metalik": 0.1,
+  "puruz": 0.45,
+  "puruzsuz": 0.55,
+  "doku": 1,
+  "boy": 0.5
+ },
+ "pc_galvaniz": {
+  "renk_srgb": [
+   172,
+   175,
+   178
+  ],
+  "metalik": 0.9,
+  "puruz": 0.42,
+  "puruzsuz": 0.58,
+  "doku": 1,
+  "boy": 0.25
+ },
+ "pc_icsac": {
+  "renk_srgb": [
+   84,
+   86,
+   91
+  ],
+  "metalik": 0.25,
+  "puruz": 0.48,
+  "puruzsuz": 0.52
+ },
+ "pc_delik": {
+  "renk_srgb": [
+   44,
+   45,
+   49
+  ],
+  "metalik": 0,
+  "puruz": 0.5,
+  "puruzsuz": 0.5,
+  "doku": 1,
+  "boy": 0.016,
+  "normal": 1
+ },
+ "pc_anakart1": {
+  "renk_srgb": [
+   58,
+   84,
+   40
+  ],
+  "metalik": 0,
+  "puruz": 0.42,
+  "puruzsuz": 0.58,
+  "doku": 1,
+  "boy": 0.27
+ },
+ "pc_anakart2": {
+  "renk_srgb": [
+   34,
+   37,
+   45
+  ],
+  "metalik": 0,
+  "puruz": 0.4,
+  "puruzsuz": 0.6,
+  "doku": 1,
+  "boy": 0.27
+ },
+ "pc_kart": {
+  "renk_srgb": [
+   30,
+   60,
+   35
+  ],
+  "metalik": 0,
+  "puruz": 0.42,
+  "puruzsuz": 0.58,
+  "doku": 1,
+  "boy": 1
+ },
+ "pc_etiket": {
+  "renk_srgb": [
+   128,
+   128,
+   128
+  ],
+  "metalik": 0,
+  "puruz": 0.45,
+  "puruzsuz": 0.55,
+  "doku": 1,
+  "boy": 1
+ },
+ "pc_tus": {
+  "renk_srgb": [
+   40,
+   40,
+   42
+  ],
+  "metalik": 0,
+  "puruz": 0.55,
+  "puruzsuz": 0.45,
+  "doku": 1,
+  "boy": 1
+ },
+ "pc_lazer": {
+  "renk_srgb": [
+   205,
+   204,
+   200
+  ],
+  "metalik": 0.9,
+  "puruz": 0.34,
+  "puruzsuz": 0.66,
+  "doku": 1,
+  "boy": 1
+ },
+ "pc_aluminyum": {
+  "renk_srgb": [
+   196,
+   199,
+   203
+  ],
+  "metalik": 0.95,
+  "puruz": 0.33,
+  "puruzsuz": 0.67
+ },
+ "pc_nikel": {
+  "renk_srgb": [
+   205,
+   204,
+   200
+  ],
+  "metalik": 0.95,
+  "puruz": 0.22,
+  "puruzsuz": 0.78
+ },
+ "pc_bakir": {
+  "renk_srgb": [
+   214,
+   128,
+   84
+  ],
+  "metalik": 0.95,
+  "puruz": 0.28,
+  "puruzsuz": 0.72
+ },
+ "pc_altin": {
+  "renk_srgb": [
+   226,
+   184,
+   92
+  ],
+  "metalik": 0.95,
+  "puruz": 0.3,
+  "puruzsuz": 0.7
+ },
+ "pc_koyumetal": {
+  "renk_srgb": [
+   58,
+   60,
+   66
+  ],
+  "metalik": 0.85,
+  "puruz": 0.38,
+  "puruzsuz": 0.62
+ },
+ "pc_kirmizimetal": {
+  "renk_srgb": [
+   158,
+   26,
+   30
+  ],
+  "metalik": 0.75,
+  "puruz": 0.35,
+  "puruzsuz": 0.65
+ },
+ "pc_siyah": {
+  "renk_srgb": [
+   24,
+   25,
+   27
+  ],
+  "metalik": 0,
+  "puruz": 0.5,
+  "puruzsuz": 0.5
+ },
+ "pc_gri": {
+  "renk_srgb": [
+   74,
+   76,
+   80
+  ],
+  "metalik": 0,
+  "puruz": 0.5,
+  "puruzsuz": 0.5
+ },
+ "pc_parlaksiyah": {
+  "renk_srgb": [
+   12,
+   12,
+   14
+  ],
+  "metalik": 0,
+  "puruz": 0.16,
+  "puruzsuz": 0.84
+ },
+ "pc_beyaz": {
+  "renk_srgb": [
+   232,
+   230,
+   222
+  ],
+  "metalik": 0,
+  "puruz": 0.45,
+  "puruzsuz": 0.55
+ },
+ "pc_kahve": {
+  "renk_srgb": [
+   92,
+   62,
+   40
+  ],
+  "metalik": 0,
+  "puruz": 0.5,
+  "puruzsuz": 0.5
+ },
+ "pc_mavi": {
+  "renk_srgb": [
+   36,
+   84,
+   168
+  ],
+  "metalik": 0,
+  "puruz": 0.45,
+  "puruzsuz": 0.55
+ },
+ "pc_kirmizi": {
+  "renk_srgb": [
+   190,
+   36,
+   32
+  ],
+  "metalik": 0,
+  "puruz": 0.45,
+  "puruzsuz": 0.55
+ },
+ "pc_sari": {
+  "renk_srgb": [
+   236,
+   190,
+   40
+  ],
+  "metalik": 0,
+  "puruz": 0.45,
+  "puruzsuz": 0.55
+ },
+ "pc_turuncu": {
+  "renk_srgb": [
+   232,
+   112,
+   30
+  ],
+  "metalik": 0,
+  "puruz": 0.45,
+  "puruzsuz": 0.55
+ },
+ "pc_yesil": {
+  "renk_srgb": [
+   48,
+   150,
+   90
+  ],
+  "metalik": 0,
+  "puruz": 0.45,
+  "puruzsuz": 0.55
+ },
+ "pc_mor": {
+  "renk_srgb": [
+   128,
+   92,
+   176
+  ],
+  "metalik": 0,
+  "puruz": 0.45,
+  "puruzsuz": 0.55
+ },
+ "pc_lastik": {
+  "renk_srgb": [
+   18,
+   18,
+   19
+  ],
+  "metalik": 0,
+  "puruz": 0.85,
+  "puruzsuz": 0.15
+ },
+ "pc_cam": {
+  "renk_srgb": [
+   26,
+   30,
+   36
+  ],
+  "metalik": 0,
+  "puruz": 0.06,
+  "puruzsuz": 0.94,
+  "alfa": 0.28
+ },
+ "pc_ekran": {
+  "renk_srgb": [
+   8,
+   9,
+   12
+  ],
+  "metalik": 0,
+  "puruz": 0.2,
+  "puruzsuz": 0.8
+ },
+ "pc_rgb_isik": {
+  "renk_srgb": [
+   30,
+   150,
+   255
+  ],
+  "metalik": 0,
+  "puruz": 0.4,
+  "puruzsuz": 0.6,
+  "isik": 2
+ },
+ "pc_led_isik": {
+  "renk_srgb": [
+   90,
+   255,
+   120
+  ],
+  "metalik": 0,
+  "puruz": 0.4,
+  "puruzsuz": 0.6,
+  "isik": 2
+ },
+ "pc_kirmizi_isik": {
+  "renk_srgb": [
+   255,
+   70,
+   50
+  ],
+  "metalik": 0,
+  "puruz": 0.4,
+  "puruzsuz": 0.6,
+  "isik": 2
+ }
+}

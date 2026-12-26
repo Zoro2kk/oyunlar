@@ -1,0 +1,7 @@
+{
+  "name": "Kafe.Motor",
+  "rootNamespace": "Kafe.Motor",
+  "references": [],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

@@ -1,0 +1,1 @@
+{ "name": "Kafe.Ortak", "rootNamespace": "Kafe.Ortak", "references": ["Kafe.Motor", "Unity.InputSystem"], "autoReferenced": true }

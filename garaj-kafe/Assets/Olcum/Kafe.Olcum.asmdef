@@ -1,0 +1,1 @@
+{ "name": "Kafe.Olcum", "rootNamespace": "Kafe.Olcum", "references": ["Kafe.Motor", "Kafe.Ortak", "Kafe.Dunya"], "autoReferenced": false }

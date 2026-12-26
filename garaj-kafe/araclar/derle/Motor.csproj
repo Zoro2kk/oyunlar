@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unity açmadan motorun Unity'nin C# sürümüyle derlendiğini sınar. -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><LangVersion>9.0</LangVersion><AssemblyName>Kafe.Motor</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="..\..\Assets\Motor\**\*.cs" /></ItemGroup>
+</Project>
