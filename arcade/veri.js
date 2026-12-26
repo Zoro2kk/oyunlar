@@ -44,6 +44,11 @@ window.KERKENEZ = {
     { ad: 'Zanis', oyunlar: [], github: 'https://github.com/keremcan0911-code' },
     { ad: 'Samuray', oyunlar: ['iz', 'garaj', 'kasa'], github: 'https://github.com/SamurayJax' }
   ],
+  // Siteye konmamış, indirilip denenen menüler. Liste boşsa bölüm sayfada hiç görünmez.
+  denemeler: [
+    { ad: 'Kuş Bakışı menüsü', metin: 'Her oyun, yukarıdan bakılan bir adada kendi yapısı olarak duruyor. Windows bilgisayarına kurulur, kısayolu masaüstüne gelir ve tarayıcında açılır.', resim: 'deneme-kus-bakisi.jpg', alt: 'Oyunların bir adada yapılar olarak durduğu menü',
+      adres: 'https://github.com/Zoro2kk/oyunlar/releases/download/menu-denemesi-v0.1.0/Kerkenez-Menu-Denemesi-0.1.0-Kurulum.exe', boyut: '12 MB', kod: 'https://github.com/Zoro2kk/oyunlar/tree/menu-denemeleri' }
+  ],
   yenilikler: [
     { tarih: '26 Aralık 2026', oyun: 'garaj', baslik: 'Garaj Kafe 0.1.0 çıktı', metin: 'İlk oynanabilir sürüm. Tek tıkla kurulur.' },
     { tarih: '24 Aralık 2026', oyun: 'iz', baslik: 'İZ 3.0.0-beta.5', metin: 'Odada konuk gemileri daha akıcı. FPS, ping ve bağlantı yolu görülebiliyor.' },

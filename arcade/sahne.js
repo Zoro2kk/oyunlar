@@ -210,6 +210,12 @@
   $('yenListe').innerHTML = yenilikler.map((y, i) => { const o = bul(y.oyun);
     return `<li class="d-${o.id}"><a href="#${o.id}" data-oyun="${o.id}"><span class="etiket" aria-hidden="true"><span class="oyun-adi">${kac(o.ad)}</span></span>${i ? '' : `<img src="${ON + o.resimler.at(-1)[0]}" alt="" width="1600" height="900" loading="lazy" decoding="async">`}<span class="yazi"><h3>${kac(y.baslik)}</h3><p>${kac(y.metin)}</p></span><time>${kac(y.tarih)}</time></a></li>`; }).join('');
 
+  /* Denemeler */
+  const denemeler = window.KERKENEZ.denemeler || [];
+  $('denemeler').hidden = !denemeler.length;
+  if (!denemeler.length) document.querySelectorAll('a[href="#denemeler"]').forEach(a => a.remove());
+  $('denListe').innerHTML = denemeler.map(d => `<li><img src="${ON + d.resim}" alt="${kac(d.alt)}" width="1440" height="650" loading="lazy" decoding="async"><div><h3>${kac(d.ad)}</h3><p>${kac(d.metin)}</p><p class="is"><a class="dugme" href="${kac(d.adres)}">İndir ve kur (${kac(d.boyut)})</a><a class="kod" href="${kac(d.kod)}" target="_blank" rel="noopener">Kaynak kodu</a></p><p class="uyari">Windows uyarı verirse önce “Ek bilgi”, sonra “Yine de çalıştır” seçeneğine bas.</p></div></li>`).join('');
+
   /* Yapımcılar */
   $('kisiler').innerHTML = yapimcilar.map((k, i) => `<button type="button" role="tab" id="k${i}" aria-controls="kisi">${kac(k.ad)}</button>`).join('');
   function kisiSec(i, odak) {
