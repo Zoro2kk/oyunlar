@@ -13,6 +13,15 @@ window.KERKENEZ = {
       dugme: { yazi: 'Oyna', adres: '../iz/?v=3.0.0-beta.5', indirme: false },
       not: 'Hesaplı Arena ve dereceli maçlar için ayrı sunucu gerekir.',
       rafResmi: 2, kapak: 'iz-cover.jpg', resimler: [['iz-30-menu.png', 'Maç kurma ekranı'], ['iz-30-oda.png', 'Arkadaş odası ve sohbet'], ['iz-30-yaris.png', 'Dört kişilik yarış'], ['iz-30-kariyer.png', 'Kariyer: gemi ve iz seçimi']] },
+    { id: 'ralli', ad: 'Sisli Geçit', altAd: 'Zoro Ralli', tur: '4×4 arazi yarışı', yer: 'Windows 64 bit', surum: '', durum: 'Oynanabilir',
+      renk: { zemin: '#101e23', vurgu: '#ffbe36', ad: '#f3f1df' }, odak: '70% 60%', odakDar: '73% 52%',
+      kisa: 'Çamurda hızını koru, yokuşta düşük vitese geç.',
+      uzun: 'Siyah 4×4’ün direksiyonuna geç ve 3 kilometrelik dağ etabında zamana karşı yarış. Şelalenin önündeki taşlı dereden geçerken su üstündeki kayalara dikkat et. Patika ikiye ayrıldığında hangi yoldan gideceğine sen karar ver.',
+      ozellik: ['Sürücü koltuğundan sabit görüş', 'İkiye ayrılan dağ patikaları', 'Beş şelale', 'Çamurda saplanma ve kurtarma', '4H ve 4L sürüş modları', 'Kişisel süre rekoru'],
+      kontrol: 'W gaz, S fren ve geri vites, A / D direksiyon. Boşluk fren, L düşük vites, F kurtarma, R yeniden başlatma, Esc ayarlar.',
+      dugme: { yazi: 'Windows için indir (34 MB)', adres: 'Sisli-Gecit-Windows.zip', indirme: true },
+      not: 'ZIP dosyasının tamamını bir klasöre çıkar. Klasördeki Ralli.exe dosyasını aç.',
+      kapak: 'ralli-selale.jpg', rafResmi: 1, resimler: [['ralli-camur.jpg', 'Çamurlu tırmanış'], ['ralli-selale.jpg', 'Şelale ve dere geçişi'], ['ralli-patika.jpg', 'Kayalık sırtın ardındaki yol ayrımı'], ['ralli-dere.jpg', 'Taşların arasından 39 cm derinlikte su geçişi']] },
     { id: 'garaj', ad: 'Garaj Kafe', altAd: '', tur: '3B yönetim', yer: 'Windows 10/11', surum: '0.1.0', durum: 'Geliştiriliyor',
       kisa: 'Dökük bir garajdan internet kafe çıkar.',
       uzun: 'Garajda yaşa, bilgisayarları parça parça topla, kendi internet kafeni kur. Arıza tamir et, borsada şansını dene, ekran kartlarınla kendi yapay zekânı eğit.',
@@ -40,7 +49,7 @@ window.KERKENEZ = {
       kapak: 'kasa-cover.jpg', resimler: [['kasa-salon.png', 'Süslenmiş salon'], ['kasa-yerlesim.png', 'Masa yerleşimi'], ['kasa-kargo.png', 'Kargo oyunu'], ['kasa-baslangic.png', 'Başlangıç']] }
   ],
   yapimcilar: [
-    { ad: 'Zoro', oyunlar: ['hotel', 'snow', 'iz'], github: 'https://github.com/Zoro2kk' },
+    { ad: 'Zoro', oyunlar: ['ralli', 'hotel', 'snow', 'iz'], github: 'https://github.com/Zoro2kk' },
     { ad: 'Zanis', oyunlar: [], github: 'https://github.com/keremcan0911-code' },
     { ad: 'Samuray', oyunlar: ['iz', 'garaj', 'kasa'], github: 'https://github.com/SamurayJax' }
   ],
@@ -50,6 +59,7 @@ window.KERKENEZ = {
       adres: 'https://github.com/Zoro2kk/oyunlar/releases/download/menu-denemesi-v0.1.0/Kerkenez-Menu-Denemesi-0.1.0-Kurulum.exe', boyut: '12 MB', kod: 'https://github.com/Zoro2kk/oyunlar/tree/menu-denemeleri' }
   ],
   yenilikler: [
+    { tarih: '27 Aralık 2026', oyun: 'ralli', baslik: 'Sisli Geçit Windows’ta', metin: 'Sürücü koltuğundan 3 kilometrelik dağ etabına çık. İki patikayı da dene, en iyi süreni bul.' },
     { tarih: '26 Aralık 2026', oyun: 'garaj', baslik: 'Garaj Kafe 0.1.0 çıktı', metin: 'İlk oynanabilir sürüm. Tek tıkla kurulur.' },
     { tarih: '24 Aralık 2026', oyun: 'iz', baslik: 'İZ 3.0.0-beta.5', metin: 'Odada konuk gemileri daha akıcı. FPS, ping ve bağlantı yolu görülebiliyor.' },
     { tarih: '24 Aralık 2026', oyun: 'iz', baslik: 'İZ 3.0.0-beta.4', metin: 'Her tur için hazır onayı, sohbetten oylama, internetsiz açılış.' },
