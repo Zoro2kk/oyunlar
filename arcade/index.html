@@ -1,97 +1,41 @@
 <!doctype html>
-<html lang="tr" class="d-iz">
+<html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kerkenez</title>
-<meta name="description" content="Zoro, Zanis ve Samuray’ın yaptığı oyunlar. Tarayıcıda oyna ya da bilgisayarına indir.">
-<meta name="theme-color" content="#150b45">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -4 44 44'%3E%3Cpath fill='%23ff4fc3' d='M8 2H17L10 34H1ZM18 16L31 2H40L24 18L34 34H23L17 23Z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:ital,wght@1,700&family=Limelight&family=Onest:wght@400..700&family=Titan+One&display=swap">
-<link rel="stylesheet" href="stil.css">
-<script src="veri.js"></script>
-<script src="dunya.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101315">
+<title>Kerkenez Arcade</title>
+<meta name="description" content="Kerkenez oyunlarını 3D keşfet. Zoro, Zanis ve Samuray'ın oyunları, ekran görüntüleri, kontrolleri ve kaynak kodları.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23d0ff53' d='M8 3h10l-7 34H1zM20 18 33 3h7L27 21l10 16H25L15 21z'/%3E%3C/svg%3E">
+<link rel="preload" href="vendor/baslik.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="galeri.css?v=1">
+<script defer src="veri.js?v=3d1"></script>
+<script defer src="galeri.js?v=1"></script>
 </head>
 <body>
-<a class="atla" href="#ayrinti">Oyunun ayrıntılarına geç</a>
-
-<header class="ust" id="ust">
-  <a class="marka" href="./" aria-label="Kerkenez, başa dön">
-    <svg viewBox="0 0 41 36" aria-hidden="true"><path d="M8 2H17L10 34H1ZM18 16L31 2H40L24 18L34 34H23L17 23Z"/></svg>
-    <span>Kerkenez</span>
-  </a>
-  <p class="ust-ad" id="ustAd" aria-hidden="true"></p>
-  <nav aria-label="Sayfa">
-    <a class="genis" href="#yenilikler">Yenilikler</a>
-    <a class="genis" href="#denemeler">Denemeler</a>
-    <a class="genis" href="#yapimcilar">Yapımcılar</a>
-    <a class="dugme kucuk" id="ustDugme" hidden></a>
-    <button type="button" class="menu-ac" popovertarget="menu" aria-label="Sayfa menüsü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
-  </nav>
+<header class="wrap">
+<a class="logo" href="#anasayfa" aria-label="Kerkenez Arcade ana sayfa"><svg viewBox="0 0 48 40" fill="currentColor"><path d="M1 4h25l-8 8H8zm9 11h13L9 37l3-14-6-8zm8 10L37 4h10L30 23l11 14H28z"/></svg>Kerkenez <span>Arcade</span></a>
+<nav><a href="#oyunlar">Oyunlar</a><a href="#yapimcilar">Yapımcılar</a><a href="#yenilikler">Yenilikler</a></nav>
+<a class="github" href="https://github.com/Zoro2kk/oyunlar/tree/main/arcade" target="_blank" rel="noopener"><b>&lt;/&gt;</b> <span>Site kodu</span> ↗</a>
 </header>
-<nav class="menu" id="menu" popover aria-label="Sayfa menüsü">
-  <a href="#ayrinti">Oyunun ayrıntıları</a>
-  <a href="#yenilikler">Yenilikler</a>
-  <a href="#denemeler">Denemeler</a>
-  <a href="#yapimcilar">Yapımcılar</a>
-</nav>
-
-<main>
-  <section class="sahne" id="sahne" aria-labelledby="ad">
-    <div class="perde"><img id="kapak" alt="" width="1774" height="887" fetchpriority="high"></div>
-    <div class="baslik">
-      <h1 class="ad" id="ad"></h1>
-      <p class="alt-ad" id="altAd"></p>
-    </div>
-    <div class="tanit">
-      <p class="kisa" id="kisa"></p>
-      <div class="eylem" id="eylem"></div>
-      <dl class="kunye" id="kunye"></dl>
-    </div>
-    <div class="raf-alani" id="rafAlani">
-      <ul class="raf" id="raf" aria-label="Oyun rafı"></ul>
-      <div class="suz" id="suz" role="group" aria-label="Rafı süz"></div>
-    </div>
-    <p class="gizli" id="duyuru" aria-live="polite"></p>
-  </section>
-
-  <section class="ayrinti" id="ayrinti" aria-label="Oyun ayrıntıları"></section>
-
-  <section class="bolum yenilikler" id="yenilikler" aria-labelledby="yenBas">
-    <h2 id="yenBas">Yenilikler</h2>
-    <ul id="yenListe"></ul>
-  </section>
-
-  <section class="bolum denemeler" id="denemeler" aria-labelledby="denBas" hidden>
-    <h2 id="denBas">Denemeler</h2>
-    <ul id="denListe"></ul>
-  </section>
-
-  <section class="bolum yapimcilar" id="yapimcilar" aria-labelledby="yapBas">
-    <h2 id="yapBas">Yapımcılar</h2>
-    <div class="kadro">
-      <div class="kisiler" id="kisiler" role="tablist" aria-labelledby="yapBas"></div>
-      <div class="kisi" id="kisi" role="tabpanel" tabindex="-1"></div>
-    </div>
-  </section>
+<main class="wrap">
+<section id="hero" aria-label="Oyun vitrini">
+<div class="sky" aria-hidden="true"><div class="sun"></div><div class="mount"></div><div class="mount near"></div></div>
+<div id="stage"><img id="fallback" alt=""><div id="model"></div></div>
+<div id="copy" aria-live="polite"></div>
+<div class="pager"><button aria-label="Önceki oyun" id="prev">←</button><div id="dots"></div><button aria-label="Sonraki oyun" id="next">→</button></div>
+<button id="rotate" hidden>⟳ &nbsp; 3D çevir</button>
+</section>
+<section id="detail" hidden></section>
+<section id="oyunlar">
+<div class="row"><h2>Oyunlar <sup>06</sup></h2><div id="filters" role="group" aria-label="Oyunları filtrele"></div></div>
+<div id="games"></div>
+</section>
+<section id="yapimcilar"><h2>Yapımcılar</h2><div id="people"></div></section>
+<section id="yenilikler"><h2>Yenilikler</h2><div id="news"></div></section>
+<section id="experiments"><h2>Menü denemeleri</h2><div id="labs"></div></section>
+<noscript>Oyunları görüntülemek için JavaScript’i etkinleştir.</noscript>
 </main>
-
-<footer class="bolum dip"><p id="dipYazi"></p><a href="#sahne">Rafa dön</a></footer>
-
-<dialog class="buyut" id="buyut" aria-label="Oyun resimleri">
-  <div class="serit" id="serit" tabindex="-1"></div>
-  <div class="buyut-alt">
-    <p id="buyutYazi" aria-live="polite"></p>
-    <button type="button" class="yuvarlak yakin-ac" id="yakin" aria-label="Resmi yakınlaştır" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 15.500 21 21M10 7v6M7 10h6"/><circle cx="10" cy="10" r="7"/></svg></button>
-    <button type="button" class="yuvarlak" id="onceki" aria-label="Önceki resim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
-    <button type="button" class="yuvarlak" id="sonraki" aria-label="Sonraki resim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
-    <button type="button" class="yuvarlak" id="kapat" aria-label="Resmi kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-  </div>
-</dialog>
-
-<noscript><p class="bolum">Bu sayfa oyunları göstermek için JavaScript kullanıyor. Tarayıcında açıp yeniden dene.</p></noscript>
-<script src="sahne.js"></script>
+<footer class="wrap">KERKENEZ &nbsp; / &nbsp; ARCADE <a href="#anasayfa">Başa dön ↑</a></footer>
+<dialog id="viewer" aria-label="Oyun görüntüleri"><button class="close" aria-label="Kapat">×</button><img alt=""><div><button aria-label="Önceki fotoğraf">←</button><span aria-live="polite"></span><button aria-label="Sonraki fotoğraf">→</button></div></dialog>
 </body>
 </html>

@@ -1,8 +1,3 @@
-/* Kerkenez'in bütün içeriği burada. Yollar arcade/ klasörüne göredir.
-   Yeni oyun: aşağıya bir kayıt ekle, kapağı (2:1) ve ekran görüntülerini (16:9) bu klasöre koy.
-   renk: { zemin, vurgu, ad } verirsen sayfa o oyunda bu renklere girer; altı haneli yazılır (#12343f).
-   Kendi yazı tipi ve deseni olan özel bir dünya istersen stil.css başındaki .d-... bloklarına bak.
-   gizli: true yazılan oyun hiçbir yerde görünmez. */
 window.KERKENEZ = {
   oyunlar: [
     { id: 'iz', ad: 'İZ', altAd: 'Neon Arena', tur: 'Arcade', yer: 'Tarayıcı ve telefon', surum: '3.0.0-beta.5', durum: 'Geliştiriliyor',
@@ -40,11 +35,11 @@ window.KERKENEZ = {
       uzun: 'İlk misafirini karşıla, odalarını yenile ve teras kafeni aç. Küçük bir oteli adım adım büyüt.',
       ozellik: ['Misafir karşılama', 'Oda yenileme', 'Lobi dekorasyonu', 'Teras kafe'], kontrol: '', dugme: null, not: 'Henüz oynanabilir sürümü yok.',
       kapak: 'hotel-cover.jpg', resimler: [['4-dekorlu-lobi.png', 'Dekorlu lobi'], ['2-oyun.png', 'Resepsiyon']] },
-    { id: 'kasa', gizli: true, ad: 'Kasa Arkası', altAd: '', tur: 'Yönetim', yer: 'Tarayıcı', surum: '0.3.0', durum: 'Geliştiriliyor',
+    { id: 'kasa', ad: 'Kasa Arkası', altAd: '', tur: 'Yönetim', yer: 'Tarayıcı', surum: '0.3.0', durum: 'Geliştiriliyor',
       renk: { zemin: '#22093f', vurgu: '#8ff0c8', ad: '#ffd9a0' }, odak: '50% 35%', odakDar: '78% 35%',
       kisa: 'Eski bir bilgisayardan mahallenin en iyi kafesine.',
       uzun: 'Eski bir bilgisayarla başla, mahallenin en iyi internet kafesini kur. Masaları istediğin gibi yerleştir, odaları süsle, çöpleri süpür. Para sıkışınca motora atlayıp kargo dağıt.',
-      ozellik: ['Masaları sürükleyip çevirme', '20 süs, duvar ve zemin renkleri', 'Süpürgeyle temizlik', 'Motorla kargo oyunu'], kontrol: '',
+      ozellik: ['Masaları sürükleyip çevirme', '20 süs, duvar ve zemin renkleri', 'Süpürgeyle temizlik', 'Motorla kargo oyunu'], kontrol: 'Ok tuşlarıyla masayı seç, Enter ile aç. T ile süpür. Yerleşim modunda eşyaları sürükle.',
       dugme: { yazi: 'Oyna', adres: '../kasa-arkasi/?v=0.3.0', indirme: false }, not: '',
       kapak: 'kasa-cover.jpg', resimler: [['kasa-salon.png', 'Süslenmiş salon'], ['kasa-yerlesim.png', 'Masa yerleşimi'], ['kasa-kargo.png', 'Kargo oyunu'], ['kasa-baslangic.png', 'Başlangıç']] }
   ],
