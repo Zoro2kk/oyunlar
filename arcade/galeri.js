@@ -1,90 +1,248 @@
 (() => {
 'use strict';
-const $=id=>document.getElementById(id), repo='https://github.com/Zoro2kk/oyunlar/tree/main/';
-const {oyunlar,yapimcilar,yenilikler,denemeler}=window.KERKENEZ;
-const games=['ralli','iz','garaj','snow','kasa','hotel'].map(id=>oyunlar.find(o=>o.id===id)).filter(Boolean);
-games.push(...oyunlar.filter(o=>!games.includes(o)&&!o.gizli));
-const tones={
- ralli:['#d2ff64','#faad62','#215254'],iz:['#78ffed','#ef4bc7','#391379'],
- garaj:['#ffae75','#ff884a','#6c2a45'],snow:['#c4fbff','#97dbfb','#245184'],
- kasa:['#72fbdc','#b571ff','#433494'],hotel:['#ffe390','#f47b93','#513255']};
-const links={ralli:'Sisli-Gecit-Unity.zip',iz:repo+'iz',garaj:repo+'garaj-kafe',kasa:repo+'kasa-arkasi'};
-const names=id=>yapimcilar.filter(p=>p.oyunlar.includes(id)).map(p=>p.ad).join(' & ');
-const game=id=>games.find(g=>g.id===id);
-const theme=id=>{const [accent,light,sky]=tones[id]||tones.iz;return '--accent:'+accent+';--light:'+light+';--sky:'+sky};
-const action=o=>o.dugme?'<a class="primary" href="'+o.dugme.adres+'">'+(o.dugme.indirme?'↓':'▶')+' &nbsp; '+o.dugme.yazi+'</a>':'';
-const source=o=>links[o.id]?'<a class="secondary" href="'+links[o.id]+'">&lt;/&gt; &nbsp;'+(o.id==='ralli'?'Unity kaynağı (ZIP)':'Kaynak kodu ↗')+'</a>':'<span class="muted">Kaynak kodu henüz yayımlanmadı.</span>';
-const filters={'Hepsi':()=>true,'Oynanabilir':g=>!!g.dugme,'Geliştiriliyor':g=>g.durum==='Geliştiriliyor','Prototip':g=>g.durum==='Prototip'};
-let chosen=0,filter='Hepsi',detail=false,world=null,photo=0;
-function shelf(){
- const visible=games.filter(filters[filter]);
- $('filters').innerHTML=Object.keys(filters).map(f=>'<button aria-pressed="'+(filter===f)+'">'+f+'</button>').join('');
- document.querySelector('#oyunlar sup').textContent=String(visible.length).padStart(2,'0');
- $('games').innerHTML=visible.map(o=>`<a class="card" href="#${o.id}" style="${theme(o.id)}">
- <div class="art"><img loading="lazy" src="${o.kapak}" alt=""><canvas data-game="${o.id}" width="640" height="340" aria-hidden="true"></canvas><span class="tag"><i></i>${o.dugme?'Oynanabilir':o.durum}</span></div>
- <div class="cardinfo"><div><small>${o.tur} &nbsp; / &nbsp; ${names(o.id)}</small><h3>${o.ad}</h3></div><span>↗</span></div></a>`).join('');
- world?.cards();
-}
-$('filters').onclick=e=>{
- if(!e.target.matches('button'))return;
- filter=e.target.textContent;shelf();
- [...$('filters').children].find(b=>b.textContent===filter)?.focus({preventScroll:true});
+const $ = id => document.getElementById(id);
+const {oyunlar,yapimcilar,yenilikler,denemeler=[]} = window.KERKENEZ;
+const order = ['ralli','iz','garaj','snow','kasa','hotel'];
+const rank = id => order.includes(id) ? order.indexOf(id) : order.length;
+const games = oyunlar.filter(g=>!g.gizli).sort((a,b)=>rank(a.id)-rank(b.id));
+const game = id => games.find(g=>g.id===id);
+const names = id => yapimcilar.filter(p=>p.oyunlar.includes(id)).map(p=>p.ad).join(' & ');
+const themes = {
+  ralli:['#ffbf4a','#b5d6e9','#274359'], iz:['#6cfff3','#fc50c9','#331575'],
+  garaj:['#ffb66a','#ff8d47','#743238'], snow:['#b1f3ff','#91dafa','#1d527d'],
+  kasa:['#71ffdc','#b573ff','#462789'], hotel:['#ffe28f','#ff8a94','#603145']
 };
+const theme=id=>{
+  const [a,b,c]=themes[id]||themes.iz;
+  return '--accent:'+a+';--light:'+b+';--sky:'+c;
+};
+const symbols={
+  left:'M20 12H4m7-7-7 7 7 7', right:'M4 12h16m-7-7 7 7-7 7', up:'M12 20V4m-7 7 7-7 7 7',
+  open:'M5 19 19 5M6 5h13v13', close:'M6 6l12 12M6 18 18 6',
+  download:'M12 3v12M7 10l5 5 5-5M4 15v5h16v-5', code:'M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18',
+  play:'M6 4l13 8-13 8Z', copy:'M9 9h11v12H9zM5 16H3V3h11v2',
+  photo:'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15 9a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  screen:'M2 4h20v13H2zM12 17v4m-5 0h10',
+  web:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18m-9-9c-5 5-5 13 0 18 5-5 5-13 0-18',
+  rotate:'M3 12c0-4 18-4 18 0 0 3-6 4-13 3M6 11l-3 2-1-4M8 5l4-2 4 2M8 19l4 2 4-2',
+  check:'M4 12l5 5L20 6'
+};
+const svg = id => '<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="'+symbols[id]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svg(el.dataset.icon)));
+const digits=n=>String(n).padStart(2,'0');
+const status=g=>g.dugme?'Oynanabilir':g.durum;
+const filters={
+  Hepsi:()=>true, Oynanabilir:g=>!!g.dugme, 'Geliştiriliyor':g=>status(g)==='Geliştiriliyor', Prototip:g=>g.durum==='Prototip'
+};
+const address=url=>location.protocol==='file:'&&url.startsWith('../')?new URL(url,'https://zoro2kk.github.io/oyunlar/arcade/').href:url;
+const link=(d,cls,icon)=>'<a class="'+cls+'" href="'+address(d.adres)+'"'+(d.indirme&&!/^https?:/.test(d.adres)?' download':'')+'>'+svg(icon)+d.yazi+'</a>';
+const source=g=>g.kaynak?link(g.kaynak,'secondary','code'):g.kod?'<a class="secondary" target="_blank" rel="noopener" href="'+g.kod+'">'+svg('code')+'Kaynak kodu'+svg('open')+'</a>':'';
+const viewer=$('viewer'), photoImage=viewer.querySelector('img');
+let chosen=0, detail=false, world=null, filter='Hepsi', photo=0, closeTarget, clipboardTimer;
+const active=()=>games[chosen];
+const setButtons=()=>{
+  [...$('dots').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chosen)));
+  $('position').innerHTML='<strong>'+digits(chosen+1)+'</strong> / '+digits(games.length);
+};
+function artwork(g){
+  const cover=$('fallback');
+  cover.src=g.kapak;
+  cover.alt=g.ad+' oyun kapağı';
+  cover.hidden=false;
+  $('hero').style.cssText=theme(g.id);
+  $('hero').dataset.game=g.id;
+  world?.select(g.id);
+}
+function shelf(){
+  const visible=games.filter(filters[filter]);
+  document.querySelector('#oyunlar sup').textContent=digits(visible.length);
+  $('games').innerHTML=visible.map(g=>`<a class="card" href="#${g.id}" style="${theme(g.id)}" aria-label="${g.ad} · ${status(g)} · Ayrıntıları aç">
+    <div class="art"><img loading="lazy" src="${g.kapak}" alt=""><canvas data-game="${g.id}" width="720" height="388" aria-hidden="true"></canvas>
+    <span class="tag"><i></i>${status(g)}</span>${g.dugme?'<span class="platform" aria-hidden="true">'+svg(g.dugme.indirme?'screen':'web')+'</span>':''}</div>
+    <div class="cardinfo"><div><h3>${g.ad}</h3><small>${g.tur} <span>·</span> ${names(g.id)}</small></div>${svg('open')}</div></a>`).join('');
+  world?.cards();
+}
+function setFilter(key){
+  if(!Object.hasOwn(filters,key))return;
+  filter=key;
+  for(const btn of $('filters').children)btn.setAttribute('aria-pressed',String(btn.textContent===key));
+  shelf();
+}
+$('filters').innerHTML=Object.keys(filters).map(n=>'<button>'+n+'</button>').join('');
+$('filters').onclick=e=>{
+  const button=e.target.closest('button');
+  if(button)setFilter(button.textContent);
+};
+function more(g){
+  $('detail').hidden=!detail;
+  if(!detail){$('detail').replaceChildren();return}
+  $('detail').style.cssText=theme(g.id);
+  const version=g.surum?'v'+g.surum.replace(/^v/,''):'';
+  const makers=yapimcilar.filter(p=>p.oyunlar.includes(g.id)).map(p=>'<a href="#yapimcilar">'+p.ad+'</a>').join(' &amp; ');
+  const values=[g.yer,status(g),version].filter(Boolean).join(' · ');
+  const extra=g.kontrol?'<h3>Kontroller</h3><p>'+g.kontrol+'</p>':'';
+  $('detail').innerHTML=`<div class="specs">
+    <div><span class="meta">${values}</span><h2>${g.altAd||g.ad}</h2><p>${g.uzun}</p>
+    <div class="chips">${g.ozellik.map(t=>'<span>'+t+'</span>').join('')}</div></div>
+    <aside><div class="credit">Yapımcı${makers.includes('&amp;')?'lar':''} <strong>${makers}</strong></div>${extra}
+    ${g.not?'<p class="note">'+g.not+'</p>':''}
+    <button id="share">${svg('copy')}<span aria-live="polite">Oyun bağlantısını kopyala</span></button>
+    <input id="shareUrl" readonly hidden aria-label="Oyun bağlantısı"></aside></div>
+    <div class="row"><h2>Oyun içinden <sup>${digits(g.resimler.length)}</sup></h2></div>
+    <div id="gallery">${g.resimler.map(([img,label],i)=>`<button data-p="${i}" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="${img}" alt=""><span>${label}${svg('open')}</span></button>`).join('')}</div>`;
+  $('share').onclick=share;
+}
+async function share(){
+  const button=$('share'),label=button.querySelector('span'),input=$('shareUrl');
+  const url=location.protocol==='file:'?'https://zoro2kk.github.io/oyunlar/arcade/#'+active().id:location.origin+location.pathname+'#'+active().id;
+  try{
+    await navigator.clipboard.writeText(url);
+    clearTimeout(clipboardTimer);label.textContent='Bağlantı kopyalandı';
+    clipboardTimer=setTimeout(()=>label.textContent='Oyun bağlantısını kopyala',2300);
+  }catch{
+    input.value=url;input.hidden=false;input.select();
+    label.textContent='Bağlantıyı seçip kopyala';
+  }
+}
 function show(){
- const o=games[chosen];
- document.title=detail?o.ad+' | Kerkenez Arcade':'Kerkenez Arcade';
- $('hero').style.cssText=theme(o.id);$('hero').dataset.game=o.id;
- $('fallback').src=o.kapak;$('fallback').hidden=false;
- $('copy').innerHTML=`<div class="eyebrow">${detail?'<a href="#oyunlar">← &nbsp; TÜM OYUNLAR</a>':'<i></i> ÖNE ÇIKAN'} <em></em> ${o.tur}</div>
- <h1>${o.ad}</h1><p>${o.kisa}</p>
- <div class="actions">${detail?action(o)+source(o):'<a class="primary" href="#'+o.id+'">Oyunu incele &nbsp; ↗</a>'+(o.dugme?'<a class="secondary" href="'+o.dugme.adres+'">'+(o.dugme.indirme?'↓ &nbsp; İndir':'▶ &nbsp; Oyna')+'</a>':'')}</div>`;
- $('dots').innerHTML=games.map((g,i)=>`<button aria-label="${g.ad}" aria-pressed="${i===chosen}" data-i="${i}"></button>`).join('');
- $('detail').hidden=!detail;
- if(detail){
- $('detail').style.cssText=theme(o.id);
- $('detail').innerHTML=`<div class="specs"><div><h2>${o.altAd||o.ad}</h2><p>${o.uzun}</p><div class="chips">${o.ozellik.map(t=>'<span>'+t+'</span>').join('')}</div></div>
- <aside><div class="meta">${[o.yer,o.durum,o.surum].filter(Boolean).join(' &nbsp; · &nbsp; ')}</div>
- <a href="#yapimcilar">Yapımcı &nbsp; <strong>${names(o.id)}</strong> ↘</a>
- <h3>Kontroller</h3><p>${o.kontrol||'Kontroller henüz paylaşılmadı.'}</p>${o.not&&!o.not.includes('Windows uyarı')?'<p class="note">'+o.not+'</p>':''}</aside></div>
- <h2>Oyun içinden</h2><div id="gallery">${o.resimler.map(([img,label],i)=>`<button data-p="${i}"><img loading="lazy" src="${img}" alt="${label}"><span>${label} ↗</span></button>`).join('')}</div>`;
- }
- world?.select(o.id);
+  const g=active();
+  document.title=detail?g.ad+' | Kerkenez Arcade':'Kerkenez Arcade';
+  artwork(g);
+  const first=g.dugme?link(g.dugme,'primary',g.dugme.indirme?'download':'play'):
+    '<button class="primary" data-p="0" aria-haspopup="dialog">'+svg('photo')+'Görüntülere bak</button>';
+  const extra=detail?source(g):'<a class="secondary" href="#'+g.id+'">Oyunu incele'+svg('open')+'</a>';
+  const intro=detail?'<a href="#oyunlar">'+svg('left')+'Tüm oyunlar</a>':'<i></i>Öne çıkan';
+  $('copy').innerHTML=`<div class="eyebrow">${intro}<em></em>${g.tur}</div>
+    <h1>${g.ad}</h1><p>${g.kisa}</p><div class="actions">${first}${extra}</div>
+    ${g.kaynak?'<div class="install">'+g.surum+' &nbsp; · &nbsp; '+g.yer+' &nbsp; · &nbsp; ZIP’i çıkar, Ralli.exe’yi aç.</div>':!g.dugme?'<div class="install">'+g.durum+' · Henüz oynanabilir sürümü yok.</div>':''}`;
+  setButtons();more(g);
 }
-function go(i){
- chosen=(i+games.length)%games.length;
- if(detail)location.hash=games[chosen].id;else show();
+function move(i){
+  const target=(i+games.length)%games.length;
+  if(target===chosen)return;
+  if(detail)location.hash=games[target].id;
+  else{chosen=target;show()}
 }
-$('prev').onclick=()=>go(chosen-1);$('next').onclick=()=>go(chosen+1);
-$('dots').onclick=e=>{if(e.target.dataset.i!==undefined)go(+e.target.dataset.i)};
-const viewer=$('viewer');
-function view(n){
- const shots=games[chosen].resimler;photo=(n+shots.length)%shots.length;
- const [src,alt]=shots[photo];Object.assign(viewer.querySelector('img'),{src,alt});
- viewer.querySelector('span').textContent=(photo+1)+' / '+shots.length+'   '+alt;
- if(!viewer.open)viewer.showModal();
+$('prev').onclick=()=>move(chosen-1);
+$('next').onclick=()=>move(chosen+1);
+$('dots').innerHTML=games.map((g,i)=>'<button aria-label="'+g.ad+'" data-i="'+i+'"></button>').join('');
+$('dots').onclick=e=>{const b=e.target.closest('button');if(b)move(+b.dataset.i)};
+function view(n,trigger){
+  const g=active(),size=g.resimler.length;
+  photo=(n+size)%size;
+  const [src,alt]=g.resimler[photo];
+  $('photoTitle').textContent=g.ad;
+  $('photoCount').textContent=digits(photo+1)+' / '+digits(size);
+  $('photoLabel').textContent=alt;
+  viewer.querySelector('.viewerFrame p').hidden=true;
+  photoImage.hidden=false;photoImage.alt=alt;photoImage.src=src;
+  $('photoNext').disabled=$('photoPrev').disabled=size===1;
+  if(!viewer.open){
+    closeTarget=trigger;
+    viewer.showModal();
+  }
 }
-$('detail').onclick=e=>{const b=e.target.closest('[data-p]');if(b)view(+b.dataset.p)};
-viewer.querySelector('.close').onclick=()=>viewer.close();
-viewer.querySelector('div button').onclick=()=>view(photo-1);
-viewer.querySelector('button:last-child').onclick=()=>view(photo+1);
-viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
-document.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey)return;
- const dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
- if(dir&&viewer.open)view(photo+dir);else if(dir&&$('hero').getBoundingClientRect().bottom>140)go(chosen+dir);
+photoImage.onerror=()=>{photoImage.hidden=true;viewer.querySelector('.viewerFrame p').hidden=false};
+for(const block of [$('detail'),$('copy')])block.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-p]');
+  if(button)view(+button.dataset.p,button);
 });
-$('people').innerHTML=yapimcilar.map(p=>`<article><a class="person" href="${p.github}"><b>${p.ad[0]}</b>${p.ad}<span>GitHub ↗</span></a>
-<div class="chips">${p.oyunlar.filter(game).map(id=>'<a href="#'+id+'">'+game(id).ad+'</a>').join('')||'<span>Kerkenez ekibi</span>'}</div></article>`).join('');
-$('news').innerHTML=yenilikler.filter(y=>game(y.oyun)).map(y=>`<a href="#${y.oyun}"><time>${y.tarih}</time><div><h3>${y.baslik}</h3><p>${y.metin}</p></div><b>↗</b></a>`).join('');
+viewer.querySelector('.close').onclick=()=>viewer.close();
+$('photoPrev').onclick=()=>view(photo-1);
+$('photoNext').onclick=()=>view(photo+1);
+viewer.addEventListener('close',()=>{if(closeTarget?.isConnected)closeTarget.focus({preventScroll:true})});
+viewer.onclick=e=>{
+  if(e.target!==viewer)return;
+  const box=viewer.getBoundingClientRect();
+  if(e.clientX<box.x||e.clientX>box.right||e.clientY<box.y||e.clientY>box.bottom)viewer.close();
+};
+let touch;
+photoImage.onpointerdown=e=>{if(e.isPrimary){touch=[e.clientX,e.clientY];photoImage.setPointerCapture(e.pointerId)}};
+photoImage.onpointercancel=()=>{touch=null};
+photoImage.onpointerup=e=>{
+  if(!touch||!e.isPrimary)return;
+  const [x,y]=touch;touch=null;
+  if(Math.abs(e.clientX-x)>42&&Math.abs(e.clientX-x)>1.5*Math.abs(e.clientY-y))view(photo+(e.clientX<x?1:-1));
+};
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,[contenteditable]'))return;
+  const dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+  if(!dir)return;
+  if(viewer.open){e.preventDefault();view(photo+dir);return}
+  if(e.target.closest('#filters')){
+    const keys=Object.keys(filters),x=(keys.indexOf(filter)+dir+keys.length)%keys.length;
+    e.preventDefault();setFilter(keys[x]);$('filters').children[x].focus();return;
+  }
+  if(e.target.closest('#hero')||e.target===document.body&&$('hero').getBoundingClientRect().bottom>160){
+    e.preventDefault();move(chosen+dir);
+  }
+});
+$('people').innerHTML=yapimcilar.map(p=>`<article><a class="person" href="${p.github}" target="_blank" rel="noopener"><b>${p.ad[0]}</b>${p.ad}<span>GitHub ${svg('open')}</span></a>
+  <div class="chips">${p.oyunlar.filter(game).map(id=>'<a href="#'+id+'">'+game(id).ad+'</a>').join('')||'<span>Kerkenez ekibi</span>'}</div></article>`).join('');
+const updates=yenilikler.filter(y=>game(y.oyun));
+$('news').innerHTML=updates.map(y=>{
+  const g=game(y.oyun);
+  return `<a href="#${g.id}" style="${theme(g.id)}"><img loading="lazy" alt="" src="${y.resim||g.kapak}"><div><time>${y.tarih}</time><h3>${y.baslik}</h3><p>${y.metin}</p></div>${svg('open')}</a>`;
+}).join('');
+$('yenilikler').hidden=!updates.length;
 $('experiments').hidden=!denemeler.length;
-$('labs').innerHTML=denemeler.map(d=>`<article><img loading="lazy" src="${d.resim}" alt="${d.alt}"><div><h3>${d.ad}</h3><p>${d.metin}</p><div class="actions"><a class="secondary" href="${d.adres}">İndir (${d.boyut})</a><a href="${d.kod}">Kaynak kodu ↗</a></div></div></article>`).join('');
-function route(){
- if(viewer.open)viewer.close();
- const hash=location.hash.slice(1),idx=games.findIndex(o=>o.id===hash);
- detail=idx>=0;if(detail)chosen=idx;
- show();
- if(['oyunlar','yapimcilar','yenilikler','experiments'].includes(hash))$(hash).scrollIntoView();else window.scrollTo(0,0);
+document.querySelector('nav a[href="#experiments"]').hidden=!denemeler.length;
+$('labs').innerHTML=denemeler.map(d=>`<article><img loading="lazy" src="${d.resim}" alt="${d.alt}"><div><h3>${d.ad}</h3><p>${d.metin}</p>
+  <div class="actions"><a class="primary" href="${d.adres}">${svg('download')}Windows indir · ${d.boyut}</a><a class="secondary" href="${d.kod}" target="_blank" rel="noopener">${svg('code')}Kaynak kodu</a></div></div></article>`).join('');
+const destinations=['oyunlar','yapimcilar','yenilikler','experiments'];
+const nav=[...document.querySelectorAll('nav a')];
+let ticking=false;
+function highlight(){
+  ticking=false;
+  const section=destinations.filter(id=>!$(id).hidden&&$(id).getBoundingClientRect().top<innerHeight*.34).pop();
+  const last=window.scrollY+innerHeight>=document.documentElement.scrollHeight-4;
+  const id=last&&!$('experiments').hidden?'experiments':section;
+  for(const a of nav){
+    if(a.hash==='#'+id)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  }
 }
-window.onhashchange=route;shelf();route();
-import('./sahneler.js?v=1').then(m=>{world=m.start();world.select(games[chosen].id);world.cards()}).catch(()=>{$('model').hidden=true;$('rotate').hidden=true;});
+window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(highlight)}},{passive:true});
+// Remember the game shelf before navigating to an individual title.
+document.addEventListener('click',event=>{
+  const a=event.target.closest('a[href^="#"]');
+  if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  if(location.hash!==a.hash&&game(a.hash.slice(1))){
+    history.replaceState({arcade:{id:active().id,filter,y:window.scrollY}},'');
+  }
+});
+function route(){
+  if(viewer.open)viewer.close();
+  const hash=location.hash.slice(1),idx=games.findIndex(g=>g.id===hash);
+  detail=idx>=0;
+  if(detail)chosen=idx;
+  if(hash==='anasayfa')chosen=0;
+  const previous=history.state?.arcade;
+  if(previous)history.replaceState(null,'');
+  if(previous){
+    const index=games.findIndex(g=>g.id===previous.id);
+    if(!detail&&index>=0)chosen=index;
+    if(previous.filter!==filter)setFilter(previous.filter);
+  }
+  show();
+  if(previous)window.scrollTo(0,previous.y);
+  else if(destinations.includes(hash))$(hash).scrollIntoView({block:'start'});
+  else window.scrollTo(0,0);
+  highlight();
+}
+window.addEventListener('hashchange',route);
+document.querySelector('.logo').addEventListener('click',()=>{if(location.hash==='#anasayfa'){history.replaceState(null,'');route()}});
+setFilter('Hepsi');route();
+import('./sahneler.js?v=menu2').then(m=>{
+  world=m.start(svg('rotate'));
+  world.select(active().id);
+  world.cards();
+}).catch(()=>{
+  world=null;
+  $('stage').removeAttribute('tabindex');
+  $('model').hidden=$('rotate').hidden=true;
+  $('fallback').hidden=false;
+  document.querySelectorAll('.art img').forEach(img=>{img.hidden=false});
+  document.querySelectorAll('.art canvas').forEach(c=>{c.hidden=true});
+});
 })();

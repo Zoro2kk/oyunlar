@@ -1,0 +1,8 @@
+# Kerkenez Arcade menüsü
+
+## 2.0.0 · 28 Aralık 2026
+
+- Önceki altı oyunlu 3B vitrin korunarak modeller, ışık ve kadraj düzenlendi. Mobil ve masaüstü menüleri, filtreler, yapımcılar, haberler ve denemeler tamamlandı.
+- Oyun ayrıntıları, bağlantı kopyalama, durumuna göre oyna, indir veya görüntülere bak seçenekleri eklendi. Galeri artık 25 kare içeriyor. Dokunma, klavye, odak dönüşü ve geri gezinti destekleniyor.
+- WebGL bağlantısı kesildiğinde kapaklara geçiliyor. Bağlantı geri geldiğinde 3B sahne yeniden çiziliyor. Hareket azaltma tercihi varsa açı geçişi anlık yapılıyor.
+- Sisli Geçit v1.1.0 için Windows ve tam Unity arşivleri eklendi. Önceki sürümün adresleri yayında değişmeden kalabilecek şekilde ayrı yollar kullanıldı.

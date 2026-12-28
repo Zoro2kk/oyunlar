@@ -1,0 +1,2 @@
+302df6d62b4f010bfa9fd51d80b86c510f72cfe4907d1c870d5fde072ffd565d  Sisli-Gecit-Akis-1.1.0-Unity.zip
+0b70750d4258d128af4d5b9c8e799dda479ea4dfaa50895a4aeeaf6f048b9834  Sisli-Gecit-Akis-1.1.0-Windows.zip

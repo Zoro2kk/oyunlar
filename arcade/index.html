@@ -7,35 +7,44 @@
 <title>Kerkenez Arcade</title>
 <meta name="description" content="Kerkenez oyunlarını 3D keşfet. Zoro, Zanis ve Samuray'ın oyunları, ekran görüntüleri, kontrolleri ve kaynak kodları.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23d0ff53' d='M8 3h10l-7 34H1zM20 18 33 3h7L27 21l10 16H25L15 21z'/%3E%3C/svg%3E">
-<link rel="preload" href="vendor/baslik.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="galeri.css?v=1">
-<script defer src="veri.js?v=3d1"></script>
-<script defer src="galeri.js?v=1"></script>
+<link rel="preload" href="vendor/baslik.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="galeri.css?v=menu2">
+<script defer src="veri.js?v=menu2"></script>
+<script defer src="galeri.js?v=menu2"></script>
 </head>
 <body>
-<header class="wrap">
+<header class="wrap" id="anasayfa">
 <a class="logo" href="#anasayfa" aria-label="Kerkenez Arcade ana sayfa"><svg viewBox="0 0 48 40" fill="currentColor"><path d="M1 4h25l-8 8H8zm9 11h13L9 37l3-14-6-8zm8 10L37 4h10L30 23l11 14H28z"/></svg>Kerkenez <span>Arcade</span></a>
-<nav><a href="#oyunlar">Oyunlar</a><a href="#yapimcilar">Yapımcılar</a><a href="#yenilikler">Yenilikler</a></nav>
-<a class="github" href="https://github.com/Zoro2kk/oyunlar/tree/main/arcade" target="_blank" rel="noopener"><b>&lt;/&gt;</b> <span>Site kodu</span> ↗</a>
+<nav><a href="#oyunlar">Oyunlar</a><a href="#yapimcilar">Yapımcılar</a><a href="#yenilikler">Yenilikler</a><a href="#experiments">Denemeler</a></nav>
+<a class="github" aria-label="Site kodunu GitHub’da aç" href="https://github.com/Zoro2kk/oyunlar/tree/main/arcade" target="_blank" rel="noopener"><span data-icon="code"></span><span>Site kodu</span><span data-icon="open"></span></a>
 </header>
 <main class="wrap">
-<section id="hero" aria-label="Oyun vitrini">
-<div class="sky" aria-hidden="true"><div class="sun"></div><div class="mount"></div><div class="mount near"></div></div>
-<div id="stage"><img id="fallback" alt=""><div id="model"></div></div>
-<div id="copy" aria-live="polite"></div>
-<div class="pager"><button aria-label="Önceki oyun" id="prev">←</button><div id="dots"></div><button aria-label="Sonraki oyun" id="next">→</button></div>
-<button id="rotate" hidden>⟳ &nbsp; 3D çevir</button>
+<section id="hero" aria-label="Oyun vitrini" aria-roledescription="Dönen vitrin">
+  <div class="sky" aria-hidden="true"><div class="sun"></div><div class="mount"></div><div class="mount near"></div><div class="stars"></div></div>
+  <div id="stage"><img id="fallback" alt="" fetchpriority="high"><div id="model"></div></div>
+  <div id="copy" aria-live="polite" aria-atomic="true"></div>
+  <div class="pager">
+    <button aria-label="Önceki oyun" id="prev" data-icon="left"></button>
+    <div id="dots" role="group" aria-label="Vitrindeki oyunlar"></div>
+    <button aria-label="Sonraki oyun" id="next" data-icon="right"></button>
+    <span id="position" aria-hidden="true"></span>
+  </div>
+  <button id="rotate" hidden></button>
 </section>
 <section id="detail" hidden></section>
-<section id="oyunlar">
-<div class="row"><h2>Oyunlar <sup>06</sup></h2><div id="filters" role="group" aria-label="Oyunları filtrele"></div></div>
-<div id="games"></div>
+<section id="oyunlar" aria-labelledby="gamesTitle">
+  <div class="row"><h2 id="gamesTitle">Oyunlar <sup aria-live="polite"></sup></h2><div id="filters" role="group" aria-label="Oyunları filtrele"></div></div>
+  <div id="games"></div>
 </section>
-<section id="yapimcilar"><h2>Yapımcılar</h2><div id="people"></div></section>
-<section id="yenilikler"><h2>Yenilikler</h2><div id="news"></div></section>
-<section id="experiments"><h2>Menü denemeleri</h2><div id="labs"></div></section>
-<noscript>Oyunları görüntülemek için JavaScript’i etkinleştir.</noscript>
+<section id="yapimcilar" aria-labelledby="teamTitle"><h2 id="teamTitle">Yapımcılar</h2><div id="people"></div></section>
+<section id="yenilikler" aria-labelledby="latestTitle"><h2 id="latestTitle">Yenilikler</h2><div id="news"></div></section>
+<section id="experiments" aria-labelledby="labsTitle"><h2 id="labsTitle">Menü denemeleri</h2><div id="labs"></div></section>
+<noscript><p>3B vitrin için JavaScript’i aç. <a href="../iz/">İZ</a> ve <a href="../kasa-arkasi/">Kasa Arkası</a> tarayıcıda oynanır.</p></noscript>
 </main>
-<footer class="wrap">KERKENEZ &nbsp; / &nbsp; ARCADE <a href="#anasayfa">Başa dön ↑</a></footer>
-<dialog id="viewer" aria-label="Oyun görüntüleri"><button class="close" aria-label="Kapat">×</button><img alt=""><div><button aria-label="Önceki fotoğraf">←</button><span aria-live="polite"></span><button aria-label="Sonraki fotoğraf">→</button></div></dialog>
+<footer class="wrap"><a href="#anasayfa" class="footer-brand">KERKENEZ <span>/</span> ARCADE</a><a href="#anasayfa">Başa dön <span data-icon="up"></span></a></footer>
+<dialog id="viewer" aria-labelledby="photoTitle">
+  <div class="viewerTop"><strong id="photoTitle"></strong><button class="close" aria-label="Kapat" data-icon="close" autofocus></button></div>
+  <div class="viewerFrame"><img alt=""><p hidden role="status">Görüntü yüklenemedi.</p></div>
+  <div class="viewerFoot"><button id="photoPrev" aria-label="Önceki görüntü" data-icon="left"></button><div aria-live="polite"><b id="photoCount"></b><span id="photoLabel"></span></div><button id="photoNext" aria-label="Sonraki görüntü" data-icon="right"></button></div>
+</dialog>
 </body>
 </html>
