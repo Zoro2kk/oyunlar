@@ -57,7 +57,7 @@ function shelf(){
   const visible=games.filter(filters[filter]);
   document.querySelector('#oyunlar sup').textContent=digits(visible.length);
   $('games').innerHTML=visible.map(g=>`<a class="card" href="#${g.id}" style="${theme(g.id)}" aria-label="${g.ad} · ${status(g)} · Ayrıntıları aç">
-    <div class="art"><img loading="lazy" src="${g.kapak}" alt=""><canvas data-game="${g.id}" width="720" height="388" aria-hidden="true"></canvas>
+    <div class="art"><img loading="lazy" src="${g.id==='ralli'?g.kapak:(g.resimler[g.rafResmi||0]?.[0]||g.kapak)}" alt="">${g.id==='ralli'?'<canvas data-game="ralli" width="720" height="388" aria-hidden="true"></canvas>':''}
     <span class="tag"><i></i>${status(g)}</span>${g.dugme?'<span class="platform" aria-hidden="true">'+svg(g.dugme.indirme?'screen':'web')+'</span>':''}</div>
     <div class="cardinfo"><div><h3>${g.ad}</h3><small>${g.tur} <span>·</span> ${names(g.id)}</small></div>${svg('open')}</div></a>`).join('');
   world?.cards();
@@ -306,7 +306,7 @@ function route(){
 window.addEventListener('hashchange',route);
 document.querySelector('.logo').addEventListener('click',()=>{if(location.hash==='#anasayfa'){history.replaceState(null,'');route()}});
 setFilter('Hepsi');route();
-import('./sahneler.js?v=menu2').then(m=>{
+import('./sahneler.js?v=kapak1').then(m=>{
   world=m.start(svg('rotate'));
   world.select(active().id);
   world.cards();

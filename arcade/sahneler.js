@@ -239,7 +239,7 @@ function cafe(p,kasa){
  for(let j=0;j<5;j++)box(p,1.8-j*.93,.04,2.48,.55,.035,.19,pink).rotation.y=-.62;
  }
 }
-const designs={ralli:trail,iz:neon,hotel:p=>lodge(p,true),snow:p=>lodge(p,false),kasa:p=>cafe(p,true),garaj:p=>cafe(p,false)};
+const designs={ralli:trail};
 export function start(icon){
  const holder=document.querySelector('#model'),stage=holder.parentElement,reset=document.querySelector('#rotate');
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
@@ -306,22 +306,25 @@ export function start(icon){
  }
  new ResizeObserver(schedule).observe(holder);
  stage.onpointerdown=e=>{
-   if(e.button!==0||!e.isPrimary||lost)return;
+   if(e.button!==0||!e.isPrimary||lost||!active)return;
    tween=null;drag=[e.clientX,angle];stage.setPointerCapture(e.pointerId);
  };
  stage.onpointermove=e=>{if(drag&&e.isPrimary)turn(drag[1]+(e.clientX-drag[0])*.012)};
  stage.onlostpointercapture=()=>{drag=null};
  reset.onclick=()=>turn(Math.abs(tween?.to??angle)<.01?1.48:0,true);
- stage.setAttribute('role','group');
- stage.setAttribute('aria-label','3B oyun modeli. Sürükle veya sağ ve sol ok tuşlarıyla çevir.');
  stage.onkeydown=e=>{
-   if(['ArrowLeft','ArrowRight'].includes(e.key)&&!lost){
+   if(['ArrowLeft','ArrowRight'].includes(e.key)&&!lost&&active){
      e.stopPropagation();e.preventDefault();turn(angle+(e.key==='ArrowLeft'?-.28:.28));
    }
  };
  function fallback(visible){
    holder.hidden=reset.hidden=visible;
-   if(visible)stage.removeAttribute('tabindex');else stage.tabIndex=0;
+   if(visible){
+     stage.removeAttribute('tabindex');stage.removeAttribute('role');stage.removeAttribute('aria-label');
+   }else{
+     stage.tabIndex=0;stage.setAttribute('role','group');
+     stage.setAttribute('aria-label','3B oyun modeli. Sürükle veya sağ ve sol ok tuşlarıyla çevir.');
+   }
    document.querySelector('#fallback').hidden=!visible;
  }
  function cards(){

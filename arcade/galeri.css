@@ -228,3 +228,10 @@ section:not(#hero){padding-top:36px}
  .pair-story{font-size:14px;text-align:left}
  .compare-link{font-size:13px}
 }
+
+#hero:not([data-game=ralli]) #stage{cursor:default;touch-action:auto}
+#hero:not([data-game=ralli]) #fallback{object-position:65% 45%}
+@media(min-width:761px){
+ #hero:not([data-game=ralli]) #stage{left:26%;width:74%}
+ #hero:not([data-game=ralli]) #fallback{mask-image:linear-gradient(90deg,transparent,#0003 17%,#000 46%)}
+}
