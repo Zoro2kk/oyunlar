@@ -73,6 +73,70 @@ $('filters').onclick=e=>{
   const button=e.target.closest('button');
   if(button)setFilter(button.textContent);
 };
+const comparisonHash='ralli-karsilastir';
+const compareIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M8 5H3v14h5M16 5h5v14h-5"/></svg>';
+function comparison(g){
+  if(!g.karsilastirma)return '';
+  const buttons=g.karsilastirma.map((pair,i)=>`<button type="button" data-scene="${i}" aria-pressed="${i===0}">${pair.ad} <small>${pair.nokta}</small></button>`).join('');
+  return `<div id="${comparisonHash}" class="compare" role="region" aria-labelledby="compare-title">
+    <div class="row">
+      <div><div class="eyebrow">Sisli Geçit <em></em> 28 Aralık 2026</div>
+        <h2 id="compare-title" tabindex="-1">İlk hâlinden bugüne</h2></div>
+      <div class="pair-scenes" role="group" aria-label="Karşılaştırılacak yer">${buttons}</div>
+    </div>
+    <div class="pair-frame" style="--split:50%">
+      <img class="pair-after" width="1920" height="1080" alt="" draggable="false">
+      <img class="pair-before" width="1920" height="1080" alt="" draggable="false">
+      <div class="pair-line" aria-hidden="true"><span>${svg('left')}${svg('right')}</span></div>
+      <input type="range" min="0" max="100" value="50" step="1" aria-label="İlk sürümün görünen payı" aria-describedby="pair-help">
+    </div>
+    <div class="pair-toolbar" role="group" aria-label="Görünüm">
+      <button type="button" data-split="100">İlk hâli</button>
+      <button type="button" data-split="50">${compareIcon} İkisi</button>
+      <button type="button" data-split="0">Akış v1.1.0</button>
+    </div>
+    <p id="pair-help">Çizgiyi sürükle veya bir görünüm seç.</p>
+    <p class="pair-story" aria-live="polite"></p>
+    <p class="pair-error" role="alert" hidden>Görüntü yüklenemedi. Başka bir kare seçip tekrar dene.</p>
+  </div>`;
+}
+function wireComparison(g){
+  const panel=$(comparisonHash);
+  if(!panel)return;
+  const frame=panel.querySelector('.pair-frame'),slider=frame.querySelector('input');
+  const modes=panel.querySelectorAll('[data-split]'),scenes=panel.querySelectorAll('[data-scene]');
+  const before=frame.querySelector('.pair-before'),after=frame.querySelector('.pair-after');
+  const error=panel.querySelector('.pair-error');
+  function setSplit(n){
+    frame.style.setProperty('--split',n+'%');
+    slider.value=String(n);
+    slider.setAttribute('aria-valuetext','İlk hâli %'+n+', Akış %'+(100-n));
+    for(const b of modes)b.setAttribute('aria-pressed',String(+b.dataset.split===n));
+    frame.classList.toggle('single',n===100||n===0);
+  }
+  function loadScene(i){
+    const pair=g.karsilastirma[i];
+    for(const b of scenes)b.setAttribute('aria-pressed',String(+b.dataset.scene===i));
+    error.hidden=true;
+    frame.setAttribute('aria-busy','true');
+    before.alt=pair.eski;after.alt=pair.yeni;
+    const prefix='sisli-gecit/karsilastir/'+pair.kare;
+    before.src=prefix+'-ilk.jpg';after.src=prefix+'-akis.jpg';
+    panel.querySelector('.pair-story').textContent=pair.metin;
+    setSplit(50);
+    ready();
+  }
+  function ready(){
+    if(!before.complete||!after.complete)return;
+    error.hidden=Boolean(before.naturalWidth&&after.naturalWidth);
+    frame.setAttribute('aria-busy','false');
+  }
+  before.onload=after.onload=before.onerror=after.onerror=ready;
+  slider.oninput=()=>setSplit(slider.valueAsNumber);
+  for(const button of modes)button.onclick=()=>setSplit(+button.dataset.split);
+  for(const button of scenes)button.onclick=()=>loadScene(+button.dataset.scene);
+  loadScene(0);
+}
 function more(g){
   $('detail').hidden=!detail;
   if(!detail){$('detail').replaceChildren();return}
@@ -88,13 +152,16 @@ function more(g){
     ${g.not?'<p class="note">'+g.not+'</p>':''}
     <button id="share">${svg('copy')}<span aria-live="polite">Oyun bağlantısını kopyala</span></button>
     <input id="shareUrl" readonly hidden aria-label="Oyun bağlantısı"></aside></div>
+    ${comparison(g)}
     <div class="row"><h2>Oyun içinden <sup>${digits(g.resimler.length)}</sup></h2></div>
     <div id="gallery">${g.resimler.map(([img,label],i)=>`<button data-p="${i}" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="${img}" alt=""><span>${label}${svg('open')}</span></button>`).join('')}</div>`;
   $('share').onclick=share;
+  if(g.karsilastirma)wireComparison(g);
 }
 async function share(){
   const button=$('share'),label=button.querySelector('span'),input=$('shareUrl');
-  const url=location.protocol==='file:'?'https://zoro2kk.github.io/oyunlar/arcade/#'+active().id:location.origin+location.pathname+'#'+active().id;
+  const target=location.hash==='#'+comparisonHash?comparisonHash:active().id;
+  const url=location.protocol==='file:'?'https://zoro2kk.github.io/oyunlar/arcade/#'+target:location.origin+location.pathname+'#'+target;
   try{
     await navigator.clipboard.writeText(url);
     clearTimeout(clipboardTimer);label.textContent='Bağlantı kopyalandı';
@@ -115,6 +182,7 @@ function show(){
   $('copy').innerHTML=`<div class="eyebrow">${intro}<em></em>${g.tur}</div>
     <h1>${g.ad}</h1><p>${g.kisa}</p><div class="actions">${first}${extra}</div>
     ${g.kaynak?'<div class="install">'+g.surum+' &nbsp; · &nbsp; '+g.yer+' &nbsp; · &nbsp; ZIP’i çıkar, Ralli.exe’yi aç.</div>':!g.dugme?'<div class="install">'+g.durum+' · Henüz oynanabilir sürümü yok.</div>':''}`;
+  if(g.karsilastirma)$('copy').insertAdjacentHTML('beforeend','<a class="compare-link" href="#'+comparisonHash+'">'+compareIcon+'İlk hâliyle karşılaştır</a>');
   setButtons();more(g);
 }
 function move(i){
@@ -182,7 +250,7 @@ $('people').innerHTML=yapimcilar.map(p=>`<article><a class="person" href="${p.gi
 const updates=yenilikler.filter(y=>game(y.oyun));
 $('news').innerHTML=updates.map(y=>{
   const g=game(y.oyun);
-  return `<a href="#${g.id}" style="${theme(g.id)}"><img loading="lazy" alt="" src="${y.resim||g.kapak}"><div><time>${y.tarih}</time><h3>${y.baslik}</h3><p>${y.metin}</p></div>${svg('open')}</a>`;
+  return `<a href="#${y.hedef||g.id}" style="${theme(g.id)}"><img loading="lazy" alt="" src="${y.resim||g.kapak}"><div><time>${y.tarih}</time><h3>${y.baslik}</h3><p>${y.metin}</p></div>${svg('open')}</a>`;
 }).join('');
 $('yenilikler').hidden=!updates.length;
 $('experiments').hidden=!denemeler.length;
@@ -207,13 +275,14 @@ window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimation
 document.addEventListener('click',event=>{
   const a=event.target.closest('a[href^="#"]');
   if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  if(location.hash!==a.hash&&game(a.hash.slice(1))){
+  if(location.hash!==a.hash&&(game(a.hash.slice(1))||a.hash==='#'+comparisonHash)){
     history.replaceState({arcade:{id:active().id,filter,y:window.scrollY}},'');
   }
 });
 function route(){
   if(viewer.open)viewer.close();
-  const hash=location.hash.slice(1),idx=games.findIndex(g=>g.id===hash);
+  const hash=location.hash.slice(1);
+  const idx=games.findIndex(g=>g.id===(hash===comparisonHash?'ralli':hash));
   detail=idx>=0;
   if(detail)chosen=idx;
   if(hash==='anasayfa')chosen=0;
@@ -226,6 +295,10 @@ function route(){
   }
   show();
   if(previous)window.scrollTo(0,previous.y);
+  else if(hash===comparisonHash&&$(comparisonHash)){
+    $(comparisonHash).scrollIntoView({block:'start'});
+    $('compare-title').focus({preventScroll:true});
+  }
   else if(destinations.includes(hash))$(hash).scrollIntoView({block:'start'});
   else window.scrollTo(0,0);
   highlight();

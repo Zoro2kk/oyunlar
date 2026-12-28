@@ -183,3 +183,48 @@ section:not(#hero){padding-top:36px}
 #dots button{min-width:22px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Two captures from the same route. The range thumb follows the clipping line. */
+.compare{scroll-margin-top:18px;margin:0 0 52px;padding-top:26px;border-top:1px solid var(--line)}
+.compare .eyebrow{margin-bottom:8px}
+.compare h2:focus{outline:none}
+.pair-scenes,.pair-toolbar{display:flex;align-items:center;gap:8px}
+.pair-scenes button,.pair-toolbar button{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:11px 15px;min-height:44px;color:#d2dae1;border:1px solid #3c444b;border-radius:12px;font-size:14px;font-weight:800}
+.pair-scenes button{align-items:flex-start;flex-direction:column;gap:3px}
+.pair-scenes small{font-weight:600;margin:0;font-size:12px}
+.pair-scenes [aria-pressed=true],.pair-toolbar [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#101315}
+.pair-scenes [aria-pressed=true] small{color:#302310}
+.compare button:hover{border-color:var(--accent)}
+.pair-frame{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;border-radius:18px;background:#20272b;margin-top:24px}
+.pair-frame img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;object-fit:contain}
+.pair-before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.pair-frame[aria-busy=true] img{visibility:hidden}
+.pair-line{position:absolute;left:var(--split);inset-block:0;width:3px;transform:translateX(-50%);background:var(--accent);box-shadow:0 0 5px #10131580;pointer-events:none}
+.pair-line span{position:absolute;top:50%;left:50%;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;color:#101315;background:var(--accent);box-shadow:0 1px 12px #10131566}
+.pair-line .icon{width:20px;height:20px;stroke-width:2.5}
+.single .pair-line{visibility:hidden}
+.pair-frame input{position:absolute;inset:0 auto 0 -22px;width:calc(100% + 44px);height:100%;margin:0;padding:0;border:none;appearance:none;-webkit-appearance:none;background:transparent;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.pair-frame input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:44px;height:44px}
+.pair-frame input::-moz-range-thumb{width:44px;height:44px;border:none}
+.pair-frame:focus-within{outline:3px solid var(--accent);outline-offset:4px}
+.pair-toolbar{margin:14px 0 0;justify-content:space-between}
+.pair-toolbar button{min-width:126px}
+#pair-help{text-align:center;font-size:13px;margin:8px 0 0;color:var(--muted)}
+.pair-story{color:#e2ebed;max-width:74ch;margin:16px auto 0;text-align:center;text-wrap:pretty}
+.pair-error{color:var(--accent);text-align:center}
+.compare-link{display:inline-flex;align-items:center;gap:8px;min-height:42px;margin-bottom:-10px;color:var(--accent);font-size:14px;font-weight:800}
+.compare-link:hover{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:1050px){.compare{max-width:1120px;width:min(100%,max(860px,calc(177.78svh - 548px)));margin-inline:auto}}
+@media(max-width:940px){
+ .pair-scenes{width:100%}.pair-scenes button{flex:1}
+}
+@media(max-width:640px){
+ .pair-frame{margin-top:14px;border-radius:11px}
+ .pair-scenes,.pair-toolbar{gap:5px}
+ .pair-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pair-scenes button{flex-direction:row;align-items:center;justify-content:space-between;font-size:13px;padding:8px 10px;gap:3px}
+ .pair-scenes small{font-size:11px}.pair-toolbar button{padding:7px;min-width:0;flex:1;font-size:12px}
+ .pair-line span{width:38px;height:38px}.pair-line .icon{width:15px}
+ .pair-story{font-size:14px;text-align:left}
+ .compare-link{font-size:13px}
+}

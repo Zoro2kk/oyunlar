@@ -15,6 +15,16 @@ window.KERKENEZ = {
       ozellik: ['Tek oyuncu', 'Davetle 2 kişi', '3 arazi aracı', 'Ön ve arka çeki halkaları', 'Yoğun tipi ve sis', 'Ayarlanabilir grafikler'],
       kontrol: 'W A S D sürüş, Boşluk fren, L düşük vites, C kamera. E in ve bin, Q kancayı kullan, Y çekişi onayla, G vinci sar. F1 grafik ayarları, F9 FPS. Garajda O ile oda aç.',
       dugme: { yazi: 'Windows indir · 38,6 MB', adres: 'sisli-gecit/Sisli-Gecit-Akis-1.1.0-Windows.zip', indirme: true },
+      karsilastirma: [
+        { kare: 'yokus', ad: 'Yokuş', nokta: '33 m', eski: 'Siyah 4×4 ile çamurlu orman yolunda tırmanış', yeni: 'Kuzgun’un silecekleri arasından görünen buzlu yokuş',
+          metin: 'İlk sürümde yokuşu aşmak için çamurda hızını koruyordun. Şimdi aynı virajda buz var. Tipide yolun kenarını reflektörlerden takip ediyorsun.' },
+        { kare: 'dere', ad: 'Dere geçişi', nokta: '76 m', eski: 'Şelale ve su içindeki kaya sürücü koltuğundan görünüyor', yeni: 'Kuzgun’un ön camından tipide dere geçişi',
+          metin: 'Su iki karede de 39 cm derinliğinde. İlk sürümde suyun ortasındaki kaya açıkça görünüyor. Akış’ta tipiden karşı kıyıyı bile seçmek zor.' },
+        { kare: 'ayrim', ad: 'Yol ayrımı', nokta: '140 m', eski: 'Çam ağaçlarının arasından ayrılan iki toprak yol', yeni: 'Tipi içinde Amarok’un haritasında görünen iki patika',
+          metin: 'İki patika ilk oyunda da vardı. Şimdi sis yolu kapattığında Amarok’un ekranından ayrımı ve kalan 2.860 metreyi görebiliyorsun.' },
+        { kare: 'garaj', ad: 'Garaj', nokta: 'Başlangıç', eski: 'İlk Sisli Geçit menüsünde yarış, ayarlar ve çıkış seçenekleri', yeni: 'Akış garajında üç araç, ortak sürüş ve kurtarma seçenekleri',
+          metin: 'İlk sürümde tek araçla zamana karşı yarışıyordun. Şimdi üç araçtan birini seçebilir, arkadaşınla aynı etaba çıkıp kara saplanan aracı vinçle kurtarabilirsin.' }
+      ],
       kaynak: { indirme: true, yazi: 'Unity kaynakları · ZIP', adres: 'sisli-gecit/Sisli-Gecit-Akis-1.1.0-Unity.zip' },
       not: 'Windows ZIP’inin tamamını bir klasöre çıkar ve Ralli.exe’yi aç. Oynamak için Unity gerekmez. İki oyuncunun da v1.1.0 kullanması ve aynı ağa veya ortak bir aktarıcıya erişmesi gerekir. Bağlantı adımları README.md içinde.',
       kapak: 'sisli-gecit/akis-arazi.jpg', rafResmi: 0, resimler: [
@@ -62,6 +72,7 @@ window.KERKENEZ = {
       adres: 'https://github.com/Zoro2kk/oyunlar/releases/download/menu-denemesi-v0.1.0/Kerkenez-Menu-Denemesi-0.1.0-Kurulum.exe', boyut: '12 MB', kod: 'https://github.com/Zoro2kk/oyunlar/tree/menu-denemeleri' }
   ],
   yenilikler: [
+    { tarih: '28 Aralık 2026', oyun: 'ralli', hedef: 'ralli-karsilastir', resim: 'sisli-gecit/karsilastir/yokus-ilk.jpg', baslik: 'Sisli Geçit’in ilk hâlinden bugüne', metin: 'Aynı parkurda çamurdan tipiye geçişi üç noktada karşılaştır. Garajda nelerin değiştiğini gör.' },
     { tarih: '28 Aralık 2026', oyun: 'ralli', baslik: 'Sisli Geçit v1.1.0 · Akış', metin: 'Kar fırtınasında iki kişilik sürüş, vinçle kurtarma ve yeni grafik ayarları. Windows oyunu ve tam Unity projesi ayrı ayrı indirilebilir.' },
     { tarih: '27 Aralık 2026', oyun: 'ralli', resim: 'ralli-selale.jpg', baslik: 'Sisli Geçit Windows’ta', metin: 'Sürücü koltuğundan 3 kilometrelik dağ etabına çık. İki patikayı da dene, en iyi süreni bul.' },
     { tarih: '26 Aralık 2026', oyun: 'garaj', baslik: 'Garaj Kafe 0.1.0 çıktı', metin: 'İlk oynanabilir sürüm. Tek tıkla kurulur.' },

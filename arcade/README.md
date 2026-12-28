@@ -1,4 +1,4 @@
-# Kerkenez Arcade · Menü 2.0.0
+# Kerkenez Arcade · Menü 2.1.0
 
 Altı oyunun 3B vitrini, ekran görüntüleri, yapımcıları ve sürüm haberleri bir arada. Bu sürüm numarası Arcade menüsüne aittir. Oyun sürümleri ayrı takip edilir.
 
@@ -17,3 +17,9 @@ Altı oyunun 3B vitrini, ekran görüntüleri, yapımcıları ve sürüm haberle
 Oyun kayıtları, yapımcılar ve haberler veri.js dosyasında. Kartlar, filtreler, ayrıntılar ve galeri galeri.js içinde. Yerel Three.js paketi ve yazı tipi lisansları vendor/ klasöründedir. sahneler.js, her oyun için ayrı bir sahne üretir. Yeni 3B sahnesi olmayan oyunların kapakları kullanılır. CSS dosyası galeri.css.
 
 Yayın dosyalarını güncelledikten sonra index.html içindeki sürüm parametrelerini ve galeri.js içindeki sahne modülü sürümünü birlikte güncelle. Çift tıklanan Arcade-Ac.html web paketinin ayrı bir taşınabilir kopyasıdır.
+
+## Sisli Geçit karşılaştırması
+
+[İlk hâlinden bugüne](https://zoro2kk.github.io/oyunlar/arcade/#ralli-karsilastir) bağlantısı üç sürüş noktası ile başlangıç ekranını açar. Çizgiyi sürükleyebilir, odaklandığında ok tuşlarını kullanabilir veya alttaki düğmelerle tek görüntüye geçebilirsin.
+
+33 m ve 76 m kayıtları ilk Windows derlemesinden. 140 m görüntüsü eski görünüm seçili yerel önizleme kaydıdır. Son kareler Akış v1.1.0 sürümündendir. Kamera ve araçlar değiştiği için aynı kilometredeki görüş açıları farklıdır. Ana menüler ayrı bir çift olarak karşılaştırılır. Dosyalar, oyunun aldığı 1920 × 1080 JPEG karelerdir.

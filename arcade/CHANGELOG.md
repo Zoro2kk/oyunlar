@@ -1,5 +1,11 @@
 # Kerkenez Arcade menüsü
 
+## 2.1.0 · 28 Aralık 2026
+
+- Sisli Geçit vitrinine ve haberlerine ilk sürüm ile Akış v1.1.0 arasında geçiş yapan etkileşimli karşılaştırma eklendi.
+- Yokuş, dere, yol ayrımı ve garaj toplam sekiz özgün oyun karesiyle gösteriliyor. Fare, dokunma ve klavye destekleniyor.
+- Windows ve Unity ZIP dosyaları değişmedi.
+
 ## 2.0.0 · 28 Aralık 2026
 
 - Önceki altı oyunlu 3B vitrin korunarak modeller, ışık ve kadraj düzenlendi. Mobil ve masaüstü menüleri, filtreler, yapımcılar, haberler ve denemeler tamamlandı.
