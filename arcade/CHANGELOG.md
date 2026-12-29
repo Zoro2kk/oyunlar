@@ -1,5 +1,12 @@
 # Kerkenez Arcade menüsü
 
+## 2.3.0 · 29 Aralık 2026
+
+- Sisli Geçit v2.1.0 Windows paketi, iki yeni oyun karesi, yenilenen kabin karesi ve haberi eklendi.
+- Eski bilgisayarlar için Akış v1.1.0 paketine oyun sayfasında ayrı bir indirme düğmesi kondu.
+- Karşılaştırmaya v2.0.0 ile v2.1.0 arasında üç kare çifti eklendi: yan ayna, Doruk'un vitesi ve egzoz.
+- Eski paketlerin adresleri değişmedi. v2.1.0'ın Unity kaynakları yayımlanmadı.
+
 ## 2.2.0 · 29 Aralık 2026
 
 - Sisli Geçit v2.0.0 (Atmosfer) Windows paketi, altı yeni oyun karesi ve haberi eklendi. Eski paketlerin adresleri değişmedi.

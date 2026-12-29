@@ -186,8 +186,8 @@ function show(){
   const extra=detail?source(g):'<a class="secondary" href="#'+g.id+'">Oyunu incele'+svg('open')+'</a>';
   const intro=detail?'<a href="#oyunlar">'+svg('left')+'Tüm oyunlar</a>':'<i></i>Öne çıkan';
   $('copy').innerHTML=`<div class="eyebrow">${intro}<em></em>${g.tur}</div>
-    <h1>${g.ad}</h1><p>${g.kisa}</p><div class="actions">${first}${extra}</div>
-    ${g.kaynak?'<div class="install">'+g.surum+' &nbsp; · &nbsp; '+g.yer+' &nbsp; · &nbsp; ZIP’i çıkar, Ralli.exe’yi aç.</div>':!g.dugme?'<div class="install">'+g.durum+' · Henüz oynanabilir sürümü yok.</div>':''}`;
+    <h1>${g.ad}</h1><p>${g.kisa}</p><div class="actions">${first}${g.hafif?link(g.hafif,'secondary','download'):''}${extra}</div>
+    ${g.kaynak?'<div class="install">'+g.surum+' &nbsp; · &nbsp; '+g.yer+' &nbsp; · &nbsp; ZIP’i çıkar, Ralli.exe’yi aç.'+(g.hafif?'<br>'+g.hafif.not:'')+'</div>':!g.dugme?'<div class="install">'+g.durum+' · Henüz oynanabilir sürümü yok.</div>':''}`;
   if(g.karsilastirma)$('copy').insertAdjacentHTML('beforeend','<a class="compare-link" href="#'+comparisonHash+'">'+compareIcon+'İlk hâliyle karşılaştır</a>');
   setButtons();more(g);
 }

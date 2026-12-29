@@ -1,5 +1,17 @@
 # Değişiklikler
 
+## v2.1.0 · 2026-12-29 · Araç
+
+- İç ayna ile iki yan ayna artık gerçekten arkayı gösteriyor. Pikaplara iç ayna eklendi; üç aracın yan aynaları sürücü koltuğundan görülüyor.
+- Vites kolu vitesle birlikte hareket ediyor. Kuzgun ve Doruk'ta H düzenli manuel kol ve körük, Amarok'ta ışıklı otomatik seçici var. 4H/4L kumandası, el freni ve pedallar da oynuyor.
+- Göstergeye vites hanesi ve devir şeridi eklendi. Orta konsola termos, bardaklık ve düğmeler geldi.
+- Üç araca egzoz buharı eklendi. Amarok ve Doruk egzoz borusu aldı, Kuzgun'un boruları yenilendi. Buhar gaza, vitese, rüzgâra ve hıza göre değişiyor.
+- Her araca ayrı motor sesi eklendi. Sürerken ya da yayayken M ile açılıp kapanıyor.
+- Geri vites lambaları yanıyor ve kara ışık düşürüyor.
+- Halat bağlıyken S'ye basmak geri vites sayılmıyor; bitiş ekranında dişli sesi sürmüyor.
+- Fizik, saplanma, vinç ve ağ kuralları değişmedi.
+- Bilinen kusurlar: aynada gölge ve uçuşan kar yok, aynadaki koltuklar düz siluet, arkadaşının motor sesi duyulmuyor.
+
 ## v2.0.0 · 2026-12-29 · Atmosfer
 
 - Oyun yerleşik çizim hattından URP'ye geçirildi ve Atmosfer Motoru'na bağlandı. Fizik, saplanma, vinç ve ağ kuralları değişmedi.

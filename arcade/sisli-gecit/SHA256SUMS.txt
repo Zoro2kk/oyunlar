@@ -1,3 +1,4 @@
 302df6d62b4f010bfa9fd51d80b86c510f72cfe4907d1c870d5fde072ffd565d  Sisli-Gecit-Akis-1.1.0-Unity.zip
 0b70750d4258d128af4d5b9c8e799dda479ea4dfaa50895a4aeeaf6f048b9834  Sisli-Gecit-Akis-1.1.0-Windows.zip
 403d4ec589bae8bf99f5d70aee3c7f944be7f303bf5ab2e3b967626ee10e7126  Sisli-Gecit-Atmosfer-2.0.0-Windows.zip
+767eddefa29fe3682b7d3cc9289a7959ee14ad61360b410f7263ef122a10f313  Sisli-Gecit-Atmosfer-2.1.0-Windows.zip
