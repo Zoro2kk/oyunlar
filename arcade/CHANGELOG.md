@@ -1,5 +1,12 @@
 # Kerkenez Arcade menüsü
 
+## 2.4.0 · 29 Aralık 2026
+
+- Sisli Geçit v2.3.0 Windows paketi, geyikli yeni oyun karesi ve haberi eklendi. v2.2.0 ayrıca yayımlanmadı; yenilikleri bu paketin içinde.
+- Karşılaştırmaya üç kare çifti eklendi: Düşük ile Max grafik seviyesi, v2.1.0 ile v2.3.0 arasında Kuzgun'un kabini ve gece farı.
+- Karşılaştırma düğmeleri geniş ekranda yana taşmıyor, alt satıra geçiyor.
+- Eski paketlerin adresleri ve v1.1.0 düğmesi değişmedi. v2.3.0'ın Unity kaynakları yayımlanmadı.
+
 ## 2.3.0 · 29 Aralık 2026
 
 - Sisli Geçit v2.1.0 Windows paketi, iki yeni oyun karesi, yenilenen kabin karesi ve haberi eklendi.

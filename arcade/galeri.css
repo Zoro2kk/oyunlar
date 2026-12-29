@@ -189,6 +189,8 @@ section:not(#hero){padding-top:36px}
 .compare .eyebrow{margin-bottom:8px}
 .compare h2:focus{outline:none}
 .pair-scenes,.pair-toolbar{display:flex;align-items:center;gap:8px}
+.pair-scenes{flex-wrap:wrap;width:100%}
+.pair-scenes button{white-space:nowrap;text-align:left}
 .pair-scenes button,.pair-toolbar button{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:11px 15px;min-height:44px;color:#d2dae1;border:1px solid #3c444b;border-radius:12px;font-size:14px;font-weight:800}
 .pair-scenes button{align-items:flex-start;flex-direction:column;gap:3px}
 .pair-scenes small{font-weight:600;margin:0;font-size:12px}
@@ -223,7 +225,7 @@ section:not(#hero){padding-top:36px}
  .pair-scenes,.pair-toolbar{gap:5px}
  .pair-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .pair-scenes button{flex-direction:row;align-items:center;justify-content:space-between;font-size:13px;padding:8px 10px;gap:3px}
- .pair-scenes small{font-size:11px}.pair-toolbar button{padding:7px;min-width:0;flex:1;font-size:12px}
+ .pair-scenes button{white-space:normal} .pair-scenes small{font-size:11px}.pair-toolbar button{padding:7px;min-width:0;flex:1;font-size:12px}
  .pair-line span{width:38px;height:38px}.pair-line .icon{width:15px}
  .pair-story{font-size:14px;text-align:left}
  .compare-link{font-size:13px}

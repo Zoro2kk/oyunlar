@@ -1,5 +1,31 @@
 # Değişiklikler
 
+## v2.3.0 · 2026-12-29 · Dört Seviye
+
+- Dört grafik seviyesi eklendi: Düşük, Orta, Yüksek ve Max. Yüksek eski Tam Detay'dır ve görüntüsü değişmedi; Orta eski Akıcı'dır.
+- Düşük, eski ve tümleşik ekran kartlı bilgisayarlar için yeni yapıldı. RTX 3060'ta sekiz açının ortalaması Yüksek'te 213, Düşük'te 460 FPS. Büyük ekranda da en çok 720 satır çizer, kadran rakamlarını iri yazar.
+- Oyun ilk açılışta ekran kartı, bellek, işlemci ve çözünürlüğe göre seviyeyi kendisi seçiyor. Sonucu garajda gösteriyor, nedenini oyun günlüğüne yazıyor. Panelde Otomatik düğmesi var.
+- F1 paneli yenilendi: dört seviye düğmesi, Otomatik ve altında ayrı ayrı seçilen beş ayar. Panel ve garajdaki eski sürüm yazısı düzeltildi.
+- F8 dört seviyeyi sırayla geziyor. Garaj düğmesi ve ayarlar ekranı geçerli seviyeyi gösteriyor.
+- Eski kayıtlar korunuyor: Tam Detay Yüksek, Akıcı Orta, karışık ayarlar Özel oluyor. Grafik ayarını hiç değiştirmediysen kayıt yoktur; bu sürüm seviyeyi bir kez kendisi seçer. Eski görüntü için Yüksek'i seç.
+- `-qualityCheck` dört seviyeyi, 16 geçişi, eski kayıtların dönüşümünü ve 65 örnek bilgisayarda otomatik seçimi de sınıyor.
+- Fizik, saplanma, vinç, ağ kuralları ve sisin görüş mesafesi hiçbir seviyede değişmiyor.
+- Bilinen kusurlar: Düşük'te devir şeridinin küçük rakamları zor okunuyor, gün batımında uzak ağaçlar güneşe karşı daha soluk. Max şimdilik Yüksek'e çok yakın. Düşük ekran kartını çok rahatlatır, işlemciyi pek rahatlatmaz; gerçek bir eski bilgisayarda henüz denenmedi.
+
+## v2.2.0 · 2026-12-29 · Direksiyon Başı
+
+- Kabinde fareyle kafa çevriliyor: yanlara 150, yukarı 40, aşağı 50 dereceye kadar. Sağ fare tuşu öne döndürüyor, hızlanınca bakış kendiliğinden düzeliyor. Sürerken imleç gizleniyor.
+- Araç kumandaları eklendi: dört kademeli silecek, uzun far, selektör, sinyaller, dörtlü ve kontak. Göstergede yanan lambaların simgesi çıkıyor. Tuş listesi duraklatma ekranında.
+- Motor kapalıyken gaz çalışmıyor, araç yavaşlayıp duruyor. Vinç çekerken kontak kapanmıyor.
+- Yola geyik, tilki ve dağ keçisi çıkıyor, araç yaklaşınca kaçıyor.
+- Ağaçların yaklaşırken incelip kalınlaşması ve gölgelerinin bir anda değişmesi giderildi.
+- Işık düzeltmeleri: gündüzden geceye geçerken gölgeler sıçramıyor, far huzmesi daha geniş ve uzun, tümsekte ileri geri fırlamıyor. Yokuşta kısa far ve Amarok'un tavan ışığı yolu beyaza patlatmıyor. Siste gün batımındaki düz kenar kalktı.
+- Kuzgun'un ön cam direği inceldi, güneşlikler ve gösterge düzeltildi. Kontak kapalıyken tavan lambası loş yanıyor.
+- Egzoz çizilirken oyun günlüğüne sürekli hata yazılması giderildi.
+- Tuş ve fare için otomatik sınav eklendi (`-girdiCheck`, `Araclar/girdi.sh`).
+- Fizik, saplanma, vinç ve ağ kuralları değişmedi.
+- Bilinen kusurlar: dik yokuşta uzun farın kabinden katkısı küçük, gece dış ayna camı araç yalpalarken açılıp koyulaşabiliyor, arkadaşının sileceği, uzun farı ve sinyalleri senin ekranında görünmüyor.
+
 ## v2.1.0 · 2026-12-29 · Araç
 
 - İç ayna ile iki yan ayna artık gerçekten arkayı gösteriyor. Pikaplara iç ayna eklendi; üç aracın yan aynaları sürücü koltuğundan görülüyor.
