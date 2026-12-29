@@ -35,7 +35,7 @@ window.KERKENEZ = {
         ['sisli-gecit/akis-yaya.jpg', 'Kancayı taşıyan sürücü'],
         ['sisli-gecit/akis-ayar.jpg', 'Grafik ayarları']
       ] },
-    { id: 'garaj', kod: 'https://github.com/Zoro2kk/oyunlar/tree/main/garaj-kafe', ad: 'Garaj Kafe', altAd: '', tur: '3B yönetim', yer: 'Windows 10/11', surum: '0.1.0', durum: 'Geliştiriliyor',
+    { id: 'garaj', kod: 'https://github.com/Zoro2kk/oyunlar/tree/main/garaj-kafe', ad: 'Garaj Kafe', altAd: '', tur: '3B yönetim', yer: 'Windows 10/11', surum: '0.1.0', durum: 'Prototip',
       kisa: 'Dökük bir garajdan internet kafe çıkar.',
       uzun: 'Garajda yaşa, bilgisayarları parça parça topla, kendi internet kafeni kur. Arıza tamir et, borsada şansını dene, ekran kartlarınla kendi yapay zekânı eğit.',
       ozellik: ['8 parçadan bilgisayar toplama', 'Müşteriler, tamir ve satış işleri', '13 araştırmalı yapay zekâ laboratuvarı', '5 hisseli borsa', 'Borç, haciz ve batış', 'Gündüz ve gece'],
@@ -63,15 +63,16 @@ window.KERKENEZ = {
   ],
   yapimcilar: [
     { ad: 'Zoro', oyunlar: ['ralli', 'hotel', 'snow', 'iz'], github: 'https://github.com/Zoro2kk' },
-    { ad: 'Zanis', oyunlar: [], github: 'https://github.com/keremcan0911-code' },
+    { ad: 'Zanis', oyunlar: ['garaj'], github: 'https://github.com/keremcan0911-code' },
     { ad: 'Samuray', oyunlar: ['iz', 'garaj', 'kasa'], github: 'https://github.com/SamurayJax' }
   ],
-  // Siteye konmamış, indirilip denenen menüler. Liste boşsa bölüm sayfada hiç görünmez.
   denemeler: [
-    { ad: 'Kuş Bakışı menüsü', metin: 'Her oyun, yukarıdan bakılan bir adada kendi yapısı olarak duruyor. Windows bilgisayarına kurulur, kısayolu masaüstüne gelir ve tarayıcında açılır.', resim: 'deneme-kus-bakisi.jpg', alt: 'Oyunların bir adada yapılar olarak durduğu menü',
-      adres: 'https://github.com/Zoro2kk/oyunlar/releases/download/menu-denemesi-v0.1.0/Kerkenez-Menu-Denemesi-0.1.0-Kurulum.exe', boyut: '12 MB', kod: 'https://github.com/Zoro2kk/oyunlar/tree/menu-denemeleri' }
+    { ad: 'Kuş Bakışı', metin: 'Karlı dağda Sisli Geçit’i, sahilde Garaj Kafe’yi keşfet. Bir tabelaya dokunarak oyun sayfasını aç veya alttaki menüden adaya yakından bak.', resim: 'ada/ada.jpg', alt: 'Sisli Geçit, İZ, Garaj Kafe ve Zoro Hotel’in bulunduğu Kerkenez adası',
+      adres: 'ada/', paket: 'ada/Kus-Bakisi.zip', kod: 'https://github.com/Zoro2kk/oyunlar/tree/main/arcade/ada' }
   ],
   yenilikler: [
+    { tarih: '29 Aralık 2026', oyun: 'ralli', hedef: 'experiments', resim: 'ada/ada.jpg', baslik: 'Kuş Bakışı artık tarayıcıda', metin: 'Sisli Geçit’in dağ yolunu ve adadaki diğer üç oyunu haritadan keşfet.' },
+    { tarih: '29 Aralık 2026', oyun: 'garaj', resim: 'garaj-gunduz.jpg', baslik: 'Garaj Kafe · Prototip', metin: 'Zanis ve Samuray’ın Garaj Kafe prototipini Windows’ta deneyebilirsin.' },
     { tarih: '28 Aralık 2026', oyun: 'ralli', hedef: 'ralli-karsilastir', resim: 'sisli-gecit/karsilastir/yokus-ilk.jpg', baslik: 'Sisli Geçit’in ilk hâlinden bugüne', metin: 'Aynı parkurda çamurdan tipiye geçişi üç noktada karşılaştır. Garajda nelerin değiştiğini gör.' },
     { tarih: '28 Aralık 2026', oyun: 'ralli', baslik: 'Sisli Geçit v1.1.0 · Akış', metin: 'Kar fırtınasında iki kişilik sürüş, vinçle kurtarma ve yeni grafik ayarları. Windows oyunu ve tam Unity projesi ayrı ayrı indirilebilir.' },
     { tarih: '27 Aralık 2026', oyun: 'ralli', resim: 'ralli-selale.jpg', baslik: 'Sisli Geçit Windows’ta', metin: 'Sürücü koltuğundan 3 kilometrelik dağ etabına çık. İki patikayı da dene, en iyi süreni bul.' },

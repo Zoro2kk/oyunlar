@@ -30,9 +30,9 @@ const symbols={
 const svg = id => '<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="'+symbols[id]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svg(el.dataset.icon)));
 const digits=n=>String(n).padStart(2,'0');
-const status=g=>g.dugme?'Oynanabilir':g.durum;
+const status=g=>g.durum==='Prototip'?'Prototip':g.dugme?'Oynanabilir':g.durum;
 const filters={
-  Hepsi:()=>true, Oynanabilir:g=>!!g.dugme, 'Geliştiriliyor':g=>status(g)==='Geliştiriliyor', Prototip:g=>g.durum==='Prototip'
+  Hepsi:()=>true, Oynanabilir:g=>status(g)==='Oynanabilir', 'Geliştiriliyor':g=>g.durum==='Geliştiriliyor', Prototip:g=>g.durum==='Prototip'
 };
 const address=url=>location.protocol==='file:'&&url.startsWith('../')?new URL(url,'https://zoro2kk.github.io/oyunlar/arcade/').href:url;
 const link=(d,cls,icon)=>'<a class="'+cls+'" href="'+address(d.adres)+'"'+(d.indirme&&!/^https?:/.test(d.adres)?' download':'')+'>'+svg(icon)+d.yazi+'</a>';
@@ -255,8 +255,8 @@ $('news').innerHTML=updates.map(y=>{
 $('yenilikler').hidden=!updates.length;
 $('experiments').hidden=!denemeler.length;
 document.querySelector('nav a[href="#experiments"]').hidden=!denemeler.length;
-$('labs').innerHTML=denemeler.map(d=>`<article><img loading="lazy" src="${d.resim}" alt="${d.alt}"><div><h3>${d.ad}</h3><p>${d.metin}</p>
-  <div class="actions"><a class="primary" href="${d.adres}">${svg('download')}Windows indir · ${d.boyut}</a><a class="secondary" href="${d.kod}" target="_blank" rel="noopener">${svg('code')}Kaynak kodu</a></div></div></article>`).join('');
+$('labs').innerHTML=denemeler.map(d=>`<article><a href="${d.adres}"><img loading="lazy" src="${d.resim}" alt="${d.alt}"></a><div><h3>${d.ad}</h3><p>${d.metin}</p>
+  <div class="actions"><a class="primary" href="${d.adres}">${svg('open')}Haritayı aç</a><a href="${d.paket}" class="secondary" download>${svg('download')}ZIP indir</a><a class="secondary" href="${d.kod}" target="_blank" rel="noopener">${svg('code')}Kaynak kodu</a></div></div></article>`).join('');
 const destinations=['oyunlar','yapimcilar','yenilikler','experiments'];
 const nav=[...document.querySelectorAll('nav a')];
 let ticking=false;
