@@ -68,7 +68,7 @@ window.KERKENEZ = {
   ],
   denemeler: [
     { ad: 'Kuş Bakışı', metin: 'Karlı dağda Sisli Geçit’i, sahilde Garaj Kafe’yi keşfet. Bir tabelaya dokunarak oyun sayfasını aç veya alttaki menüden adaya yakından bak.', resim: 'ada/ada.jpg?v=etap2', alt: 'Sisli Geçit, İZ, Garaj Kafe ve Zoro Hotel’in bulunduğu Kerkenez adası',
-      adres: 'ada/', paket: 'ada/Kus-Bakisi.zip', kod: 'https://github.com/Zoro2kk/oyunlar/tree/main/arcade/ada' }
+      adres: 'ada/?v=etap3', paket: 'ada/Kus-Bakisi.zip?v=etap3', kod: 'https://github.com/Zoro2kk/oyunlar/tree/main/arcade/ada' }
   ],
   yenilikler: [
     { tarih: '29 Aralık 2026', oyun: 'ralli', hedef: 'experiments', resim: 'ada/ada.jpg?v=etap2', baslik: 'Kuş Bakışı artık tarayıcıda', metin: 'Sisli Geçit’in dağ yolunu ve adadaki diğer üç oyunu haritadan keşfet.' },
