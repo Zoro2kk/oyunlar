@@ -1,8 +1,8 @@
 // Ada sahnesi: ışık, kamera, hareketliler ve tabelaların ekrandaki yeri.
 import * as THREE from '../vendor/three.module.min.js';
 import { Yapici, canlandir, uT, tohumlu, yumusak } from './yapici.js';
-import { tur, PIST, zemin, deniz, Boya, yukseklik, YER } from './arazi.js';
-import { kur, araba, insan, HAT } from './yapilar.js';
+import { tur, PIST, zemin, deniz, Boya, yukseklik, YER } from './arazi.js?v=etap2';
+import { kur, araba, insan, cip, rota } from './yapilar.js?v=etap2';
 import { kerkenez } from './kus.js';
 
 const V = (...a) => new THREE.Vector3(...a), GUNES = V(-.62, .66, .42).normalize();
@@ -11,7 +11,7 @@ export const BAKIS = {
   '': { h: [1, 2, 1], az: 0, eg: .64, en: 113, boy: 71, kus: [.62, -.46, .6, 1.9] },
   iz: { h: [-31, 1.4, 3.4], az: -.2, eg: .56, en: 32, boy: 21.5, kus: [.74, .3, .62, .62] },
   garaj: { h: [-1.4, 4.2, 15.5], az: -.2, eg: .175, en: 18.5, boy: 12.5, kus: [.62, .56, .66, .42] },
-  ralli: { h: [14.2, 14.5, -11], az: .16, eg: .26, en: 34, boy: 22, kus: [.5, .42, .62, .8] },
+  ralli: { h: [14, 13, -11], az: -.14, eg: .41, en: 35, boy: 21, kus: [.5, .42, .62, .8] },
   hotel: { h: [33, 7.7, 9.5], az: .36, eg: .2, en: 26.5, boy: 18.5, kus: [-.62, .1, .6, .62] },
   yenilikler: { h: [14.8, 3.1, 30.8], az: .34, eg: .19, en: 12.5, boy: 8.2, kus: [.62, .5, .7, .28] },
   yapimcilar: { h: [8, 2.7, 39], az: .62, eg: .25, en: 19, boy: 11.5, kus: [-.5, .55, .66, .42] },
@@ -54,16 +54,16 @@ export async function adaKur({ tuval, metin, tabelalar, bosluk, dar, hafif, ilk 
       }`.replace('#include', '\n#include') }); const o = ekle(g, m, false, false); o.renderOrder = 2; }
   const gemi = (() => { const y = new Yapici({ ao: false, titre: 0 }), g = new THREE.BufferGeometry(), P = [0, .5, -.1, 0, .22, 1, .52, .16, -.6, 0, .5, -.1, -.52, .16, -.6, 0, .22, 1, 0, .5, -.1, .52, .16, -.6, 0, .2, -.32, 0, .5, -.1, 0, .2, -.32, -.52, .16, -.6]; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); y.ekle(g, 0xffffff); const m = new THREE.InstancedMesh(y.geometri(), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x555555, side: THREE.DoubleSide }), 2); m.setColorAt(0, new THREE.Color(0x9ff4ff)); m.setColorAt(1, new THREE.Color(0xff9ac6)); m.frustumCulled = false; sahne.add(m); return m; })();
 
-  // telesiyej koltukları
-  const koltuk = (() => { const y = new Yapici({ ao: false }); y.kutu(.06, 1.25, .06, 0, -1.25, 0, 0x2c3a43); y.kutu(1.3, .08, .5, 0, -1.7, .1, 0x7a4a30); y.kutu(1.3, .55, .08, 0, -1.66, -.16, 0xc23a30); for (const s of [-.62, .62]) y.kutu(.06, .5, .06, s, -1.7, -.14, 0x2c3a43); y.kutu(1.3, .06, .06, 0, -1.25, 0, 0x2c3a43); y.kutu(.36, .55, .3, -.3, -1.6, 0, 0x3f8fb0); y.kutu(.28, .28, .28, -.3, -1.06, 0, 0xf0c552); y.kutu(.24, .5, .2, -.3, -2.02, .3, 0x2d3340); y.kutu(.1, .05, 1.3, -.3, -2.08, .5, 0xe8b13f); const m = new THREE.InstancedMesh(y.geometri(), mat, 12); m.castShadow = true; m.frustumCulled = false; sahne.add(m); return m; })();
-  const hat = u => { u = ((u % 1) + 1) % 1; const yukari = u < .5, w = (yukari ? u * 2 : 2 - u * 2) * (HAT.k.length - 1), n = Math.min(HAT.k.length - 2, Math.floor(w)), f = w - n, a = HAT.k[n], b = HAT.k[n + 1], s = yukari ? 1.3 : -1.3; return [a[0] + (b[0] - a[0]) * f + Math.cos(HAT.yon) * s, a[1] + (b[1] - a[1]) * f - .25 * Math.sin(f * Math.PI), a[2] + (b[2] - a[2]) * f - Math.sin(HAT.yon) * s, HAT.yon + (yukari ? 0 : Math.PI)]; };
-  // arabalar, kayakçı
+
+
+
+  const model=new Yapici({ao:false});cip(model,0xff5319);const suv=ekle(model.geometri(),mat);
   const ARABA = 5, turY = tur(), turBoy = turY.getLength(), arabalar = (() => { const y = new Yapici({ ao: true }); araba(y, 0xf4f1ea); const m = new THREE.InstancedMesh(y.geometri(), mat, ARABA); [0xf2c14a, 0x7fb6c4, 0xf4f1ea, 0xd9694a, 0x8fae7c].forEach((r, n) => m.setColorAt(n, new THREE.Color(r))); m.castShadow = true; m.frustumCulled = false; sahne.add(m); return m; })();
-  const kayakci = (() => { const y = new Yapici({ ao: false, can: true }); insan(y, 0, .06, 0, 0, { ust: 0xe05a3c, alt: 0x2d3340, sapka: 0x2f6fa8 }); for (const s of [-.16, .16]) y.kutu(.12, .05, 1.8, s, 0, .15, 0xf0c552); y.cubuk([.45, .9, .2], [.6, .05, -.4], .04, 0x2c3a43); y.cubuk([-.45, .9, .2], [-.6, .05, -.4], .04, 0x2c3a43); return ekle(y.geometri(), mat); })();
+
   // bulutlar, baca dumanı, açıkta yelkenli
   const r = tohumlu(31), bulut = []; for (const [x, z, h, s] of [[-52, -44, 25, 1.25], [58, -40, 29, 1.4], [-74, 8, 24, 1], [70, 24, 27, 1.05], [-30, -62, 30, 1.5], [32, -70, 31, 1.3], [-62, 48, 26, .9]]) for (let n = 0; n < 7; n++) bulut.push([(n - 3) * 2.7 * s + r() * 1.4, h + r() * 1.5 - Math.abs(n - 3) * .45, (r() - .5) * 4.4 * s, (3.5 - Math.abs(n - 3) * .62 + r()) * s, r() * 6, x, z]);
   const bulutlar = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xb9d0e0, emissiveIntensity: .42 }), bulut.length); bulutlar.geometry.computeVertexNormals(); bulutlar.castShadow = true; bulutlar.frustumCulled = false; sahne.add(bulutlar);
-  const duman = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xf2f5f7, emissive: 0x9fb0bc, emissiveIntensity: .5, transparent: true, opacity: .62, depthWrite: false }), 7); duman.frustumCulled = false; sahne.add(duman);
+
   const yelkenli = (() => { const y = new Yapici({ ao: false }); y.kutu(1.7, .8, 5.6, 0, 0, 0, 0xf7f3ea); y.kutu(1.75, .26, 5.7, 0, .12, 0, 0x2f5f78); y.kutu(1.1, .6, 1.8, 0, .8, -.4, 0xc99a66); y.boru(.07, .1, 8, 6, 0, .8, .4, 0x7c5a3c); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1.8, .2, 0, 1.8, -3, .5, 5, -.4, .5, 5, -.4, 0, 8.6, .35, 0, 1.8, .2, 0, 1.6, .7, .4, 4, 1.3, 0, 7.8, .5, 0, 1.6, .7, 0, 1.4, 3.3, .4, 4, 1.3], 3)); y.ekle(g, 0xfffaf0); return ekle(y.geometri(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); })();
   const kus = kerkenez(); sahne.add(kus.kok);
 
@@ -90,11 +90,11 @@ export async function adaKur({ tuval, metin, tabelalar, bosluk, dar, hafif, ilk 
     const R = Math.min(74, Math.max(17, uz * .52)); if (Math.abs(R - gun.shadow.camera.right) > .01) { Object.assign(gun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 10, far: 260 }); gun.shadow.camera.updateProjectionMatrix(); } gun.target.position.set(simdi.x, 0, simdi.z); gun.position.copy(gun.target.position).addScaledVector(GUNES, 130); gun.shadow.normalBias = .02 + R * .0009;
     // oyundaki hareketliler
     izler.forEach((iz, n) => { const [x, z, a] = izAt(iz, T * 4.6 + n * 9); yaz(gemi, n, x, A.y - 1.82 + Math.sin(T * 5 + n) * .03, z, a, .95); }); gemi.instanceMatrix.needsUpdate = true;
-    for (let n = 0; n < 12; n++) { const [x, y1, z, a] = hat(n / 12 + T * .0125); yaz(koltuk, n, x, y1, z, a, 1, 0, Math.sin(T * 1.3 + n) * .05); } koltuk.instanceMatrix.needsUpdate = true;
+
     for (let n = 0; n < ARABA; n++) { const s = ((T * 1.75 + turBoy * n / ARABA) % turBoy) / turBoy; turY.getPointAt(s, p3); turY.getTangentAt(s, t3); const h = yukseklik(p3.x, p3.z); yaz(arabalar, n, p3.x, h + .02, p3.z, Math.atan2(t3.x, t3.z), .62, 0, -Math.atan2((yukseklik(p3.x + t3.x * .7, p3.z + t3.z * .7) - yukseklik(p3.x - t3.x * .7, p3.z - t3.z * .7)) / 1.4, 1)); } arabalar.instanceMatrix.needsUpdate = true;
-    { const [a, b] = PIST, u = (T * .085) % 1.12, q = Math.min(1, u), o = Math.sin(q * 22) * .8, x = a[0] + (b[0] - a[0]) * q + .69 * o, z = a[1] + (b[1] - a[1]) * q - .72 * o; kayakci.position.set(x, yukseklik(x, z) + .05, z); kayakci.rotation.set(.1, Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.cos(q * 22) * .7, -Math.cos(q * 22) * .3, 'YXZ'); kayakci.scale.setScalar(.85 * Math.min(1, u * 20) * (1 - yumusak(u, 1.02, 1.1)) + .0001); }
+    {const t=T*.115%1,[x,z]=rota(t),[a,b]=rota(t+.01),[c,d]=rota(t-.01);suv.position.set(x,yukseklik(x,z)+.13,z);suv.rotation.set(Math.atan2(yukseklik(c,d)-yukseklik(a,b),Math.hypot(a-c,b-d)),Math.atan2(a-c,b-d),0,"YXZ");suv.scale.setScalar(.71*Math.min(1,t*12,(1-t)*12));}
     const aS = Math.sin(simdi.az + sagaSol), aC = Math.cos(simdi.az + sagaSol); bulut.forEach(([x, y1, z, s, a, ox, oz], n) => { const X = ox + Math.sin(T * .02 + oz) * 4, yan = X * aC - oz * aS, on = X * aS + oz * aC, it = secili ? 0 : (yan < 0 ? -1 : 1) * Math.max(0, 74 - Math.abs(yan)) * yumusak(on, -4, 26); yaz(bulutlar, n, X + x + it * aC, y1, oz + z - it * aS, a, s); }); bulutlar.instanceMatrix.needsUpdate = true;
-    { const q = -.12, s = .92, lx = 3.9, lz = -1.2, bx = YER.ralli.x + (lx * Math.cos(q) + lz * Math.sin(q)) * s, bz = YER.ralli.z + (-lx * Math.sin(q) + lz * Math.cos(q)) * s; for (let n = 0; n < 7; n++) { const u = (T * .13 + n / 7) % 1; yaz(duman, n, bx + u * u * 3.2 + Math.sin(n * 2 + T) * .15, YER.ralli.y + 10.2 + u * 4.6, bz - u * .8, n, (.25 + u * 1.05) * (1 - yumusak(u, .7, 1))); } duman.instanceMatrix.needsUpdate = true; }
+
     { const a = T * .018 + 2.2; yelkenli.position.set(Math.cos(a) * 66 + 4, .0 + Math.sin(T * 1.1) * .12, Math.sin(a) * 52); yelkenli.rotation.set(0, -a, .09 + Math.sin(T * .9) * .03, 'YXZ'); }
     // kuş: yaylı takip, dönüşte yatış
     if (kusH) { const kal = t3.copy(kusH.p).sub(kusP), uzk = kal.length(); kusHiz.addScaledVector(kal, dt * 9).multiplyScalar(Math.exp(-dt * 4.6)); kusP.addScaledVector(kusHiz, dt); kusOlcek.v += (kusH.s - kusOlcek.v) * (1 - Math.exp(-dt * 2.6)); const hz = kusHiz.length() / Math.max(1, uz) * 60 / 22; suz += (Math.min(1, hz * .9) * (uzk > .4 ? 1 : .3) - suz) * (1 - Math.exp(-dt * 6));

@@ -24,7 +24,7 @@ export function tur() {
 }
 const nokta = [...Object.values(YOLLAR).flatMap(c => c.getSpacedPoints(Math.round(c.getLength() / .7))), ...UCLAR.flatMap(u => [V(u.x, u.y, u.z), ...[0, 1, 2, 3, 4, 5].map(n => V(u.x + Math.cos(n * 1.047) * .7, u.y, u.z + Math.sin(n * 1.047) * .7))])];
 export function yolaUzak(x, z) { let e = 1e9, h = 0; for (const p of nokta) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < e) { e = d; h = p.y; } } return [Math.sqrt(e), h]; }
-export const PIST = [[2, -20, 20.4], [15, -7.5, 9.1]];     // üst istasyon, alt istasyon
+export const PIST = [[2, -20, 20.4], [15, -12, 9.1]];     // üst istasyon, alt istasyon
 const parcaya = (x, z, [a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return [Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), a[2] + (b[2] - a[2]) * t]; };
 
 export function kiyi(x, z) { const a = Math.atan2(z / 38, x / 54), r = Math.hypot(x / 54, z / 38);
@@ -38,8 +38,8 @@ export function yukseklik(x, z) {
   const duz = (d, r, w, H) => { h += (H - h) * (1 - yumusak(d, r, r + w)); };
   duz(Math.hypot((x - YER.garaj.x) / 1.25, z - YER.garaj.z), 9, 7, YER.garaj.y); duz(Math.hypot(x - YER.hotel.x, z - YER.hotel.z), 9.5, 4, YER.hotel.y);
   duz(Math.hypot((x - YER.ralli.x) / 1.15, z - YER.ralli.z), 7.5, 5, YER.ralli.y); duz(arenaDis(x, z), 5, 5, YER.iz.y);
-  const [pd, ph] = parcaya(x, z, PIST); if (pd < 6) duz(pd, 2.6, 3.2, ph);
-  duz(Math.hypot(x - 9.6, z + 10.2), 2.6, 2.4, 9.1); duz(Math.hypot(x + 1.4, z + 21.2), 2.4, 2, 20.4);
+  const [pd, ph] = parcaya(x, z, PIST); if (pd < 6) duz(pd, 3.8, 2.2, ph);
+
   const [yd, yh] = yolaUzak(x, z); if (yd < 4.5) duz(yd, 1.7, 2.8, yh);
   if (arenaDis(x, z) < 3.5) h = .22;
   return h;

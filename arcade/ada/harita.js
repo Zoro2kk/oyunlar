@@ -1,4 +1,4 @@
-import {adaKur,CAPA} from './ada.js';
+import {adaKur,CAPA} from './ada.js?v=etap2';
 const K=window.KERKENEZ;
 const root=location.protocol==='file:'?'https://zoro2kk.github.io/oyunlar/arcade/':'../';
 document.querySelector('header a').href=root+'#oyunlar';
@@ -28,7 +28,7 @@ const openLink=document.createElement('a');openLink.id='open';openLink.hidden=tr
 window.addEventListener('keydown',e=>{if(e.key==='Escape')choose('')});
 const dar=()=>innerWidth<760;
 adaKur({tuval:document.querySelector('canvas'),metin,tabelalar,bosluk:()=>({sol:0,sag:0,ust:dar()?72:30,alt:dar()?95:55}),dar,hafif:true}).then(map=>{
- scene=map;scene.calis(true);wait.hidden=true;document.body.dataset.ready='true';
+ scene=map;scene.calis(true);if(new URLSearchParams(location.search).get('oyun')==='ralli')choose('ralli');wait.hidden=true;document.body.dataset.ready='true';
 }).catch(err=>{
  console.error(err);wait.textContent='3B harita yüklenemedi. Aşağıdan bir oyun seçebilirsin.';
  footer.replaceChildren(...tabelalar.map(({a})=>a));

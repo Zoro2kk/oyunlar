@@ -67,11 +67,11 @@ window.KERKENEZ = {
     { ad: 'Samuray', oyunlar: ['iz', 'garaj', 'kasa'], github: 'https://github.com/SamurayJax' }
   ],
   denemeler: [
-    { ad: 'Kuş Bakışı', metin: 'Karlı dağda Sisli Geçit’i, sahilde Garaj Kafe’yi keşfet. Bir tabelaya dokunarak oyun sayfasını aç veya alttaki menüden adaya yakından bak.', resim: 'ada/ada.jpg', alt: 'Sisli Geçit, İZ, Garaj Kafe ve Zoro Hotel’in bulunduğu Kerkenez adası',
+    { ad: 'Kuş Bakışı', metin: 'Karlı dağda Sisli Geçit’i, sahilde Garaj Kafe’yi keşfet. Bir tabelaya dokunarak oyun sayfasını aç veya alttaki menüden adaya yakından bak.', resim: 'ada/ada.jpg?v=etap2', alt: 'Sisli Geçit, İZ, Garaj Kafe ve Zoro Hotel’in bulunduğu Kerkenez adası',
       adres: 'ada/', paket: 'ada/Kus-Bakisi.zip', kod: 'https://github.com/Zoro2kk/oyunlar/tree/main/arcade/ada' }
   ],
   yenilikler: [
-    { tarih: '29 Aralık 2026', oyun: 'ralli', hedef: 'experiments', resim: 'ada/ada.jpg', baslik: 'Kuş Bakışı artık tarayıcıda', metin: 'Sisli Geçit’in dağ yolunu ve adadaki diğer üç oyunu haritadan keşfet.' },
+    { tarih: '29 Aralık 2026', oyun: 'ralli', hedef: 'experiments', resim: 'ada/ada.jpg?v=etap2', baslik: 'Kuş Bakışı artık tarayıcıda', metin: 'Sisli Geçit’in dağ yolunu ve adadaki diğer üç oyunu haritadan keşfet.' },
     { tarih: '29 Aralık 2026', oyun: 'garaj', resim: 'garaj-gunduz.jpg', baslik: 'Garaj Kafe · Prototip', metin: 'Zanis ve Samuray’ın Garaj Kafe prototipini Windows’ta deneyebilirsin.' },
     { tarih: '28 Aralık 2026', oyun: 'ralli', hedef: 'ralli-karsilastir', resim: 'sisli-gecit/karsilastir/yokus-ilk.jpg', baslik: 'Sisli Geçit’in ilk hâlinden bugüne', metin: 'Aynı parkurda çamurdan tipiye geçişi üç noktada karşılaştır. Garajda nelerin değiştiğini gör.' },
     { tarih: '28 Aralık 2026', oyun: 'ralli', baslik: 'Sisli Geçit v1.1.0 · Akış', metin: 'Kar fırtınasında iki kişilik sürüş, vinçle kurtarma ve yeni grafik ayarları. Windows oyunu ve tam Unity projesi ayrı ayrı indirilebilir.' },
