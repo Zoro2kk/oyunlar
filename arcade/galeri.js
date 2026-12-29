@@ -80,7 +80,7 @@ function comparison(g){
   const buttons=g.karsilastirma.map((pair,i)=>`<button type="button" data-scene="${i}" aria-pressed="${i===0}">${pair.ad} <small>${pair.nokta}</small></button>`).join('');
   return `<div id="${comparisonHash}" class="compare" role="region" aria-labelledby="compare-title">
     <div class="row">
-      <div><div class="eyebrow">Sisli Geçit <em></em> 28 Aralık 2026</div>
+      <div><div class="eyebrow">Sisli Geçit <em></em> 29 Aralık 2026</div>
         <h2 id="compare-title" tabindex="-1">İlk hâlinden bugüne</h2></div>
       <div class="pair-scenes" role="group" aria-label="Karşılaştırılacak yer">${buttons}</div>
     </div>
@@ -107,10 +107,11 @@ function wireComparison(g){
   const modes=panel.querySelectorAll('[data-split]'),scenes=panel.querySelectorAll('[data-scene]');
   const before=frame.querySelector('.pair-before'),after=frame.querySelector('.pair-after');
   const error=panel.querySelector('.pair-error');
+  let adlar=['İlk hâli','Akış v1.1.0'];
   function setSplit(n){
     frame.style.setProperty('--split',n+'%');
     slider.value=String(n);
-    slider.setAttribute('aria-valuetext','İlk hâli %'+n+', Akış %'+(100-n));
+    slider.setAttribute('aria-valuetext',adlar[0]+' %'+n+', '+adlar[1]+' %'+(100-n));
     for(const b of modes)b.setAttribute('aria-pressed',String(+b.dataset.split===n));
     frame.classList.toggle('single',n===100||n===0);
   }
@@ -121,7 +122,12 @@ function wireComparison(g){
     frame.setAttribute('aria-busy','true');
     before.alt=pair.eski;after.alt=pair.yeni;
     const prefix='sisli-gecit/karsilastir/'+pair.kare;
-    before.src=prefix+'-ilk.jpg';after.src=prefix+'-akis.jpg';
+    const ekler=pair.ekler||['-ilk','-akis'];
+    adlar=pair.adlar||['İlk hâli','Akış v1.1.0'];
+    panel.querySelector('[data-split="100"]').textContent=adlar[0];
+    panel.querySelector('[data-split="0"]').textContent=adlar[1];
+    slider.setAttribute('aria-label',adlar[0]+' görüntüsünün görünen payı');
+    before.src=prefix+ekler[0]+'.jpg';after.src=prefix+ekler[1]+'.jpg';
     panel.querySelector('.pair-story').textContent=pair.metin;
     setSplit(50);
     ready();

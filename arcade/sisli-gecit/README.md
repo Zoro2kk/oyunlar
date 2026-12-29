@@ -1,12 +1,14 @@
-# Sisli Geçit · Akış v1.1.0
+# Sisli Geçit · Atmosfer v2.0.0
 
-[Arcade](https://zoro2kk.github.io/oyunlar/arcade/#ralli) · [Windows 64 bit](./Sisli-Gecit-Akis-1.1.0-Windows.zip) · [Unity proje arşivi](./Sisli-Gecit-Akis-1.1.0-Unity.zip) · [SHA-256](./SHA256SUMS.txt)
+[Arcade](https://zoro2kk.github.io/oyunlar/arcade/#ralli) · [Windows 64 bit](./Sisli-Gecit-Atmosfer-2.0.0-Windows.zip) · [Önceki sürüm: Akış v1.1.0](./Sisli-Gecit-Akis-1.1.0-Windows.zip) · [v1.1.0 Unity proje arşivi](./Sisli-Gecit-Akis-1.1.0-Unity.zip) · [SHA-256](./SHA256SUMS.txt)
 
 ## Oynamak için
 
 Windows arşivinin tamamını bir klasöre çıkar. Ralli.exe ile Ralli_Data yan yana kalmalı. Ralli.exe dosyasını aç. Oynamak için Unity gerekmez. Enter tek kişilik etabı, O ortak sürüşü, F1 grafik ayarlarını açar. Arkadaşınla aynı sürümü kullan. Ortak ağ veya erişebildiğiniz bir aktarıcı gerekir. Kurulum ve davet adımları ZIP içindeki README.md dosyasında.
 
 ## Kodla çalışmak için
+
+Bu arşiv Akış v1.1.0'a aittir. v2.0.0, ayrı geliştirilen Atmosfer Motoru'nu kullanır; kaynakları yayımlanmadı.
 
 Unity arşivini ayrı bir klasöre çıkar. Unity Hub'da Assets, Packages ve ProjectSettings klasörlerini birlikte içeren dizini aç. Unity 6000.7.1f1, Built-in Render Pipeline ve Windows x64 kullanıldı. İlk açılışta Unity önbelleği oluşturur. Assets/Ralli.unity sahnesini açıp Play düğmesine bas. Toplu Windows derlemesi için giriş noktası Assets/Editor/Kur.cs içindeki Kur.Build metodudur. Derleme Oyun/Ralli.exe üretir.
 

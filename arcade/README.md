@@ -1,4 +1,4 @@
-# Kerkenez Arcade · Menü 2.1.0
+# Kerkenez Arcade · Menü 2.2.0
 
 Altı oyunun 3B vitrini, ekran görüntüleri, yapımcıları ve sürüm haberleri bir arada. Bu sürüm numarası Arcade menüsüne aittir. Oyun sürümleri ayrı takip edilir.
 
@@ -10,7 +10,7 @@ Altı oyunun 3B vitrini, ekran görüntüleri, yapımcıları ve sürüm haberle
 
 ## Oyun durumları
 
-İZ ve Kasa Arkası tarayıcıda açılır. Garaj Kafe ve Sisli Geçit Windows indirmesidir. Snowpeak ve Zoro Hotel için önizleme vardır. Sisli Geçit Windows ve Unity kaynakları için [ayrıntılar](sisli-gecit/README.md).
+İZ ve Kasa Arkası tarayıcıda açılır. Garaj Kafe ve Sisli Geçit Windows indirmesidir. Snowpeak ve Zoro Hotel için önizleme vardır. Sisli Geçit Windows paketleri ve v1.1.0 Unity kaynakları için [ayrıntılar](sisli-gecit/README.md).
 
 ## Bakım
 
@@ -20,6 +20,6 @@ Yayın dosyalarını güncelledikten sonra index.html içindeki sürüm parametr
 
 ## Sisli Geçit karşılaştırması
 
-[İlk hâlinden bugüne](https://zoro2kk.github.io/oyunlar/arcade/#ralli-karsilastir) bağlantısı üç sürüş noktası ile başlangıç ekranını açar. Çizgiyi sürükleyebilir, odaklandığında ok tuşlarını kullanabilir veya alttaki düğmelerle tek görüntüye geçebilirsin.
+[İlk hâlinden bugüne](https://zoro2kk.github.io/oyunlar/arcade/#ralli-karsilastir) bağlantısı önce Akış v1.1.0 ile Atmosfer v2.0.0 arasında üç kare çiftini, sonra ilk sürümle Akış arasında üç sürüş noktasını ve başlangıç ekranını gösterir. Çizgiyi sürükleyebilir, odaklandığında ok tuşlarını kullanabilir veya alttaki düğmelerle tek görüntüye geçebilirsin.
 
-33 m ve 76 m kayıtları ilk Windows derlemesinden. 140 m görüntüsü eski görünüm seçili yerel önizleme kaydıdır. Son kareler Akış v1.1.0 sürümündendir. Kamera ve araçlar değiştiği için aynı kilometredeki görüş açıları farklıdır. Ana menüler ayrı bir çift olarak karşılaştırılır. Dosyalar, oyunun aldığı 1920 × 1080 JPEG karelerdir.
+33 m ve 76 m kayıtları ilk Windows derlemesinden. 140 m görüntüsü eski görünüm seçili yerel önizleme kaydıdır. Bu dört çiftin son kareleri Akış v1.1.0 sürümündendir. v1.1.0 ile v2.0.0 çiftleri aynı kameradan alındı. Kamera ve araçlar değiştiği için aynı kilometredeki görüş açıları farklıdır. Ana menüler ayrı bir çift olarak karşılaştırılır. Dosyalar, oyunun aldığı 1920 × 1080 JPEG karelerdir.

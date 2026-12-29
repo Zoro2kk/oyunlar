@@ -1,5 +1,22 @@
 # Değişiklikler
 
+## v2.0.0 · 2026-12-29 · Atmosfer
+
+- Oyun yerleşik çizim hattından URP'ye geçirildi ve Atmosfer Motoru'na bağlandı. Fizik, saplanma, vinç ve ağ kuralları değişmedi.
+- Kar yolu lastiğin ve botun altında gerçekten çöküyor. Eskiden iz yüzeye boyanmış bir şeritti.
+- Sis artık hacimli: far ve güneş huzmeleri siste görünüyor, tipi yerde sürünüyor, görüş rüzgâra göre değişiyor.
+- Çamlar, kayalar, uzak dağlar, su, buz, şelale, kulübe ve araçların üstünde biriken kar yeniden çizildi.
+- Üç aracın kabini kapatıldı: taban, kapı içi ve tavan eklendi. Sürücü koltuğundan arabanın altı artık görünmüyor. Doruk'un torpidosu yenilendi.
+- Ağaçlar yaklaşınca kaybolmuyor. Uzakta sis perdesinin arkasında beliriyorlar.
+- Yamaçtaki üçgen lekeler giderildi. Sürünen kar örtüsü artık yüzeyin yumuşak normalini kullanıyor.
+- Hava tipiye dönerken uzaktaki orman bir anda silinmiyor; sis örtünce daralıyor.
+- Kayalık bölümde yolun en dış kenarına basınca yol yüzeyi bozulmuyor.
+- Duran arkadaş aracının altındaki iz, uzaklaşıp dönünce geri geliyor. Duraklatınca sis de duruyor.
+- İki kişilik serbest sürüş testinde misafirin erken çıkıp oda sahibini düşürmesi giderildi.
+- Kenar yumuşatma 2× MSAA'dan SMAA'ya geçti: Tam Detay'da orta, Akıcı'da düşük. Grafik ayarı testi buna göre güncellendi.
+- 1080p ve RTX 3060'ta 12 açının ortalaması 316 FPS'ten 227 FPS'e indi. Ayrıntılar Performans.md dosyasında.
+- Bilinen kusurlar: gece tampon dibi karanlık, Doruk'un iç aynası düz gri, yakın çam dalları yer yer kart gibi duruyor, şelalenin dibi zayıf.
+
 ## v1.1.0 · 2026-12-28 · Akış
 
 - Tam Detay'da piksel sayısı, kar çözünürlüğü, parçacık yoğunluğu ve görüş mesafesi korunarak kar, çam ve far çizimi ile tam ekran filtrelerindeki gereksiz hesaplar azaltıldı.
