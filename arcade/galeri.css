@@ -184,6 +184,42 @@ section:not(#hero){padding-top:36px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* Sisli Geçit · 30 saniyelik motor önizlemesi */
+.preview-link,.preview-foot a{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--accent);font-size:14px;font-weight:800}
+.preview-link{margin-top:10px}
+.preview-link .icon{fill:currentColor;width:17px;height:17px}
+.preview-link span{padding:3px 8px;border:1px solid #ffbf4a70;border-radius:12px;font-size:12px;white-space:nowrap}
+.preview-link:hover,.preview-foot a:hover{color:#fff}
+.preview-link+.actions{margin-top:9px}
+.preview{scroll-margin-top:18px;width:min(100%,1120px);margin:0 auto 44px}
+.preview .eyebrow{margin-bottom:7px}
+.preview-note{font-size:14px;text-align:right}
+.preview-frame{position:relative;aspect-ratio:16/9;background:#080d14;border-radius:18px;margin-top:20px}
+.preview-frame video,.preview-cover,.preview-cover img{display:block;width:100%;height:100%;border-radius:inherit;object-fit:contain}
+.preview-cover{position:relative;background:#080d14}
+.preview-cover span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(54px,6vw,80px);aspect-ratio:1;background:var(--accent);color:#101315;border-radius:50%;box-shadow:0 4px 32px #0007}
+.preview-cover:hover span{background:white}
+.preview-cover .icon{width:44%;height:44%;fill:currentColor}
+.preview-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 16px;padding-top:6px}
+.preview-foot p,.preview-foot a,.preview-error{font-size:14px}
+.preview-foot span{color:var(--accent);padding-inline:4px}
+.preview-foot .icon{width:15px}
+.preview-scenes{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.preview-scenes button{background:transparent;color:inherit;font:inherit;font-size:clamp(12px,2vw,14px);min-height:40px;padding:6px clamp(6px,1.1vw,14px);border:1px solid #ffffff30;border-radius:8px;cursor:pointer}
+.preview-scenes button:is(:hover,:focus-visible){color:var(--accent);border-color:var(--accent)}
+.preview-error{color:var(--accent)}
+@media(min-width:761px){
+ .preview{max-width:max(720px,calc(177.78svh - 360px))}
+}
+@media(max-width:760px){
+ .preview{margin-bottom:30px}
+ .preview .row{gap:9px}
+ .preview-note{text-align:left}
+ .preview-note,.preview-foot p,.preview-foot a{font-size:13px}
+ .preview-frame{margin-top:13px;border-radius:12px}
+ .preview-foot span{padding-inline:0}
+}
+
 /* Two captures from the same route. The range thumb follows the clipping line. */
 .compare{scroll-margin-top:18px;margin:0 0 52px;padding-top:26px;border-top:1px solid var(--line)}
 .compare .eyebrow{margin-bottom:8px}

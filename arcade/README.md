@@ -1,4 +1,4 @@
-# Kerkenez Arcade · Menü 2.4.0
+# Kerkenez Arcade · Menü 2.5.0
 
 Altı oyunun 3B vitrini, ekran görüntüleri, yapımcıları ve sürüm haberleri bir arada. Bu sürüm numarası Arcade menüsüne aittir. Oyun sürümleri ayrı takip edilir.
 
@@ -17,6 +17,12 @@ Altı oyunun 3B vitrini, ekran görüntüleri, yapımcıları ve sürüm haberle
 Oyun kayıtları, yapımcılar ve haberler veri.js dosyasında. Kartlar, filtreler, ayrıntılar ve galeri galeri.js içinde. Yerel Three.js paketi ve yazı tipi lisansları vendor/ klasöründedir. sahneler.js, her oyun için ayrı bir sahne üretir. Yeni 3B sahnesi olmayan oyunların kapakları kullanılır. CSS dosyası galeri.css.
 
 Yayın dosyalarını güncelledikten sonra index.html içindeki sürüm parametrelerini ve galeri.js içindeki sahne modülü sürümünü birlikte güncelle. Çift tıklanan Arcade-Ac.html web paketinin ayrı bir taşınabilir kopyasıdır.
+
+## Aynı Patika, Üç Zemin
+
+[Atmosphere Engine 3.1 önizlemesi](https://zoro2kk.github.io/oyunlar/arcade/#ralli-onizleme) Sisli Geçit vitrininden veya Yenilikler bölümünden açılır. 44 saniyelik sessiz video postere dokununca başlar. Biniş, Üç zemin, Patika ve İniş düğmeleri ilgili sahneden oynatır. MP4 bağlantısı ayrı sekmede açılır.
+
+Sürücü kapıyı açar, kontağı çevirir ve birinci vitese geçer. Aynı yol çizgisi, hız ve kamera ile alınan üç bağımsız çekim yan yana kar, su ve çamur tepkilerini gösterir. Ardından tek kadrajda patika, dere ve güneşli vadi görünür. Son sahnede sürücü vitesi boşa alır, kontağı kapatır, araçtan iner ve kapıyı kapatır. Çekim bağımsız motor sahnesinde, Sisli Geçit güzergâhının yatay hattı kullanılarak yapıldı. İndirilebilir oyun v2.3.0 olarak kaldı.
 
 ## Sisli Geçit karşılaştırması
 

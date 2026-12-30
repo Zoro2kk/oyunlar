@@ -10,6 +10,8 @@ window.KERKENEZ = {
       rafResmi: 2, kapak: 'iz-cover.jpg', resimler: [['iz-30-menu.png', 'Maç kurma ekranı'], ['iz-30-oda.png', 'Arkadaş odası ve sohbet'], ['iz-30-yaris.png', 'Dört kişilik yarış'], ['iz-30-kariyer.png', 'Kariyer: gemi ve iz seçimi']] },
     { id: 'ralli', ad: 'Sisli Geçit', altAd: 'Atmosfer · Zoro Ralli', tur: '4×4 arazi sürüşü', yer: 'Windows 64 bit', surum: 'v2.3.0', durum: 'Oynanabilir',
       renk: { zemin: '#101e23', vurgu: '#ffbe36', ad: '#f3f1df' }, odak: '70% 60%', odakDar: '73% 52%',
+      onizleme: { baslik: 'Aynı Patika, Üç Zemin', etiket: 'Motor önizlemesi', motor: 'Atmosphere Engine 3.1',
+        video: 'onizleme/atmosphere-engine-31.mp4', poster: 'onizleme/atmosphere-engine-31.jpg' },
       kisa: 'Tipide yolu bul. Arkadaşın kara saplanırsa in, halatı bağla ve vinçle çek.',
       uzun: 'Kuzgun, Doruk veya Amarok ile 3 kilometrelik dağ geçidinde tek başına süre tut. İki kişilik sürüşte aynı patikaya çıkın. Kar lastiğin altında gerçekten çöker, farlar siste huzme bırakır, derin karda çekiş azalır. Araçtan inip halatı bir ağaca ya da arkadaşının çeki halkasına bağlayabilirsin.',
       ozellik: ['Tek oyuncu', 'Davetle 2 kişi', '3 arazi aracı', 'Ön ve arka çeki halkaları', 'Çöken kar ve hacimli sis', 'Çalışan aynalar ve motor sesi', 'Geyik, tilki ve dağ keçisi', 'Dört grafik seviyesi, otomatik seçim'],
@@ -97,6 +99,7 @@ window.KERKENEZ = {
       adres: 'ada/?v=etap3', paket: 'ada/Kus-Bakisi.zip?v=etap3', kod: 'https://github.com/Zoro2kk/oyunlar/tree/main/arcade/ada' }
   ],
   yenilikler: [
+    { tarih: '30 Aralık 2026', oyun: 'ralli', hedef: 'ralli-onizleme', resim: 'onizleme/atmosphere-engine-31.jpg', baslik: 'Atmosphere Engine 3.1 · 44 sn', metin: 'Aynı patikada kar, su ve çamur tekerleklere nasıl tepki veriyor? Üç geçişi yan yana izle.' },
     { tarih: '29 Aralık 2026', oyun: 'ralli', hedef: 'ralli-karsilastir', resim: 'sisli-gecit/atmosfer-geyik.jpg', baslik: 'Sisli Geçit v2.3.0 · Dört grafik seviyesi', metin: 'Oyun bilgisayarına göre Düşük, Orta, Yüksek veya Max seviyeyi seçiyor. Kabinde fareyle etrafa bakılıyor; silecek, uzun far ve sinyaller çalışıyor. Yola geyik, tilki ve dağ keçisi çıkıyor.' },
     { tarih: '29 Aralık 2026', oyun: 'ralli', hedef: 'ralli-karsilastir', resim: 'sisli-gecit/atmosfer-ayna.jpg', baslik: 'Sisli Geçit v2.1.0 · Araç', metin: 'Aynalar arkayı gösteriyor, vites kolu oynuyor, egzozdan buhar çıkıyor ve her aracın kendi motor sesi var. Eski bilgisayarlar için v1.1.0 da indirilebilir.' },
     { tarih: '29 Aralık 2026', oyun: 'ralli', hedef: 'ralli-karsilastir', resim: 'sisli-gecit/atmosfer-tipi.jpg', baslik: 'Sisli Geçit v2.0.0 · Atmosfer', metin: 'Kar lastiğin altında çöküyor, far ışığı siste görünüyor, kabinler ve çamlar yenilendi. Eski sürümle aynı kareden karşılaştır.' },

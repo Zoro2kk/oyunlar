@@ -73,7 +73,58 @@ $('filters').onclick=e=>{
   const button=e.target.closest('button');
   if(button)setFilter(button.textContent);
 };
-const comparisonHash='ralli-karsilastir';
+const comparisonHash='ralli-karsilastir', previewHash='ralli-onizleme';
+const isRallyPanel=hash=>hash===comparisonHash||hash===previewHash;
+function preview(g){
+  const p=g.onizleme;
+  if(!p)return '';
+  return `<div id="${previewHash}" class="preview" role="region" aria-labelledby="preview-title">
+    <div class="row">
+      <div><div class="eyebrow">${p.etiket}</div><h2 tabindex="-1" id="preview-title">${p.baslik}</h2></div>
+      <p class="preview-note">${p.motor} · 44 sn<br>Sessiz motor tanıtımı</p>
+    </div>
+    <div class="preview-frame">
+      <button type="button" class="preview-cover" aria-label="${p.baslik} tanıtımını oynat, 44 saniye">
+        <img src="${p.poster}" width="1920" height="1080" alt="">
+        <span>${svg('play')}</span>
+      </button>
+      <video id="preview-video" hidden controls playsinline preload="none" poster="${p.poster}" src="${p.video}"
+        aria-labelledby="preview-title" aria-describedby="preview-route"></video>
+    </div>
+    <div class="preview-foot">
+      <div class="preview-scenes" id="preview-route" role="group" aria-label="Sahneye atla">
+        <button type="button" data-saniye="8.4">Biniş</button>
+        <button type="button" data-saniye="19">Üç zemin</button>
+        <button type="button" data-saniye="23.1">Patika</button>
+        <button type="button" data-saniye="33.3">İniş</button>
+      </div>
+      <a href="${p.video}" target="_blank" rel="noopener">MP4’ü aç ${svg('open')}</a>
+    </div>
+    <p class="preview-error" role="alert" hidden>Video oynatılamadı. MP4 bağlantısını deneyebilirsin.</p>
+  </div>`;
+}
+function wirePreview(){
+  const panel=$(previewHash),video=$('preview-video');
+  const cover=panel.querySelector('.preview-cover'),error=panel.querySelector('.preview-error');
+  video.onerror=()=>{error.hidden=false};
+  async function playAt(seconds){
+    video.hidden=false;
+    cover.hidden=true;
+    video.focus({preventScroll:true});
+    try{video.currentTime=seconds;await video.play()}
+    catch(e){if(e.name!=='AbortError')error.hidden=false}
+  };
+  cover.onclick=()=>playAt(0);
+  panel.querySelectorAll('[data-saniye]').forEach(button=>{
+    button.onclick=()=>playAt(Number(button.dataset.saniye));
+  });
+  video.onplaying=()=>{error.hidden=true};
+}
+function pausePreview(){
+  const video=$('preview-video');
+  if(video&&!video.paused)video.pause();
+}
+window.addEventListener('pagehide',pausePreview);
 const compareIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M8 5H3v14h5M16 5h5v14h-5"/></svg>';
 function comparison(g){
   if(!g.karsilastirma)return '';
@@ -144,6 +195,7 @@ function wireComparison(g){
   loadScene(0);
 }
 function more(g){
+  pausePreview();
   $('detail').hidden=!detail;
   if(!detail){$('detail').replaceChildren();return}
   $('detail').style.cssText=theme(g.id);
@@ -151,27 +203,30 @@ function more(g){
   const makers=yapimcilar.filter(p=>p.oyunlar.includes(g.id)).map(p=>'<a href="#yapimcilar">'+p.ad+'</a>').join(' &amp; ');
   const values=[g.yer,status(g),version].filter(Boolean).join(' · ');
   const extra=g.kontrol?'<h3>Kontroller</h3><p>'+g.kontrol+'</p>':'';
-  $('detail').innerHTML=`<div class="specs">
+  const shareLabel=location.hash==='#'+previewHash?'Önizleme bağlantısını kopyala':'Oyun bağlantısını kopyala';
+  $('detail').innerHTML=`${preview(g)}<div class="specs">
     <div><span class="meta">${values}</span><h2>${g.altAd||g.ad}</h2><p>${g.uzun}</p>
     <div class="chips">${g.ozellik.map(t=>'<span>'+t+'</span>').join('')}</div></div>
     <aside><div class="credit">Yapımcı${makers.includes('&amp;')?'lar':''} <strong>${makers}</strong></div>${extra}
     ${g.not?'<p class="note">'+g.not+'</p>':''}
-    <button id="share">${svg('copy')}<span aria-live="polite">Oyun bağlantısını kopyala</span></button>
+    <button id="share">${svg('copy')}<span aria-live="polite">${shareLabel}</span></button>
     <input id="shareUrl" readonly hidden aria-label="Oyun bağlantısı"></aside></div>
     ${comparison(g)}
     <div class="row"><h2>Oyun içinden <sup>${digits(g.resimler.length)}</sup></h2></div>
     <div id="gallery">${g.resimler.map(([img,label],i)=>`<button data-p="${i}" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="${img}" alt=""><span>${label}${svg('open')}</span></button>`).join('')}</div>`;
   $('share').onclick=share;
+  if(g.onizleme)wirePreview();
   if(g.karsilastirma)wireComparison(g);
 }
 async function share(){
   const button=$('share'),label=button.querySelector('span'),input=$('shareUrl');
-  const target=location.hash==='#'+comparisonHash?comparisonHash:active().id;
+  const hash=location.hash.slice(1);
+  const target=isRallyPanel(hash)?hash:active().id;
   const url=location.protocol==='file:'?'https://zoro2kk.github.io/oyunlar/arcade/#'+target:location.origin+location.pathname+'#'+target;
   try{
     await navigator.clipboard.writeText(url);
     clearTimeout(clipboardTimer);label.textContent='Bağlantı kopyalandı';
-    clipboardTimer=setTimeout(()=>label.textContent='Oyun bağlantısını kopyala',2300);
+    clipboardTimer=setTimeout(()=>label.textContent=target===previewHash?'Önizleme bağlantısını kopyala':'Oyun bağlantısını kopyala',2300);
   }catch{
     input.value=url;input.hidden=false;input.select();
     label.textContent='Bağlantıyı seçip kopyala';
@@ -186,7 +241,9 @@ function show(){
   const extra=detail?source(g):'<a class="secondary" href="#'+g.id+'">Oyunu incele'+svg('open')+'</a>';
   const intro=detail?'<a href="#oyunlar">'+svg('left')+'Tüm oyunlar</a>':'<i></i>Öne çıkan';
   $('copy').innerHTML=`<div class="eyebrow">${intro}<em></em>${g.tur}</div>
-    <h1>${g.ad}</h1><p>${g.kisa}</p><div class="actions">${first}${g.hafif?link(g.hafif,'secondary','download'):''}${extra}</div>
+    <h1>${g.ad}</h1><p>${g.kisa}</p>
+    ${g.onizleme?`<a class="preview-link" href="#${previewHash}">${svg('play')}Motor tanıtımını izle <span>44 sn</span></a>`:''}
+    <div class="actions">${first}${g.hafif?link(g.hafif,'secondary','download'):''}${extra}</div>
     ${g.kaynak?'<div class="install">'+g.surum+' &nbsp; · &nbsp; '+g.yer+' &nbsp; · &nbsp; ZIP’i çıkar, Ralli.exe’yi aç.'+(g.hafif?'<br>'+g.hafif.not:'')+'</div>':!g.dugme?'<div class="install">'+g.durum+' · Henüz oynanabilir sürümü yok.</div>':''}`;
   if(g.karsilastirma)$('copy').insertAdjacentHTML('beforeend','<a class="compare-link" href="#'+comparisonHash+'">'+compareIcon+'İlk hâliyle karşılaştır</a>');
   setButtons();more(g);
@@ -202,6 +259,7 @@ $('next').onclick=()=>move(chosen+1);
 $('dots').innerHTML=games.map((g,i)=>'<button aria-label="'+g.ad+'" data-i="'+i+'"></button>').join('');
 $('dots').onclick=e=>{const b=e.target.closest('button');if(b)move(+b.dataset.i)};
 function view(n,trigger){
+  pausePreview();
   const g=active(),size=g.resimler.length;
   photo=(n+size)%size;
   const [src,alt]=g.resimler[photo];
@@ -239,7 +297,7 @@ photoImage.onpointerup=e=>{
   if(Math.abs(e.clientX-x)>42&&Math.abs(e.clientX-x)>1.5*Math.abs(e.clientY-y))view(photo+(e.clientX<x?1:-1));
 };
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,[contenteditable]'))return;
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,video,[contenteditable]'))return;
   const dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
   if(!dir)return;
   if(viewer.open){e.preventDefault();view(photo+dir);return}
@@ -281,14 +339,14 @@ window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimation
 document.addEventListener('click',event=>{
   const a=event.target.closest('a[href^="#"]');
   if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  if(location.hash!==a.hash&&(game(a.hash.slice(1))||a.hash==='#'+comparisonHash)){
+  if(location.hash!==a.hash&&(game(a.hash.slice(1))||isRallyPanel(a.hash.slice(1)))){
     history.replaceState({arcade:{id:active().id,filter,y:window.scrollY}},'');
   }
 });
 function route(){
   if(viewer.open)viewer.close();
   const hash=location.hash.slice(1);
-  const idx=games.findIndex(g=>g.id===(hash===comparisonHash?'ralli':hash));
+  const idx=games.findIndex(g=>g.id===(isRallyPanel(hash)?'ralli':hash));
   detail=idx>=0;
   if(detail)chosen=idx;
   if(hash==='anasayfa')chosen=0;
@@ -301,9 +359,9 @@ function route(){
   }
   show();
   if(previous)window.scrollTo(0,previous.y);
-  else if(hash===comparisonHash&&$(comparisonHash)){
-    $(comparisonHash).scrollIntoView({block:'start'});
-    $('compare-title').focus({preventScroll:true});
+  else if(isRallyPanel(hash)&&$(hash)){
+    $(hash).scrollIntoView({block:'start'});
+    $(hash===previewHash?'preview-title':'compare-title').focus({preventScroll:true});
   }
   else if(destinations.includes(hash))$(hash).scrollIntoView({block:'start'});
   else window.scrollTo(0,0);
@@ -312,7 +370,7 @@ function route(){
 window.addEventListener('hashchange',route);
 document.querySelector('.logo').addEventListener('click',()=>{if(location.hash==='#anasayfa'){history.replaceState(null,'');route()}});
 setFilter('Hepsi');route();
-import('./sahneler.js?v=kapak1').then(m=>{
+import('./sahneler.js?v=arcade250').then(m=>{
   world=m.start(svg('rotate'));
   world.select(active().id);
   world.cards();

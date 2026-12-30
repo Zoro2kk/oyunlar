@@ -1,5 +1,11 @@
 # Kerkenez Arcade menüsü
 
+## 2.5.0 · 30 Aralık 2026
+
+- Sisli Geçit vitrinine ve Yenilikler bölümüne “Aynı Patika, Üç Zemin” motor önizlemesi eklendi. `#ralli-onizleme` doğrudan oynatıcıya gider.
+- 44 saniyelik sessiz videoda araca biniş, üçlü zemin karşılaştırması, patika ve araçtan iniş sahnelerine doğrudan atlanabilir.
+- İndirilebilir oyun v2.3.0 olarak kaldı. Oyun paketleri, karşılaştırma ve galeri korundu.
+
 ## 2.4.0 · 29 Aralık 2026
 
 - Sisli Geçit v2.3.0 Windows paketi, geyikli yeni oyun karesi ve haberi eklendi. v2.2.0 ayrıca yayımlanmadı; yenilikleri bu paketin içinde.
